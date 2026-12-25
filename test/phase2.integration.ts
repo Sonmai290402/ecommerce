@@ -1,0 +1,305 @@
+import assert from "node:assert/strict";
+import { randomUUID, createHash } from "node:crypto";
+import { readdir, readFile } from "node:fs/promises";
+import { test } from "node:test";
+import sharp from "sharp";
+import { disableAccount, passwordHash } from "../src/server/auth";
+
+import { startStore } from "./store-server";
+test("Mốc 2 · API và trang quản trị trên bản dựng Next.js", async (t) => {
+  const { origin, api, db, call, request, getCookie } = await startStore(t);
+  const tag = randomUUID().slice(0, 8);
+  const pass = randomUUID();
+  const email = tag + "@form.invalid";
+  const credentials = { email, password: pass };
+  async function screen(path: string, cookie: string, expected: string) {
+    const res = await fetch(origin + path, { headers: { cookie } });
+    const html = await res.text();
+    assert.ok(
+      res.ok && html.includes(expected) && !html.includes('data-dgst="'),
+      path + " hiển thị nội dung",
+    );
+  }
+  const login = async (password = pass, address = email) =>
+    getCookie(await request("auth/login", "", { email: address, password }));
+  const encoded = await passwordHash(pass);
+  async function internal(role: "STAFF" | "ADMIN") {
+    const address = role.toLowerCase() + email;
+    const account = await db.user.create({
+      data: {
+        email: address,
+        passwordHash: encoded,
+        role,
+        fullName: "Người thử " + tag,
+      },
+    });
+    return { ...account, cookie: await login(pass, address) };
+  }
+  await call(200, "products");
+  const staff = await internal("STAFF");
+  const admin = await internal("ADMIN");
+  const a = admin.cookie;
+  let customer = "";
+  await t.test(
+    "F03, T21 · Đăng ký, hồ sơ, phiên, chống tự cấp quyền",
+    async () => {
+      await call(401, "admin/products");
+      assert.equal(
+        (
+          await fetch(api + "auth/register", {
+            method: "POST",
+            headers: { origin: "https://other.invalid" },
+          })
+        ).status,
+        403,
+      );
+      const input = { ...credentials, fullName: "Khách thử" };
+      for (const role of ["STAFF", "ADMIN"])
+        await call(400, "auth/register", "", { ...input, role });
+      const user = await call(201, "auth/register", "", input);
+      assert.equal(user.role, "CUSTOMER");
+      assert.ok(!("passwordHash" in user));
+      await call(409, "auth/register", "", {
+        ...input,
+        email: email.toUpperCase(),
+      });
+      const old = await login();
+      await call(400, "me", old, { role: "ADMIN" }, "PATCH");
+      assert.equal(
+        (await call(200, "me", old, { phone: "0900000000" }, "PATCH")).phone,
+        "0900000000",
+      );
+      customer = getCookie(await request("auth/refresh", old, {}));
+      await call(401, "me", old);
+      await screen("/account", customer, "Khách thử");
+      await call(200, "auth/logout", customer, {});
+      await call(401, "me", customer);
+      customer = await login();
+    },
+  );
+  await t.test(
+    "T14, T19 · Chặn quyền quản trị và kiểm tra quyền nhân viên",
+    async () => {
+      await call(403, "admin/orders", customer);
+      await call(200, "admin/orders", staff.cookie);
+      for (const internal of [a, staff.cookie]) {
+        await call(403, "cart", internal);
+        await call(403, "cart/merge", internal, {});
+      }
+      await screen("/admin/orders", staff.cookie, "Đơn hàng");
+      for (const cookie of [staff.cookie, customer]) {
+        await call(403, "admin/products", cookie);
+        for (const path of [
+          "products/" + tag,
+          "categories",
+          "products/" + tag + "/images",
+          "variants/" + tag,
+          "inventory/adjustments",
+          "reports/overview",
+        ])
+          await call(403, "admin/" + path, cookie, {}, "PATCH");
+      }
+      await call(403, "admin/inventory/adjustments", staff.cookie, {});
+      await disableAccount(db, staff.email);
+      assert.equal(
+        await db.session.count({
+          where: { userId: staff.id, revokedAt: null },
+        }),
+        0,
+      );
+      await call(401, "admin/orders", staff.cookie);
+      await call(401, "auth/login", "", { email: staff.email, password: pass });
+    },
+  );
+  await t.test(
+    "T15 · Mã dùng một lần, vô hiệu mật khẩu và phiên cũ",
+    async () => {
+      const before = await readdir(".local/mail").catch(() => [] as string[]);
+      const result = await call(200, "auth/forgot-password", "", { email });
+      assert.deepEqual(
+        result,
+        await call(200, "auth/forgot-password", "", {
+          email: "unknown" + email,
+        }),
+      );
+      const file = (await readdir(".local/mail")).find(
+        (f) => !before.includes(f),
+      );
+      assert.ok(file);
+      const token = (await readFile(".local/mail/" + file, "utf8")).split(
+        "#token=",
+      )[1];
+      assert.ok(token);
+      assert.ok(
+        await db.passwordReset.findUnique({
+          where: {
+            tokenHash: createHash("sha256").update(token).digest("hex"),
+          },
+        }),
+      );
+      const password = randomUUID();
+      const reset = () =>
+        request("auth/reset-password", "", { token, password });
+      assert.deepEqual(
+        (await Promise.all([reset(), reset()])).map((r) => r.status).sort(),
+        [200, 400],
+      );
+      await call(401, "me", customer);
+      await call(401, "auth/login", "", credentials);
+      await login(password);
+    },
+  );
+  const category = await call(201, "admin/categories", a, {
+    name: "Áo thử",
+    slug: "ao-" + tag,
+  });
+  const color = await call(201, "admin/colors", a, {
+    code: "C" + tag,
+    name: "Xanh",
+    hex: "#00AACC",
+  });
+  const size = await call(201, "admin/sizes", a, {
+    code: "S" + tag,
+    name: "Cỡ thử",
+  });
+  const slug = "mau-" + tag;
+  const product = await call(201, "admin/products", a, {
+    categoryId: category.id,
+    name: "Áo mới " + tag,
+    priceVnd: "350000",
+    slug,
+  });
+  const path = "admin/products/" + product.id;
+  const variant = { colorId: color.id, sizeId: size.id, sku: "TEST-" + tag };
+  const sku = await call(201, path + "/variants", a, variant);
+  const edit = (data: unknown, status = 200) =>
+    call(status, path, a, data, "PATCH");
+  await t.test(
+    "T01, T20 · Tạo mẫu, ràng buộc mở bán, ảnh, giá chung và ẩn",
+    async () => {
+      await call(404, "products/" + slug);
+      await edit({ status: "ACTIVE" }, 400);
+      await call(409, path + "/variants", a, { ...variant, sku: tag });
+      await call(400, path + "/variants", a, { ...variant, priceVnd: "1" });
+      const otherSize = await call(201, "admin/sizes", a, {
+        code: "M" + tag,
+        name: "Cỡ hai",
+      });
+      const second = await call(201, path + "/variants", a, {
+        ...variant,
+        sizeId: otherSize.id,
+        sku: "SECOND-" + tag,
+      });
+      const rows = [size, otherSize].map((s) => ({
+        size: s.code,
+        chest: 90,
+        length: 60,
+      }));
+      await edit({
+        sizeGuide: { unit: "cm", basis: "garment", rows },
+        priceVnd: "420000",
+      });
+      await edit({ status: "ACTIVE" }, 400);
+      const form = new FormData();
+      form.set("colorId", color.id);
+      form.set("altText", "Áo xanh");
+      form.set("sortOrder", "0");
+      form.set("file", new Blob(["bad"]), "bad.png");
+      await call(400, path + "/images", a, form);
+      const bytes = await sharp({
+        create: { width: 10, height: 10, channels: 3, background: "blue" },
+      })
+        .png()
+        .toBuffer();
+      form.set("file", new Blob([new Uint8Array(bytes)]), "ao.png");
+      const img = await call(201, path + "/images", a, form);
+      await call(200, "admin/images/" + img.id, a, { sortOrder: 2 }, "PATCH");
+      await edit({ status: "ACTIVE" });
+      const published = await call(200, "products/" + slug);
+      assert.equal(published.priceVnd, "420000");
+      assert.equal(published.variants.length, 2);
+      assert.equal(published.variants[0].availableQty, 0);
+      assert.equal(published.images[0].colorId, color.id);
+      assert.equal(
+        (await fetch(origin + published.images[0].url)).headers.get(
+          "content-type",
+        ),
+        "image/webp",
+      );
+      await call(
+        200,
+        "admin/variants/" + second.id,
+        a,
+        { isActive: false },
+        "PATCH",
+      );
+      await call(
+        400,
+        "admin/variants/" + sku.id,
+        a,
+        { isActive: false },
+        "PATCH",
+      );
+      await edit({ status: "HIDDEN" });
+      await call(404, "products/" + slug);
+      await edit({ status: "ACTIVE" });
+      for (const isActive of [false, true]) {
+        await call(
+          200,
+          "admin/categories/" + category.id,
+          a,
+          { isActive },
+          "PATCH",
+        );
+        await call(isActive ? 200 : 404, "products/" + slug);
+      }
+      await screen("/admin/products/" + product.id, a, "Lưu bảng số đo");
+      await screen("/admin/products/new", a, "Tạo bản nháp");
+      await screen("/admin/categories", a, "Thêm danh mục");
+    },
+  );
+  await t.test(
+    "T17 · Kiểm tra lý do, cạnh tranh khi trừ kho và đối chiếu sổ",
+    async () => {
+      const data = {
+        variantId: sku.id,
+        kind: "RECEIPT",
+        delta: 1,
+        reason: "Nhập đầu kỳ",
+      };
+      const stock = "admin/inventory/adjustments";
+      await call(400, stock, a, { ...data, delta: -1 });
+      await call(400, stock, a, { ...data, reason: " " });
+      await call(401, stock, staff.cookie, data);
+      assert.equal((await call(201, stock, a, data)).availableQty, 1);
+      const decrease = () =>
+        request(stock, a, {
+          ...data,
+          delta: -1,
+          kind: "ADJUSTMENT",
+          reason: "Kiểm đếm",
+        });
+      assert.deepEqual(
+        (await Promise.all([decrease(), decrease()]))
+          .map((r) => r.status)
+          .sort(),
+        [201, 409],
+      );
+      const history = await call(
+        200,
+        "admin/inventory/movements?sku=" + sku.sku,
+        a,
+      );
+      assert.equal(history.total, 2);
+      assert.ok(
+        history.items.every((m: { actorId: string }) => m.actorId === admin.id),
+      );
+      assert.equal(
+        (await db.inventory.findUniqueOrThrow({ where: { variantId: sku.id } }))
+          .availableQty,
+        0,
+      );
+      await screen("/admin/inventory?sku=" + sku.sku, a, "Kiểm đếm");
+    },
+  );
+});

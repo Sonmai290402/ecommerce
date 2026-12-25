@@ -1,0 +1,298 @@
+import { NextRequest, NextResponse } from "next/server";
+import { readFile } from "node:fs/promises";
+import { z } from "zod";
+import { getServices } from "@/server/app.module";
+import { cookieName, lifetime, authorize } from "@/server/auth";
+import { pagination } from "@/server/admin";
+import { ApiError, fail, invalid, missing, forbidden } from "@/server/errors";
+import { localMode } from "@/server/integrations";
+import { sampleCart } from "@/server/cart";
+
+function json(data: unknown, status = 200, session?: string) {
+  const response = new NextResponse(
+    JSON.stringify(data, (_, v) => (typeof v === "bigint" ? v.toString() : v)),
+    {
+      status,
+      headers: {
+        "Content-Type": "application/json; charset=utf-8",
+        "Cache-Control": "private, no-store",
+      },
+    },
+  );
+  if (session !== undefined)
+    response.cookies.set(cookieName, session, {
+      httpOnly: true,
+      secure: !localMode() || process.env.APP_URL?.startsWith("https://"),
+      sameSite: "lax",
+      path: "/",
+      maxAge: session ? lifetime : 0,
+    });
+  return response;
+}
+async function body(req: NextRequest, upload = false) {
+  const max = upload ? 5500000 : 65536;
+  const tooLarge = () =>
+    fail(
+      413,
+      "TOO_LARGE",
+      upload ? "Ảnh không được vượt quá 5 MB." : "Dữ liệu quá lớn.",
+    );
+  if (Number(req.headers.get("content-length")) > max) tooLarge();
+  const type = req.headers.get("content-type") || "";
+  if (
+    type.split(";")[0] !== (upload ? "multipart/form-data" : "application/json")
+  )
+    invalid("Định dạng dữ liệu không đúng.");
+  const reader = req.body?.getReader();
+  if (!reader) return invalid("Thiếu dữ liệu.");
+  const chunks: Uint8Array[] = [];
+  let size = 0;
+  while (true) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    if ((size += value.byteLength) > max) {
+      await reader.cancel();
+      tooLarge();
+    }
+    chunks.push(value);
+  }
+  const copy = new Response(Buffer.concat(chunks), {
+    headers: { "Content-Type": type },
+  });
+  try {
+    return upload ? await copy.formData() : ((await copy.json()) as unknown);
+  } catch {
+    return invalid("Không đọc được dữ liệu.");
+  }
+}
+async function dispatch(req: NextRequest, path: string[]) {
+  const method = req.method;
+  const route = method + " " + path.join("/");
+  const [group, resource, key, sub] = path;
+  const params = req.nextUrl.searchParams;
+  if (method !== "GET") {
+    const origin = req.headers.get("origin");
+    const expected = process.env.APP_URL
+      ? new URL(process.env.APP_URL).origin
+      : req.nextUrl.protocol + "//" + req.headers.get("host");
+    if (
+      origin ? origin !== expected : req.headers.get("x-form-request") !== "1"
+    )
+      forbidden();
+  }
+  if (
+    method === "GET" &&
+    group === "uploads" &&
+    path.length === 2 &&
+    localMode() &&
+    /^[0-9a-f-]{36}\.webp$/.test(resource)
+  ) {
+    const data = await readFile(".local/uploads/" + resource).catch(() =>
+      missing(),
+    );
+    return new NextResponse(data, {
+      headers: {
+        "Content-Type": "image/webp",
+        "X-Content-Type-Options": "nosniff",
+      },
+    });
+  }
+  const raw = req.cookies.get(cookieName)?.value ?? "";
+  if (route === "GET cart/state" && !raw) return json({ owner: null });
+  if (
+    route === "POST cart/preview" &&
+    process.env.NODE_ENV === "development" &&
+    process.env.APP_ENV !== "production" &&
+    !process.env.DATABASE_URL
+  ) {
+    const { previewCatalog } = await import("@/server/preview");
+    return json(
+      sampleCart(await body(req), (await previewCatalog.list(1, 100)).items),
+    );
+  }
+  const { admin, auth, cart } = await getServices();
+  switch (route) {
+    case "POST cart/preview":
+      return json(await cart.preview(await body(req)));
+    case "GET cart/state": {
+      const user = await auth.current(raw);
+      if (!user) return json({ owner: null });
+      if (user.role !== "CUSTOMER") return json({ internal: true });
+      return json({ owner: user.id, cart: await cart.read(user) });
+    }
+    case "GET categories":
+      return json(await admin.categories(pagination(params)));
+    case "POST auth/register":
+      return json(await auth.register(await body(req)), 201);
+    case "POST auth/login": {
+      const { raw, account } = await auth.login(await body(req));
+      return json(account, 200, raw);
+    }
+    case "POST auth/forgot-password":
+      return json(await auth.forgot(await body(req)));
+    case "POST auth/reset-password":
+      return json(await auth.reset(await body(req)));
+    case "POST auth/logout":
+      await auth.logout(raw);
+      return json({ ok: true }, 200, "");
+    case "POST auth/refresh":
+      return json({ ok: true }, 200, await auth.refresh(raw));
+  }
+  const actor = authorize(await auth.current(raw));
+  if (group === "cart") {
+    authorize(actor, "CUSTOMER");
+    const owner = req.headers.get("X-Cart-Owner");
+    if (owner && owner !== actor.id)
+      fail(409, "CART_CHANGED", "Tài khoản đã thay đổi. Hãy tải lại giỏ.");
+    if (route === "GET cart") return json(await cart.read(actor));
+    if (route === "POST cart/merge")
+      return json(await cart.merge(actor, await body(req)));
+    if (
+      path.length === 3 &&
+      resource === "items" &&
+      (method === "PUT" || method === "DELETE")
+    )
+      return json(
+        await cart.change(
+          actor,
+          key,
+          method === "PUT" ? await body(req) : null,
+          method === "DELETE",
+          req.headers.get("X-Cart-Version"),
+        ),
+      );
+    return missing();
+  }
+  if (route === "GET me") return json(actor);
+  if (route === "PATCH me")
+    return json(await auth.update(actor, await body(req)));
+  if (group !== "admin") return missing();
+  if (route === "GET admin/orders")
+    return json(await admin.orders(actor, pagination(params)));
+  authorize(actor, "ADMIN");
+  const sku = params.get("sku") || undefined;
+  switch (route) {
+    case "GET admin/categories":
+      return json(await admin.categories(pagination(params), actor));
+    case "POST admin/categories":
+      return json(await admin.saveCategory(actor, await body(req)), 201);
+    case "GET admin/options":
+      return json(await admin.options(actor));
+    case "POST admin/colors":
+    case "POST admin/sizes":
+      return json(
+        await admin.addOption(
+          actor,
+          resource === "colors" ? "colors" : "sizes",
+          await body(req),
+        ),
+        201,
+      );
+    case "GET admin/products":
+      return json(await admin.products(actor, pagination(params)));
+    case "POST admin/products":
+      return json(await admin.create(actor, await body(req)), 201);
+    case "GET admin/inventory":
+      return json(await admin.inventory(actor, pagination(params), sku));
+    case "GET admin/inventory/movements":
+      return json(await admin.movements(actor, pagination(params), sku));
+    case "POST admin/inventory/adjustments":
+      return json(await admin.adjust(actor, await body(req)), 201);
+  }
+  if (path.length === 3) {
+    if (method === "GET" && resource === "products")
+      return json(await admin.detail(actor, key));
+    if (method === "PATCH") {
+      const data = await body(req);
+      switch (resource) {
+        case "categories":
+          return json(await admin.saveCategory(actor, data, key));
+        case "products":
+          return json(await admin.edit(actor, key, data));
+        case "variants":
+          return json(await admin.toggle(actor, key, data));
+        case "images":
+          return json(await admin.editImage(actor, key, data));
+      }
+    }
+  }
+  if (path.length === 4 && method === "POST" && resource === "products") {
+    if (sub === "variants")
+      return json(await admin.addVariant(actor, key, await body(req)), 201);
+    if (sub === "images")
+      return json(
+        await admin.addImage(actor, key, (await body(req, true)) as FormData),
+        201,
+      );
+  }
+  return missing();
+}
+async function handle(
+  req: NextRequest,
+  ctx: RouteContext<"/api/v1/[...path]">,
+) {
+  try {
+    return await dispatch(req, (await ctx.params).path);
+  } catch (error) {
+    if (error instanceof ApiError)
+      return json({ code: error.code, message: error.message }, error.status);
+    if (error instanceof z.ZodError) {
+      const issue = error.issues[0];
+      const field = String(issue.path[0]);
+      const hints: Record<string, string> = {
+        password: "Mật khẩu cần từ 10 đến 128 ký tự.",
+        email: "Kiểm tra lại địa chỉ email.",
+        phone: "Số điện thoại cần từ 9 đến 15 chữ số.",
+        slug: "Đường dẫn chỉ gồm chữ thường không dấu, chữ số và dấu gạch ngang.",
+        priceVnd: "Nhập giá nguyên dương bằng đồng.",
+        sizeGuide:
+          "Kiểm tra số đo dương, mã cỡ không trùng và đủ chiều dài cùng ít nhất một số đo vòng.",
+        sku: "Kiểm tra mã SKU. Chỉ dùng chữ không dấu, số, dấu chấm, gạch dưới hoặc gạch ngang.",
+        reason: "Nhập lý do thay đổi tồn kho.",
+        delta: "Nhập số nguyên khác 0.",
+      };
+      return json(
+        {
+          code: "INVALID_INPUT",
+          message:
+            hints[field] ??
+            "Dữ liệu không hợp lệ. Kiểm tra lại các trường đã nhập.",
+        },
+        400,
+      );
+    }
+    const code = (error as { code?: string })?.code;
+    if (code === "P2002")
+      return json(
+        {
+          code: "DUPLICATE",
+          message:
+            "Email, đường dẫn, mã hoặc tổ hợp màu và kích cỡ đã tồn tại.",
+        },
+        409,
+      );
+    if (code === "P2025" || code === "P2003")
+      return json(
+        { code: "NOT_FOUND", message: "Không tìm thấy dữ liệu liên quan." },
+        404,
+      );
+    console.error(
+      "Lỗi xử lý yêu cầu",
+      error instanceof Error ? error.name : "Không xác định",
+    );
+    return json(
+      {
+        code: "UNAVAILABLE",
+        message: "Máy chủ tạm thời không khả dụng. Hãy thử lại sau.",
+      },
+      503,
+    );
+  }
+}
+export {
+  handle as GET,
+  handle as POST,
+  handle as PATCH,
+  handle as PUT,
+  handle as DELETE,
+};

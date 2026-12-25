@@ -1,0 +1,75 @@
+# Quy tắc nghiệp vụ bán quần áo
+
+Các quy tắc dưới đây áp dụng theo [D01–D07 và D11–D17](../README.md). Số tiền thể hiện bằng đồng Việt Nam, số lượng tính theo chiếc.
+
+## BR01 · Sản phẩm và biến thể
+
+- Mỗi sản phẩm thuộc một danh mục. Các mẫu dùng chung danh sách màu và kích cỡ, nhưng mỗi mẫu có bảng số đo riêng.
+- Sản phẩm là mẫu thiết kế. SKU là mã hàng có thể bán, tương ứng với đúng một tổ hợp sản phẩm, màu, size. Dùng size “Freesize” khi mẫu chỉ có một cỡ.
+- Mã SKU duy nhất. Không tái sử dụng mã đã bán cho màu hoặc size khác. Giá được lưu một lần trên sản phẩm, dùng chung cho mọi màu và kích cỡ và phải lớn hơn 0 khi mở bán.
+- Chỉ công khai khi danh mục và sản phẩm đang hiển thị, có ảnh, bảng size và ít nhất một SKU đang bán. Khi hết toàn bộ tồn, giữ trang chi tiết với nhãn “Hết hàng”.
+- Ẩn sản phẩm sẽ ngăn thêm vào giỏ và đặt mới. Đơn cũ vẫn hiển thị nội dung tại thời điểm mua.
+
+## BR02 · Lọc sản phẩm
+
+Lọc khoảng giá và sắp xếp theo giá sản phẩm. Màu, kích cỡ và tình trạng còn hàng phải cùng khớp trên một SKU đang bán. Ví dụ mẫu áo chỉ có trắng M và đen L thì lọc trắng L không trả về mẫu đó. Hiển thị một giá duy nhất kể cả khi khách đổi biến thể.
+
+## BR03 · Giỏ hàng
+
+Khách vãng lai chỉ lưu giỏ trong trình duyệt trên thiết bị. Giỏ trên máy chủ thuộc về tài khoản khách hàng.
+
+- Mỗi giỏ có tối đa một dòng cho mỗi SKU. Số lượng là số nguyên dương. Xóa dòng bằng thao tác riêng.
+- Thêm vào giỏ chưa trừ kho. Khi đăng nhập, cộng số lượng trùng SKU từ giỏ trên thiết bị và giỏ tài khoản. Chỉ xóa giỏ trên thiết bị khi máy chủ xác nhận gộp thành công. Gửi lại cùng mã gộp không cộng lần hai.
+- Nếu tổng vượt tồn hoặc hàng đã ẩn, đánh dấu dòng cần sửa và chặn đặt hàng. Khách quyết định giảm số lượng hoặc xóa. Không tự đổi size, màu hay số lượng.
+- Đăng xuất phải xóa dữ liệu giỏ tài khoản khỏi giao diện thiết bị, giữ giỏ trên máy chủ cho lần sau.
+
+## BR04 · Tính tiền
+
+| Thành phần | Quy tắc | Ví dụ |
+|---|---|---:|
+| Tiền dòng | Đơn giá sản phẩm tại thời điểm đặt × số lượng | 350.000 × 2 |
+| Tiền hàng | Tổng các dòng | 700.000 đ |
+| Phí giao | Một lần trên mỗi đơn, lấy từ cấu hình máy chủ | 30.000 đ |
+| Tổng COD | Tiền hàng + phí giao | **730.000 đ** |
+
+Máy chủ tính lại từ giỏ và bảng giá. Nếu nội dung giỏ, giá hoặc phí khác bản khách vừa xác nhận, trả bản mới để khách duyệt lại. Không tạo đơn hoặc trừ kho trước khi khách đồng ý.
+
+## BR05 · Đặt hàng và tồn kho
+
+1. Kiểm tra người mua, người nhận, điện thoại, địa chỉ và giỏ không rỗng. Đối chiếu mã yêu cầu để nhận biết lần gửi lại.
+2. Trong một giao dịch PostgreSQL, đọc lại giỏ, kiểm tra giá, trạng thái bán và số lượng. Chỉ giảm tồn khi còn đủ. Nếu một SKU thiếu, hoàn tác toàn bộ giao dịch, giữ nguyên giỏ.
+3. Lưu đơn, địa chỉ nhận, giá và mô tả từng dòng tại lúc mua. Ghi lịch sử trạng thái, biến động tồn và xóa các dòng giỏ đã mua trong cùng giao dịch.
+4. Nếu gửi lại đúng yêu cầu sau khi mất mạng, trả về đơn cũ. Nếu cùng mã nhưng khác nội dung, báo xung đột.
+
+Dùng một số lượng **có thể bán** cho mỗi SKU ở bản đầu. Không trừ thêm lần nữa khi xác nhận hoặc giao hàng. Khi kiểm kê, ghi chênh lệch kèm người thao tác và lý do.
+
+## BR06 · Vòng đời đơn COD
+
+| Từ | Đến | Ai thực hiện | Tác động |
+|---|---|---|---|
+| Chưa có đơn | `PENDING` · Chờ xác nhận | Khách đặt | Trừ kho, thanh toán `UNPAID` |
+| `PENDING` | `CONFIRMED` · Đã xác nhận | Nhân viên hoặc quản trị viên | Không đổi kho |
+| `PENDING` | `CANCELLED` · Đã hủy | Chủ đơn hoặc quản trị viên | Hoàn kho một lần |
+| `CONFIRMED` | `CANCELLED` | Quản trị viên | Hoàn kho một lần |
+| `CONFIRMED` | `SHIPPING` · Đang giao | Nhân viên hoặc quản trị viên | Không đổi kho |
+| `SHIPPING` | `DELIVERED` · Đã giao | Nhân viên hoặc quản trị viên | Xác nhận đã thu COD, chuyển `PAID` và ghi thời điểm thu |
+| `SHIPPING` | `RETURNING` · Giao thất bại, đang hoàn | Nhân viên hoặc quản trị viên | Chưa nhập lại kho |
+| `RETURNING` | `RETURNED` · Đã nhận lại | Nhân viên hoặc quản trị viên | Kiểm đếm từng dòng, chỉ cộng lại hàng bán được |
+
+`CANCELLED`, `RETURNED` và `DELIVERED` kết thúc luồng bản đầu. Từ chối chuyển trạng thái trái bảng. Ghi trạng thái, người thao tác, thời điểm và lý do khi hủy hoặc hoàn. Cập nhật trạng thái và tác động tồn trong cùng giao dịch, có điều kiện trên trạng thái cũ để tránh ghi hai lần.
+
+Ghi nhận đủ tiền COD một lần khi giao thành công. Nếu giao thất bại, kiểm đếm toàn đơn trong một lần, ghi số nhập lại cho từng dòng kể cả khi bằng 0.
+
+Ví dụ giao thất bại hai áo, khi nhận lại có một chiếc hỏng. Quản trị viên ghi một chiếc bán được và lý do loại chiếc còn lại. Tồn chỉ tăng một. Đổi trả sau giao thành công được xử lý thủ công ở bản đầu.
+
+## BR07 · Báo cáo và dữ liệu cá nhân
+
+- Tổng COD đã thu bằng tổng tiền gồm phí giao của đơn `DELIVERED` và `PAID`, lọc theo thời điểm thu tiền. Chỉ số này khác doanh thu hàng hóa chưa gồm phí giao.
+- Lưu thời gian theo UTC, hiển thị và lọc ngày theo giờ Việt Nam. Đếm đơn chờ và SKU hết hàng theo trạng thái hiện tại.
+- Khách không xem được đơn người khác dù biết mã. Danh sách đơn quản trị chỉ hiển thị thông tin cần thiết, chi tiết liên hệ nằm ở màn hình xử lý đơn.
+
+- Ngừng bán sản phẩm, biến thể hoặc khóa tài khoản đã phát sinh giao dịch để giữ nguyên lịch sử đơn và kho.
+
+## BR08 · Quyền vận hành
+
+Mỗi tài khoản có đúng một vai trò. Nhân viên được tra cứu đơn, xem thông tin cần giao và thực hiện các bước được phép trong BR06. Chỉ quản trị viên quản lý danh mục, sản phẩm, giá, ảnh, biến thể, điều chỉnh kho thủ công và xem báo cáo tổng quan. Khi nhận hàng hoàn, hệ thống cập nhật tồn theo từng dòng đơn và ghi người thực hiện. Kiểm tra vai trò và trạng thái đơn trước khi ghi thay đổi.

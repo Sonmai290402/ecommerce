@@ -1,7 +1,16 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
+  serverExternalPackages: [
+    "@nestjs/common",
+    "@nestjs/core",
+    "@prisma/adapter-pg",
+    "pg",
+    "sharp",
+    "cloudinary",
+    "nodemailer",
+    "@node-rs/argon2",
+  ],
   cacheComponents: true,
   partialPrefetching: true,
   reactCompiler: true,

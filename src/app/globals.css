@@ -1,26 +1,478 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+body {
+  color: #171717;
+  font:
+    16px/1.55 Arial,
+    sans-serif;
 }
-
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+header {
+  border-bottom: 1px solid #e5e5e5;
 }
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+nav,
+main {
+  width: min(100% - 32px, 1120px);
+  margin: auto;
+}
+nav {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  min-height: 76px;
+}
+.brand {
+  color: #a6192e;
+  font-size: 32px;
+  font-weight: 900;
+  letter-spacing: -0.06em;
+}
+main {
+  padding-block: 48px;
+}
+h1 {
+  font-size: clamp(28px, 4vw, 46px);
+  line-height: 1.15;
+  letter-spacing: -0.04em;
+  font-weight: 700;
+  margin-bottom: 28px;
+}
+.grid-items,
+.detail {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(12px, 3vw, 44px);
+}
+.photo {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4/5;
+  object-fit: cover;
+  border-radius: 10px;
+  background: #f3f2ef;
+}
+h2 {
+  font-weight: 600;
+  margin-top: 14px;
+}
+small {
+  color: #666;
+  font-size: 14px;
+}
+.detail {
+  margin-top: 24px;
+}
+.detail section {
+  padding-block: 5%;
+}
+.detail p {
+  margin-bottom: 18px;
+}
+strong {
+  font-size: 21px;
+}
+button {
+  cursor: pointer;
+  border: 1px solid #ccc;
+  padding: 10px 16px;
+  margin: 8px 8px 12px 0;
+  border-radius: 8px;
+}
+button[aria-pressed="true"] {
+  background: #a6192e;
+  border-color: #a6192e;
+  color: white;
+}
+a:hover {
+  color: #a6192e;
+}
+@media (max-width: 640px) {
+  main {
+    padding-block: 28px;
+  }
+  .detail {
+    grid-template-columns: 1fr;
+  }
+  .grid-items {
+    font-size: 14px;
   }
 }
-
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+.nav-links,
+.toolbar,
+.line,
+.row {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  flex-wrap: wrap;
+}
+.toolbar,
+.line {
+  justify-content: space-between;
+}
+.toolbar {
+  margin-block: 20px;
+}
+.toolbar h1 {
+  margin: 0;
+}
+.panel,
+.workspace aside {
+  border: 1px solid #e5e5e5;
+  border-radius: 12px;
+  padding: clamp(16px, 2.5vw, 28px);
+  margin-bottom: 20px;
+  min-width: 0;
+}
+.panel h2 {
+  font-size: 21px;
+  letter-spacing: -0.02em;
+  margin: 0 0 12px;
+}
+.panel p,
+.line p {
+  color: #606060;
+  font-size: 14px;
+}
+.panel a:not(.primary),
+.workspace a:not(aside a, .primary) {
+  color: #931428;
+  font-weight: 600;
+}
+.account {
+  max-width: 480px;
+  margin: 3vh auto;
+}
+.account h1 {
+  font-size: 34px;
+  margin: 0 0 18px;
+}
+.account .action {
+  display: block;
+  margin-top: 16px;
+}
+.account .toolbar {
+  margin-bottom: 0;
+  font-size: 14px;
+}
+.workspace {
+  display: grid;
+  grid-template-columns: 204px minmax(0, 1fr);
+  gap: clamp(18px, 3vw, 42px);
+  align-items: start;
+  overflow-wrap: anywhere;
+}
+.workspace h1 {
+  font-size: clamp(28px, 3vw, 38px);
+}
+.workspace aside {
+  display: grid;
+  gap: 6px;
+  padding: 12px;
+  background: #fafafa;
+}
+.workspace aside a,
+.identity {
+  padding: 10px 14px;
+  border-radius: 8px;
+  font-size: 15px;
+}
+.identity {
+  display: grid;
+  gap: 3px;
+  border-bottom: 1px solid #eee;
+  border-radius: 0;
+  margin-bottom: 6px;
+}
+.workspace aside [aria-current] {
+  background: #f9e9ec;
+  color: #931428;
+  font-weight: bold;
+}
+.workspace aside .editor {
+  padding: 6px;
+}
+.line,
+.row,
+.panel > .editor,
+.workspace details,
+.detail details {
+  padding-block: 18px;
+  border-top: 1px solid #e5e5e5;
+}
+.panel > .editor:last-child,
+.panel > .line:last-child {
+  padding-bottom: 0;
+}
+.panel > :first-child:not(h2) {
+  border-top: 0;
+  padding-top: 0;
+}
+.panel > p + .editor,
+.panel > p + .line {
+  margin-top: 14px;
+}
+.product-line {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr auto;
+  color: #171717 !important;
+}
+.line p,
+.product-line b {
+  font-weight: 400;
+  color: #333;
+}
+.product-line div b {
+  font-weight: 600;
+}
+.badge {
+  display: inline-block;
+  width: fit-content;
+  background: #f3f2ef;
+  color: #48433d;
+  border-radius: 20px;
+  padding: 5px 11px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.editor {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+}
+.editor.row {
+  display: flex;
+  align-items: end;
+}
+.row label {
+  flex: 1 1 125px;
+  min-width: 0;
+}
+label {
+  display: grid;
+  gap: 6px;
+  font-weight: 600;
+  font-size: 14px;
+  min-width: 0;
+}
+input,
+textarea,
+select,
+.picker span {
+  background: white;
+  color: #171717;
+  font:
+    400 16px/1.4 Arial,
+    sans-serif;
+  display: block;
+  padding: 10px 12px;
+  border: 1px solid #cfcfcf;
+  border-radius: 7px;
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+}
+textarea {
+  min-height: 82px;
+  resize: vertical;
+}
+input[type="color"] {
+  padding: 4px;
+}
+.picker {
+  position: relative;
+  cursor: pointer;
+}
+.picker span {
+  border-style: dashed;
+  color: #931428;
+}
+.picker input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.picker:focus-within span,
+:focus-visible {
+  outline: 2px solid #a6192e;
+  outline-offset: 3px;
+}
+.primary,
+.editor button,
+.subtle {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  border-radius: 8px;
+  min-height: 44px;
+  padding: 10px 16px;
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+  justify-self: start;
+}
+.primary {
+  background: #a6192e;
+  color: white;
+  border: 1px solid #a6192e;
+}
+.primary:hover {
+  color: #fff;
+  background: #881326;
+}
+.account > .editor button {
+  width: 100%;
+}
+.subtle {
+  background: white;
+  color: #333;
+}
+.subtle:hover {
+  border-color: #a6192e;
+  color: #a6192e;
+}
+button:disabled {
+  opacity: 0.55;
+  cursor: wait;
+}
+.cols {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+.line .editor {
+  justify-items: end;
+}
+.feedback,
+.panel .feedback {
+  color: #14543a;
+  flex-basis: 100%;
+  font-size: 14px;
+}
+.panel .error,
+.error {
+  color: #a6192e;
+}
+summary {
+  cursor: pointer;
+  font-weight: 500;
+}
+details[open] > summary {
+  margin-bottom: 14px;
+}
+.scroll {
+  overflow-x: auto;
+  min-width: 0;
+}
+table {
+  width: 100%;
+  text-align: left;
+  font-size: 14px;
+}
+th,
+td {
+  border-bottom: 1px solid #eee;
+  padding: 12px 10px;
+  min-width: 96px;
+}
+th {
+  background: #f7f7f7;
+  font-size: 13px;
+}
+td input {
+  min-width: 76px;
+}
+.thumbnails {
+  display: flex;
+  overflow-x: auto;
+}
+.thumbnails button {
+  flex: 0 0 68px;
+  padding: 3px;
+}
+@media (max-width: 840px) {
+  .workspace {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .workspace aside {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 3px;
+    margin-bottom: 0;
+    padding: 5px;
+  }
+  .workspace aside a {
+    padding: 10px;
+    font-size: 14px;
+  }
+  .workspace aside .identity,
+  .workspace aside .editor {
+    display: none;
+  }
+  .product-line {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+}
+@media (max-width: 550px) {
+  .measurements thead {
+    display: none;
+  }
+  .measurements,
+  .measurements tbody {
+    display: block;
+  }
+  .measurements tr {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    padding-bottom: 16px;
+  }
+  .measurements th {
+    grid-column: 1 / -1;
+  }
+  .measurements th::before {
+    content: "Cỡ ";
+  }
+  .measurements td {
+    padding: 0;
+    border: 0;
+  }
+  .measurements td::before {
+    content: attr(data-label);
+    display: block;
+    margin-bottom: 6px;
+    font-weight: 600;
+  }
+  .workspace aside {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    text-align: center;
+  }
+  .cols {
+    grid-template-columns: 1fr;
+  }
+  .nav-links {
+    gap: 14px;
+    font-size: 14px;
+  }
+  .brand {
+    font-size: 28px;
+  }
+  .row label {
+    flex: 1 1 100%;
+  }
+  .editor.row button {
+    width: 100%;
+  }
+  .line {
+    gap: 12px;
+  }
+  .toolbar {
+    gap: 12px;
+  }
+  .primary,
+  .editor button {
+    font-size: 14px;
+    padding: 9px 12px;
+  }
 }

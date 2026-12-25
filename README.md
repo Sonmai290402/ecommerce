@@ -1,36 +1,75 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# FORM · Website bán quần áo
 
-## Getting Started
+Một ứng dụng Next.js, một package pnpm ở thư mục gốc. Next.js phục vụ giao diện và API cùng cổng. NestJS khởi tạo trong tiến trình Node.js để cung cấp dịch vụ nghiệp vụ. Prisma truy cập PostgreSQL từ máy chủ.
 
-First, run the development server:
+**Mốc 3** đã có tìm kiếm, lọc, chọn màu và kích cỡ, giỏ khách trên thiết bị và giỏ tài khoản, bên cạnh quản trị sản phẩm và kho. Đặt hàng và xử lý đơn thuộc mốc 4–5.
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
+## Cài đặt và chạy
+
+Dùng Node.js 24 và pnpm 10.32.1. Chạy tại thư mục gốc.
+
+```sh
+pnpm install --frozen-lockfile
+pnpm db:generate
 pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Khi chưa đặt `DATABASE_URL`, chạy `pnpm dev` để xem hai áo mẫu ở [trang chủ](http://localhost:3000). Hai API sản phẩm dùng [dữ liệu chung với seed](src/server/sample-products.ts) ở chế độ chỉ đọc. Trang hiển thị “Đang xem dữ liệu mẫu trên máy.” Chế độ này chỉ dành cho phát triển và tự tắt khi có kết nối được cấu hình.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Chạy với PostgreSQL
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+**Neon trên máy phát triển** đã kết nối nhánh `development`, database `form_dev`. Đã chạy migration và nạp sản phẩm mẫu. Chạy `pnpm dev` cho các lần mở tiếp theo. Cấu hình dự án nằm trong [neon.ts](neon.ts). Tệp `.neon` và `.env.local` chỉ lưu trên máy.
 
-## Learn More
+- Next.js, Prisma CLI và seed ưu tiên biến môi trường của tiến trình, sau đó đến `.env.local` rồi `.env`. Ứng dụng và seed dùng `DATABASE_URL` qua pool. Prisma CLI dùng `DATABASE_URL_UNPOOLED` trực tiếp do Neon cấp, hoặc `DIRECT_URL` nếu không khai báo biến đó.
+- Khi liên kết trên máy mới hoặc chạy lại `neon env pull` hay `neon checkout`, kiểm tra nhánh và tên database trước khi chạy migration. CLI có thể chọn lại `neondb`. Chọn `development` và `form_dev` cho cả hai URL, giữ tham số TLS, đặt `APP_ENV=development`. Không đưa bí mật vào Git hoặc biến `NEXT_PUBLIC_*`.
+- Với PostgreSQL cục bộ, dùng [.env.example](.env.example) để tạo `.env` khi không có cấu hình Neon ghi đè. Chỉ chạy các lệnh bên dưới khi khởi tạo database phát triển riêng.
 
-To learn more about Next.js, take a look at the following resources:
+```sh
+pnpm db:deploy
+pnpm db:seed
+pnpm dev
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Mở [danh sách](http://localhost:3000/products), [chi tiết áo Cotton](http://localhost:3000/products/ao-thun-cotton) và [API sản phẩm](http://localhost:3000/api/v1/products). Nếu đã đặt URL mà kết nối lỗi hoặc thiếu cấu hình khi chạy bản triển khai, API trả 503. Nếu database trống, danh sách cũng trống.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+- `db:deploy` áp dụng [migration](prisma/migrations/20261225000000_initial/migration.sql), bao gồm các ràng buộc PostgreSQL ngoài [schema](prisma/schema.prisma). Dùng migration để giữ đầy đủ CHECK, chỉ mục có điều kiện và trigger.
+- `db:seed` chạy với `APP_ENV=development` hoặc `test` và tên database kết thúc bằng `_dev` hoặc `_test`. Chỉ dùng dữ liệu giả. Chạy lại giữ nguyên sản phẩm đã tồn tại. Tài khoản quản trị mẫu bị khóa và chỉ dùng để ghi nguồn nhập kho.
+- Khi triển khai thật, dùng database và thông tin kết nối riêng, đặt `APP_ENV=production`, áp dụng migration đã kiểm thử, bỏ qua seed. Chạy `pnpm build` rồi `pnpm start`.
 
-## Deploy on Vercel
+## Cửa hàng và giỏ hàng
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+- Mở [trang chủ](http://localhost:3000). Tìm theo tên có hoặc không dấu, thử [trắng cỡ M](http://localhost:3000/products?color=WHT&size=M&maxPrice=400000) và [trắng cỡ L](http://localhost:3000/products?color=WHT&size=L). Các điều kiện lọc nằm trong URL. Ảnh chiến dịch và ảnh minh họa của ba SKU mẫu do AI tạo, lưu trong [public/demo](public/demo). Dữ liệu ảnh Cloudinary do quản trị viên tải lên vẫn giữ nguyên.
+- Chọn màu, kích cỡ và số lượng ở thẻ thêm nhanh hoặc trang chi tiết. Mở [giỏ hàng](http://localhost:3000/cart) để sửa, xóa và xem tổng dự kiến. `SHIPPING_FEE_VND` trên máy chủ mặc định 30000 đồng mỗi đơn. Tạm tính dùng giá hiện hành, không cộng hàng ngừng bán. Chưa tạo đơn, thu tiền hay trừ kho ở mốc này.
+- Giỏ khách lưu tối đa 100 mã biến thể trên trình duyệt. Khi đăng nhập bằng tài khoản khách hàng, ứng dụng cộng các dòng trùng SKU và chỉ xóa giỏ thiết bị sau khi máy chủ xác nhận. Nếu kết nối lỗi, thử lại ở trang giỏ. Tài khoản nội bộ không dùng giỏ khách. Đăng xuất giữ giỏ tài khoản trên máy chủ.
+- Dùng nút **Cập nhật** để kiểm tra lại giá và tồn. Khi có cảnh báo, xác nhận giá mới, giảm số lượng hoặc bỏ mặt hàng ngừng bán. Giỏ trên thiết bị chỉ dùng các mã thuộc database hiện tại.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Tài khoản và quản trị
+
+- Khách [đăng ký](http://localhost:3000/register), [đăng nhập](http://localhost:3000/login) và [sửa hồ sơ](http://localhost:3000/account). Đăng ký công khai chỉ cấp quyền khách hàng.
+- Chạy `pnpm user:create` trong terminal riêng. Kiểm tra tên máy chủ và database hiện ra, chọn **Quản trị viên** hoặc **Nhân viên**, nhập họ tên, email và mật khẩu 10–128 ký tự. Mật khẩu được nhập ẩn. Lệnh chỉ tạo mới, không nâng quyền tài khoản đã đăng ký. Tạo riêng từng người. Không dùng tài khoản seed bị khóa.
+- Khi cần khóa tài khoản, dùng `pnpm user:disable`, kiểm tra database, email và tên hiển thị trước khi xác nhận. Thao tác thu hồi phiên và vô hiệu hóa mã đặt lại mật khẩu, giữ nguyên lịch sử đơn và kho.
+- Đăng nhập bằng tài khoản quản trị. Trong [Danh mục](http://localhost:3000/admin/categories) tạo hoặc chọn danh mục đang công khai. Vào [Tạo sản phẩm](http://localhost:3000/admin/products/new), nhập giá bằng đồng, lưu nháp, thêm màu, cỡ và mã SKU. Lưu bảng số đo, tải ảnh rồi chọn **Mở bán**. Mỗi phần có nút lưu riêng.
+- Vào [Kho hàng](http://localhost:3000/admin/inventory) tìm mã SKU, mở dòng cần nhập, chọn loại giao dịch, nhập số lượng và lý do. Nhập hàng dùng số dương, điều chỉnh giảm dùng số âm. Xác nhận và kiểm tra sổ theo mã. Mở [cửa hàng](http://localhost:3000/products) để đối chiếu. Khi cần bỏ biến thể cuối, ẩn sản phẩm trước.
+- Nhân viên chỉ được đọc [danh sách đơn](http://localhost:3000/admin/orders) trong khu vực nội bộ ở mốc 2. Xử lý đơn thuộc mốc 5.
+
+### Thư đặt lại mật khẩu và ảnh
+
+Dùng các tên biến trong [.env.example](.env.example). Đặt `APP_URL` đúng địa chỉ gốc của trình duyệt, mặc định phát triển là `http://localhost:3000`. Khi dùng tên miền thật, đặt HTTPS. Cấu hình máy chủ SMTP bằng `SMTP_HOST`, `SMTP_PORT`, `SMTP_FROM` cùng `SMTP_USER`, `SMTP_PASSWORD` nếu cần xác thực. Ảnh dùng `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET`. Khởi động lại máy chủ sau khi sửa môi trường.
+
+Trong `pnpm dev` với `APP_ENV=development`, nếu chưa cấu hình dịch vụ tương ứng, mở tệp mới nhất ở `.local/mail/` để lấy liên kết đặt lại mật khẩu dùng một lần trong 15 phút. Ảnh thử lưu ở `.local/uploads/`, chỉ xem được trên máy có tệp. Không đưa thư, ảnh cục bộ hay bí mật vào Git. Cần tải ảnh thật lên Cloudinary khi chuyển sang vận hành. Bản chạy thật yêu cầu SMTP và Cloudinary cho hai tính năng này.
+
+## Kiểm thử
+
+`pnpm check` chạy Prisma validate, tạo client, ESLint, TypeScript, kiểm thử và build. Với máy chưa cấu hình database, kiểm thử tích hợp sẽ được bỏ qua. Để chạy đầy đủ, dùng một database trống riêng như `form_test`. Đặt `APP_ENV=test`. Cấu hình `DATABASE_URL`, `DATABASE_URL_UNPOOLED` và `TEST_DATABASE_URL` trong tiến trình kiểm thử cùng trỏ đến database thử, tránh dùng nhầm nhánh phát triển. Chạy `pnpm db:deploy`, `pnpm db:seed` và `pnpm check`. Các lần ghi thử sai ràng buộc nằm trong giao dịch được hoàn tác.
+
+Sau khi build thành công, chạy thêm `pnpm test:phase2` với `APP_ENV=test` và `TEST_DATABASE_URL` trỏ đến PostgreSQL trên `127.0.0.1` có đuôi `_test` đã migrate. Bộ thử tự mở và đóng máy chủ Next.js trên cổng trống, tạo dữ liệu giả riêng mỗi lần chạy, ghi thư và ảnh thử trong `.local/`. Tài khoản, mẫu và sổ kho thử được giữ trong database kiểm thử. Không dùng dữ liệu vận hành.
+
+Với cùng môi trường cục bộ đã nạp mẫu, chạy thêm `pnpm test:phase3` sau build để thử tìm kiếm, giá, tồn và gộp giỏ đồng thời. Mỗi lần chạy tạo tài khoản và giỏ thử riêng. Không cần migration mới ở mốc 3.
+
+Xem [OpenAPI hiện tại](public/openapi.json), [kiến trúc](docs/architecture/SYSTEM_ARCHITECTURE.md) và [kịch bản nghiệm thu sản phẩm](docs/testing/ACCEPTANCE_TESTS.md).
+
+## Tài liệu
+
+- [Mục lục và quyết định sản phẩm](docs/README.md)
+- [Lộ trình triển khai](docs/product/ROADMAP.md)
+- [Tài liệu gốc của trường](docs/muc-tieu-san-pham.docx)

@@ -1,0 +1,374 @@
+generator client {
+  provider     = "prisma-client"
+  output       = "../src/generated/prisma"
+  moduleFormat = "esm"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum UserRole {
+  CUSTOMER
+  STAFF
+  ADMIN
+
+  @@map("user_role")
+}
+
+enum UserStatus {
+  ACTIVE
+  DISABLED
+
+  @@map("user_status")
+}
+
+enum ProductStatus {
+  DRAFT
+  ACTIVE
+  HIDDEN
+
+  @@map("product_status")
+}
+
+enum OrderStatus {
+  PENDING
+  CONFIRMED
+  SHIPPING
+  DELIVERED
+  CANCELLED
+  RETURNING
+  RETURNED
+
+  @@map("order_status")
+}
+
+enum PaymentStatus {
+  UNPAID
+  PAID
+
+  @@map("payment_status")
+}
+
+enum MovementKind {
+  RECEIPT
+  ADJUSTMENT
+  SALE
+  CANCEL
+  RETURN
+
+  @@map("movement_kind")
+}
+
+/// Tài khoản · F03 · D02
+model User {
+  id           String     @id @default(uuid()) @db.Uuid
+  email        String     @unique
+  passwordHash String     @map("password_hash")
+  fullName     String     @map("full_name")
+  phone        String?
+  role         UserRole   @default(CUSTOMER)
+  status       UserStatus @default(ACTIVE)
+  createdAt    DateTime   @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt    DateTime   @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  sessions       Session[]
+  passwordResets PasswordReset[]
+  cart           Cart?
+  orders         Order[]
+  orderHistory   OrderStatusHistory[]
+  movements      InventoryMovement[]
+
+  @@map("users")
+}
+
+/// Phiên đăng nhập · F03
+model Session {
+  id        String    @id @default(uuid()) @db.Uuid
+  userId    String    @map("user_id") @db.Uuid
+  tokenHash String    @unique @map("token_hash")
+  expiresAt DateTime  @map("expires_at") @db.Timestamptz(3)
+  revokedAt DateTime? @map("revoked_at") @db.Timestamptz(3)
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: Restrict)
+
+  @@index([userId, expiresAt])
+  @@map("sessions")
+}
+
+/// Đặt lại mật khẩu · F03
+model PasswordReset {
+  id        String    @id @default(uuid()) @db.Uuid
+  userId    String    @map("user_id") @db.Uuid
+  tokenHash String    @unique @map("token_hash")
+  expiresAt DateTime  @map("expires_at") @db.Timestamptz(3)
+  usedAt    DateTime? @map("used_at") @db.Timestamptz(3)
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: Restrict)
+
+  @@index([userId, expiresAt])
+  @@map("password_resets")
+}
+
+/// Danh mục · F01, F07
+model Category {
+  id        String   @id @default(uuid()) @db.Uuid
+  name      String
+  slug      String   @unique
+  isActive  Boolean  @default(true) @map("is_active")
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  products Product[]
+
+  @@map("categories")
+}
+
+/// Sản phẩm · F01, F02, F07 · D04
+model Product {
+  id          String        @id @default(uuid()) @db.Uuid
+  categoryId  String        @map("category_id") @db.Uuid
+  name        String
+  slug        String        @unique
+  description String?
+  material    String?
+  sizeGuide   Json?         @map("size_guide") @db.JsonB
+  priceVnd    BigInt        @map("price_vnd")
+  status      ProductStatus @default(DRAFT)
+  createdAt   DateTime      @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt   DateTime      @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  category Category         @relation(fields: [categoryId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  variants ProductVariant[]
+  images   ProductImage[]
+
+  @@index([categoryId, status, priceVnd, id])
+  @@map("products")
+}
+
+/// Màu sắc · F02, F08
+model Color {
+  id        String   @id @default(uuid()) @db.Uuid
+  code      String   @unique
+  name      String
+  hex       String?
+  sortOrder Int      @default(0) @map("sort_order")
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  variants ProductVariant[]
+  images   ProductImage[]
+
+  @@map("colors")
+}
+
+/// Kích cỡ · F02, F08
+model Size {
+  id        String   @id @default(uuid()) @db.Uuid
+  code      String   @unique
+  name      String
+  sortOrder Int      @default(0) @map("sort_order")
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  variants ProductVariant[]
+
+  @@map("sizes")
+}
+
+/// Biến thể · F02, F08 · BR01
+model ProductVariant {
+  id        String   @id @default(uuid()) @db.Uuid
+  productId String   @map("product_id") @db.Uuid
+  colorId   String   @map("color_id") @db.Uuid
+  sizeId    String   @map("size_id") @db.Uuid
+  sku       String   @unique
+  isActive  Boolean  @default(true) @map("is_active")
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  product    Product     @relation(fields: [productId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  color      Color       @relation(fields: [colorId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  size       Size        @relation(fields: [sizeId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  cartItems  CartItem[]
+  orderItems OrderItem[]
+  inventory  Inventory?
+
+  @@unique([productId, colorId, sizeId])
+  @@index([colorId, sizeId, productId])
+  @@map("product_variants")
+}
+
+/// Ảnh sản phẩm · F02, F07 · D09
+model ProductImage {
+  id        String   @id @default(uuid()) @db.Uuid
+  productId String   @map("product_id") @db.Uuid
+  colorId   String?  @map("color_id") @db.Uuid
+  assetKey  String   @unique @map("asset_key")
+  url       String
+  altText   String   @map("alt_text")
+  sortOrder Int      @default(0) @map("sort_order")
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  product Product @relation(fields: [productId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  color   Color?  @relation(fields: [colorId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+
+  @@index([productId, colorId, sortOrder, id])
+  @@map("product_images")
+}
+
+/// Giỏ tài khoản · F04 · BR03
+model Cart {
+  id        String   @id @default(uuid()) @db.Uuid
+  userId    String   @unique @map("user_id") @db.Uuid
+  version   BigInt   @default(0)
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  user   User        @relation(fields: [userId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  items  CartItem[]
+  merges CartMerge[]
+
+  @@map("carts")
+}
+
+/// Dòng giỏ · F04
+model CartItem {
+  id           String   @id @default(uuid()) @db.Uuid
+  cartId       String   @map("cart_id") @db.Uuid
+  variantId    String   @map("variant_id") @db.Uuid
+  quantity     Int
+  seenPriceVnd BigInt   @map("seen_price_vnd")
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt    DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  cart    Cart           @relation(fields: [cartId], references: [id], onDelete: Cascade, onUpdate: Restrict)
+  variant ProductVariant @relation(fields: [variantId], references: [id], onDelete: Cascade, onUpdate: Restrict)
+
+  @@unique([cartId, variantId])
+  @@map("cart_items")
+}
+
+/// Yêu cầu gộp giỏ · F04
+model CartMerge {
+  id          String   @id @default(uuid()) @db.Uuid
+  cartId      String   @map("cart_id") @db.Uuid
+  mergeKey    String   @map("merge_key")
+  requestHash String   @map("request_hash")
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  cart Cart @relation(fields: [cartId], references: [id], onDelete: Cascade, onUpdate: Restrict)
+
+  @@unique([cartId, mergeKey])
+  @@map("cart_merges")
+}
+
+/// Đơn hàng · F05, F06, F09, F10
+model Order {
+  id              String        @id @default(uuid()) @db.Uuid
+  code            String        @unique
+  userId          String        @map("user_id") @db.Uuid
+  requestKey      String        @map("request_key")
+  requestHash     String        @map("request_hash")
+  recipientName   String        @map("recipient_name")
+  phone           String
+  shippingAddress String        @map("shipping_address")
+  note            String?
+  subtotalVnd     BigInt        @map("subtotal_vnd")
+  shippingFeeVnd  BigInt        @map("shipping_fee_vnd")
+  totalVnd        BigInt        @map("total_vnd")
+  status          OrderStatus   @default(PENDING)
+  paymentStatus   PaymentStatus @default(UNPAID) @map("payment_status")
+  paidAt          DateTime?     @map("paid_at") @db.Timestamptz(3)
+  createdAt       DateTime      @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt       DateTime      @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  user    User                 @relation(fields: [userId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  items   OrderItem[]
+  history OrderStatusHistory[]
+
+  @@unique([userId, requestKey])
+  @@index([userId, createdAt(sort: Desc)])
+  @@index([status, createdAt(sort: Desc)])
+  @@index([createdAt(sort: Desc)])
+  @@map("orders")
+}
+
+/// Dòng đơn · F05, F06, F09
+model OrderItem {
+  id           String   @id @default(uuid()) @db.Uuid
+  orderId      String   @map("order_id") @db.Uuid
+  variantId    String   @map("variant_id") @db.Uuid
+  sku          String
+  name         String
+  color        String
+  size         String
+  unitPriceVnd BigInt   @map("unit_price_vnd")
+  quantity     Int
+  restockedQty Int      @default(0) @map("restocked_qty")
+  returnNote   String?  @map("return_note")
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt    DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  order     Order               @relation(fields: [orderId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  variant   ProductVariant      @relation(fields: [variantId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  movements InventoryMovement[]
+
+  @@unique([orderId, variantId])
+  @@unique([id, variantId])
+  @@map("order_items")
+}
+
+/// Nhật ký trạng thái · F06, F09
+model OrderStatusHistory {
+  id         String       @id @default(uuid()) @db.Uuid
+  orderId    String       @map("order_id") @db.Uuid
+  stepNo     Int          @map("step_no")
+  fromStatus OrderStatus? @map("from_status")
+  toStatus   OrderStatus  @map("to_status")
+  actorId    String       @map("actor_id") @db.Uuid
+  reason     String?
+  createdAt  DateTime     @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  order Order @relation(fields: [orderId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  actor User  @relation(fields: [actorId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+
+  @@unique([orderId, stepNo])
+  @@map("order_status_history")
+}
+
+/// Tồn có thể bán · F08 · D01
+model Inventory {
+  variantId    String   @id @map("variant_id") @db.Uuid
+  availableQty Int      @default(0) @map("available_qty")
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt    DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  variant   ProductVariant      @relation(fields: [variantId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  movements InventoryMovement[]
+
+  @@map("inventories")
+}
+
+/// Sổ kho · F08, F09 · BR05
+model InventoryMovement {
+  id          String       @id @default(uuid()) @db.Uuid
+  variantId   String       @map("variant_id") @db.Uuid
+  orderItemId String?      @map("order_item_id") @db.Uuid
+  kind        MovementKind
+  delta       Int
+  reason      String?
+  actorId     String       @map("actor_id") @db.Uuid
+  createdAt   DateTime     @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  inventory Inventory  @relation(fields: [variantId], references: [variantId], onDelete: Restrict, onUpdate: Restrict)
+  orderItem OrderItem? @relation(fields: [orderItemId, variantId], references: [id, variantId], onDelete: Restrict, onUpdate: Restrict)
+  actor     User       @relation(fields: [actorId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+
+  @@unique([orderItemId, kind])
+  @@index([variantId, createdAt(sort: Desc), id])
+  @@map("inventory_movements")
+}

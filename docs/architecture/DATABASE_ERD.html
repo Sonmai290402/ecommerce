@@ -1,0 +1,1245 @@
+<!doctype html>
+<html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sơ đồ dữ liệu cửa hàng · FORM</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f6f8;color:#182233;font:15px/1.5 'Segoe UI',sans-serif}main{max-width:1460px;margin:auto;padding:2.5vw}header,nav{display:flex;align-items:center;flex-wrap:wrap;gap:12px 24px}header{justify-content:space-between}h1,h2{margin:0;letter-spacing:-.03em}h1{font-size:clamp(23px,3vw,37px)}a,small{color:#98243b;font-weight:650}section{background:white;border:1px solid #dae0e6;border-radius:12px;margin:16px 0;padding:18px}nav{font-weight:600;font-size:14px}nav span:before{content:'● ';color:var(--c)}.scroll{overflow:auto}svg{min-width:960px;width:100%;max-height:70vh;display:block}polyline{stroke:#a8b5c6;stroke-width:1.6;fill:none}text{text-anchor:middle;font-weight:600;fill:#34465a;font-size:13px}.edge text{font-size:11px;stroke:white;stroke-width:4;paint-order:stroke}.node{cursor:pointer}.node rect{fill:white;stroke:var(--c);stroke-width:1.3}.node .code{font:12px Consolas,monospace;fill:var(--c)}.node:hover rect,.node:focus rect{stroke-width:3}.active rect{fill:var(--c)}.active text,.active .code{fill:white}.focus polyline{stroke:#ac1935;stroke-width:2.6}.mute{opacity:.27}p{margin:8px 0;color:#4e5e70}button,select{background:white;border:1px solid #c5ced9;border-radius:6px;padding:8px 12px;color:#27374d;font:inherit;cursor:pointer}button:hover{background:#f5f6f8}table{width:100%;border-collapse:collapse;text-align:left}td,th{padding:9px 12px;border-bottom:1px solid #e0e5ec}th{background:#edf2f7}td:first-child,td:nth-child(2){font-family:Consolas,monospace}#links{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0}#links button{font-size:13px}#detail{scroll-margin-top:10px}@media print{svg{min-width:0}.mute{opacity:1}button,select{display:none}#detail{break-before:page}}
+</style>
+<main><header><div><small>FORM &nbsp; / &nbsp; ĐÃ DUYỆT D11–D17 &nbsp; 0.4</small><h1>Sơ đồ dữ liệu cửa hàng</h1></div><a href="DATABASE_DESIGN.md">Đặc tả đầy đủ ↗</a></header>
+<p>17 bảng · 21 khóa ngoại · PostgreSQL trên Neon</p>
+<section><nav><span style="--c:#315d9f">Tài khoản</span><span style="--c:#007267">Sản phẩm</span><span style="--c:#946011">Giỏ hàng</span><span style="--c:#87425c">Đơn hàng</span><span style="--c:#5954a4">Kho</span><button onclick="show(-1)">Hiện mọi liên kết</button></nav>
+<div class="scroll"><svg viewBox="-12 -12 1100 651" aria-label="Quan hệ giữa các bảng">
+<g class="edge" data-i="0"><polyline points="325,55 110,55"/><text x="225" y="59">1</text><text x="210" y="59">*</text></g>
+<g class="edge" data-i="1"><polyline points="325,55 540,55"/><text x="425" y="59">1</text><text x="440" y="59">*</text></g>
+<g class="edge" data-i="2"><polyline points="970,175 970,295"/><text x="970" y="224">1</text><text x="970" y="254">*</text></g>
+<g class="edge" data-i="3"><polyline points="910,295 910,415 755,415"/><text x="910" y="344">1</text><text x="855" y="419">*</text></g>
+<g class="edge" data-i="4"><polyline points="755,535 755,415"/><text x="755" y="494">1</text><text x="755" y="464">*</text></g>
+<g class="edge" data-i="5"><polyline points="600,535 600,476 690,476 690,415"/><text x="600" y="494">1</text><text x="690" y="464">*</text></g>
+<g class="edge" data-i="6"><polyline points="1020,295 1020,535"/><text x="1020" y="344">1</text><text x="1020" y="494">*</text></g>
+<g class="edge" data-i="7"><polyline points="755,535 970,535"/><text x="855" y="539">0..1</text><text x="870" y="539">*</text></g>
+<g class="edge" data-i="8"><polyline points="390,55 390,116 540,116 540,175"/><text x="390" y="104">1</text><text x="540" y="134">0..1</text></g>
+<g class="edge" data-i="9"><polyline points="540,175 540,295"/><text x="540" y="224">1</text><text x="540" y="254">*</text></g>
+<g class="edge" data-i="10"><polyline points="755,415 755,295 540,295"/><text x="755" y="374">1</text><text x="640" y="299">*</text></g>
+<g class="edge" data-i="11"><polyline points="540,175 755,175"/><text x="640" y="179">1</text><text x="655" y="179">*</text></g>
+<g class="edge" data-i="12"><polyline points="325,55 325,175"/><text x="325" y="104">1</text><text x="325" y="134">*</text></g>
+<g class="edge" data-i="13"><polyline points="325,175 325,295"/><text x="325" y="224">1</text><text x="325" y="254">+</text></g>
+<g class="edge" data-i="14"><polyline points="690,415 690,360 380,360 380,295"/><text x="690" y="374">1</text><text x="380" y="344">*</text></g>
+<g class="edge" data-i="15"><polyline points="325,175 110,175"/><text x="225" y="179">1</text><text x="210" y="179">+</text></g>
+<g class="edge" data-i="16"><polyline points="262,55 262,116 110,116 110,175"/><text x="262" y="104">1</text><text x="110" y="134">*</text></g>
+<g class="edge" data-i="17"><polyline points="755,415 540,415"/><text x="655" y="419">1</text><text x="640" y="419">1</text></g>
+<g class="edge" data-i="18"><polyline points="540,415 110,415"/><text x="440" y="419">1</text><text x="210" y="419">*</text></g>
+<g class="edge" data-i="19"><polyline points="325,295 110,295 110,415"/><text x="222" y="299">0..1</text><text x="110" y="374">*</text></g>
+<g class="edge" data-i="20"><polyline points="325,55 325,4 4,4 4,415 110,415"/><text x="325" y="14">1</text><text x="10" y="419">*</text></g>
+<g class="node" role="button" tabindex="0" data-n="0" style="--c:#315d9f" transform="translate(325,55)"><rect x="-91" y="-30" width="182" height="60" rx="8"/><text y="-4">Tài khoản</text><text class="code" y="16">users</text></g>
+<g class="node" role="button" tabindex="0" data-n="1" style="--c:#315d9f" transform="translate(110,55)"><rect x="-91" y="-30" width="182" height="60" rx="8"/><text y="-4">Phiên đăng nhập</text><text class="code" y="16">sessions</text></g>
+<g class="node" role="button" tabindex="0" data-n="2" style="--c:#315d9f" transform="translate(540,55)"><rect x="-91" y="-30" width="182" height="60" rx="8"/><text y="-4">Đặt lại mật khẩu</text><text class="code" y="16">password_resets</text></g>
+<g class="node" role="button" tabindex="0" data-n="3" style="--c:#007267" transform="translate(970,175)"><rect x="-91" y="-30" width="182" height="60" rx="8"/><text y="-4">Danh mục</text><text class="code" y="16">categories</text></g>
+<g class="node" role="button" tabindex="0" data-n="4" style="--c:#007267" transform="translate(970,295)"><rect x="-91" y="-30" width="182" height="60" rx="8"/><text y="-4">Sản phẩm</text><text class="code" y="16">products</text></g>
+<g class="node" role="button" tabindex="0" data-n="5" style="--c:#007267" transform="translate(755,535)"><rect x="-91" y="-30" width="182" height="60" rx="8"/><text y="-4">Màu sắc</text><text class="code" y="16">colors</text></g>
+<g class="node" role="button" tabindex="0" data-n="6" style="--c:#007267" transform="translate(540,535)"><rect x="-91" y="-30" width="182" height="60" rx="8"/><text y="-4">Kích cỡ</text><text class="code" y="16">sizes</text></g>
+<g class="node" role="button" tabindex="0" data-n="7" style="--c:#007267" transform="translate(755,415)"><rect x="-91" y="-30" width="182" height="60" rx="8"/><text y="-4">Biến thể</text><text class="code" y="16">product_variants</text></g>
+<g class="node" role="button" tabindex="0" data-n="8" style="--c:#007267" transform="translate(970,535)"><rect x="-91" y="-30" width="182" height="60" rx="8"/><text y="-4">Ảnh sản phẩm</text><text class="code" y="16">product_images</text></g>
+<g class="node" role="button" tabindex="0" data-n="9" style="--c:#946011" transform="translate(540,175)"><rect x="-91" y="-30" width="182" height="60" rx="8"/><text y="-4">Giỏ tài khoản</text><text class="code" y="16">carts</text></g>
+<g class="node" role="button" tabindex="0" data-n="10" style="--c:#946011" transform="translate(540,295)"><rect x="-91" y="-30" width="182" height="60" rx="8"/><text y="-4">Dòng giỏ</text><text class="code" y="16">cart_items</text></g>
+<g class="node" role="button" tabindex="0" data-n="11" style="--c:#946011" transform="translate(755,175)"><rect x="-91" y="-30" width="182" height="60" rx="8"/><text y="-4">Yêu cầu gộp giỏ</text><text class="code" y="16">cart_merges</text></g>
+<g class="node" role="button" tabindex="0" data-n="12" style="--c:#87425c" transform="translate(325,175)"><rect x="-91" y="-30" width="182" height="60" rx="8"/><text y="-4">Đơn hàng</text><text class="code" y="16">orders</text></g>
+<g class="node" role="button" tabindex="0" data-n="13" style="--c:#87425c" transform="translate(325,295)"><rect x="-91" y="-30" width="182" height="60" rx="8"/><text y="-4">Dòng đơn</text><text class="code" y="16">order_items</text></g>
+<g class="node" role="button" tabindex="0" data-n="14" style="--c:#87425c" transform="translate(110,175)"><rect x="-91" y="-30" width="182" height="60" rx="8"/><text y="-4">Nhật ký trạng thái</text><text class="code" y="16">order_status_history</text></g>
+<g class="node" role="button" tabindex="0" data-n="15" style="--c:#5954a4" transform="translate(540,415)"><rect x="-91" y="-30" width="182" height="60" rx="8"/><text y="-4">Tồn có thể bán</text><text class="code" y="16">inventories</text></g>
+<g class="node" role="button" tabindex="0" data-n="16" style="--c:#5954a4" transform="translate(110,415)"><rect x="-91" y="-30" width="182" height="60" rx="8"/><text y="-4">Sổ kho</text><text class="code" y="16">inventory_movements</text></g>
+</svg></div><p>Chọn một bảng để xem chi tiết bên dưới. &nbsp; <b>1</b> đúng một &nbsp; · &nbsp; <b>0..1</b> tối đa một &nbsp; · &nbsp; <b>*</b> không hoặc nhiều &nbsp; · &nbsp; <b>+</b> ít nhất một</p></section>
+<section id="detail"><header><h2 id="title"></h2><select aria-label="Chọn bảng"><option value="0">Tài khoản</option><option value="1">Phiên đăng nhập</option><option value="2">Đặt lại mật khẩu</option><option value="3">Danh mục</option><option value="4">Sản phẩm</option><option value="5">Màu sắc</option><option value="6">Kích cỡ</option><option value="7">Biến thể</option><option value="8">Ảnh sản phẩm</option><option value="9">Giỏ tài khoản</option><option value="10">Dòng giỏ</option><option value="11">Yêu cầu gộp giỏ</option><option value="12">Đơn hàng</option><option value="13">Dòng đơn</option><option value="14">Nhật ký trạng thái</option><option value="15">Tồn có thể bán</option><option value="16">Sổ kho</option></select></header>
+<p id="notes"></p><div id="links"></div><div class="scroll"><table><thead><tr><th>Trường</th><th>Kiểu</th><th>Cho trống</th><th>Khóa hoặc mặc định</th><th>Ý nghĩa và kiểm tra</th></tr></thead><tbody></tbody></table></div></section></main>
+<script>
+const tables=[
+ {
+  "name": "users",
+  "title": "Tài khoản",
+  "ref": "F03 · D02",
+  "fields": [
+   {
+    "key": "id",
+    "type": "uuid",
+    "opt": "PK · UUID mới",
+    "desc": "Định danh bản ghi",
+    "fk": null
+   },
+   {
+    "key": "email",
+    "type": "text",
+    "null": false,
+    "opt": "UNIQUE",
+    "desc": "Email đăng nhập, CHECK email = lower(btrim(email))",
+    "fk": null
+   },
+   {
+    "key": "password_hash",
+    "type": "text",
+    "null": false,
+    "opt": "—",
+    "desc": "Mật khẩu đã băm",
+    "fk": null
+   },
+   {
+    "key": "full_name",
+    "type": "text",
+    "null": false,
+    "opt": "—",
+    "desc": "Họ tên hiển thị",
+    "fk": null
+   },
+   {
+    "key": "phone",
+    "type": "text",
+    "null": true,
+    "opt": "—",
+    "desc": "Điện thoại hồ sơ",
+    "fk": null
+   },
+   {
+    "key": "role",
+    "type": "user_role",
+    "null": false,
+    "opt": "CUSTOMER",
+    "desc": "Một vai trò mỗi tài khoản",
+    "fk": null
+   },
+   {
+    "key": "status",
+    "type": "user_status",
+    "null": false,
+    "opt": "ACTIVE",
+    "desc": "Khóa tài khoản bằng DISABLED",
+    "fk": null
+   },
+   {
+    "key": "created_at",
+    "type": "timestamptz",
+    "opt": "now()",
+    "desc": "Thời điểm tạo",
+    "fk": null
+   },
+   {
+    "key": "updated_at",
+    "type": "timestamptz",
+    "opt": "now()",
+    "desc": "Lần cập nhật cuối",
+    "fk": null
+   }
+  ],
+  "extra": "Đăng ký công khai chỉ cấp CUSTOMER. Khi khóa tài khoản, thu hồi phiên và từ chối yêu cầu mới."
+ },
+ {
+  "name": "sessions",
+  "title": "Phiên đăng nhập",
+  "ref": "F03",
+  "fields": [
+   {
+    "key": "id",
+    "type": "uuid",
+    "opt": "PK · UUID mới",
+    "desc": "Định danh bản ghi",
+    "fk": null
+   },
+   {
+    "key": "user_id",
+    "type": "uuid",
+    "null": false,
+    "opt": "FK users.id · CASCADE",
+    "desc": "Chủ phiên",
+    "fk": "users"
+   },
+   {
+    "key": "token_hash",
+    "type": "text",
+    "null": false,
+    "opt": "UNIQUE",
+    "desc": "Giá trị băm của mã làm mới",
+    "fk": null
+   },
+   {
+    "key": "expires_at",
+    "type": "timestamptz",
+    "null": false,
+    "opt": "—",
+    "desc": "CHECK expires_at > created_at",
+    "fk": null
+   },
+   {
+    "key": "revoked_at",
+    "type": "timestamptz",
+    "null": true,
+    "opt": "—",
+    "desc": "CHECK revoked_at >= created_at khi đã thu hồi",
+    "fk": null
+   },
+   {
+    "key": "created_at",
+    "type": "timestamptz",
+    "opt": "now()",
+    "desc": "Thời điểm tạo",
+    "fk": null
+   }
+  ],
+  "extra": "Chỉ nhận phiên chưa thu hồi, còn hạn, tài khoản đang hoạt động. Chỉ mục (user_id, expires_at)."
+ },
+ {
+  "name": "password_resets",
+  "title": "Đặt lại mật khẩu",
+  "ref": "F03",
+  "fields": [
+   {
+    "key": "id",
+    "type": "uuid",
+    "opt": "PK · UUID mới",
+    "desc": "Định danh bản ghi",
+    "fk": null
+   },
+   {
+    "key": "user_id",
+    "type": "uuid",
+    "null": false,
+    "opt": "FK users.id · CASCADE",
+    "desc": "Chủ yêu cầu",
+    "fk": "users"
+   },
+   {
+    "key": "token_hash",
+    "type": "text",
+    "null": false,
+    "opt": "UNIQUE",
+    "desc": "Giá trị băm của mã dùng một lần",
+    "fk": null
+   },
+   {
+    "key": "expires_at",
+    "type": "timestamptz",
+    "null": false,
+    "opt": "—",
+    "desc": "CHECK expires_at > created_at",
+    "fk": null
+   },
+   {
+    "key": "used_at",
+    "type": "timestamptz",
+    "null": true,
+    "opt": "—",
+    "desc": "CHECK created_at <= used_at AND used_at < expires_at khi đã dùng",
+    "fk": null
+   },
+   {
+    "key": "created_at",
+    "type": "timestamptz",
+    "opt": "now()",
+    "desc": "Thời điểm tạo",
+    "fk": null
+   }
+  ],
+  "extra": "Đánh dấu đã dùng có điều kiện, đổi mật khẩu và thu hồi phiên trong cùng giao dịch. Chỉ mục (user_id, expires_at)."
+ },
+ {
+  "name": "categories",
+  "title": "Danh mục",
+  "ref": "F01, F07",
+  "fields": [
+   {
+    "key": "id",
+    "type": "uuid",
+    "opt": "PK · UUID mới",
+    "desc": "Định danh bản ghi",
+    "fk": null
+   },
+   {
+    "key": "name",
+    "type": "text",
+    "null": false,
+    "opt": "—",
+    "desc": "Tên danh mục",
+    "fk": null
+   },
+   {
+    "key": "slug",
+    "type": "text",
+    "null": false,
+    "opt": "UNIQUE",
+    "desc": "Đường dẫn danh mục",
+    "fk": null
+   },
+   {
+    "key": "is_active",
+    "type": "boolean",
+    "null": false,
+    "opt": "true",
+    "desc": "Cho phép hiển thị",
+    "fk": null
+   },
+   {
+    "key": "created_at",
+    "type": "timestamptz",
+    "opt": "now()",
+    "desc": "Thời điểm tạo",
+    "fk": null
+   },
+   {
+    "key": "updated_at",
+    "type": "timestamptz",
+    "opt": "now()",
+    "desc": "Lần cập nhật cuối",
+    "fk": null
+   }
+  ],
+  "extra": ""
+ },
+ {
+  "name": "products",
+  "title": "Sản phẩm",
+  "ref": "F01, F02, F07 · D04",
+  "fields": [
+   {
+    "key": "id",
+    "type": "uuid",
+    "opt": "PK · UUID mới",
+    "desc": "Định danh bản ghi",
+    "fk": null
+   },
+   {
+    "key": "category_id",
+    "type": "uuid",
+    "null": false,
+    "opt": "FK categories.id · RESTRICT",
+    "desc": "Danh mục chính",
+    "fk": "categories"
+   },
+   {
+    "key": "name",
+    "type": "text",
+    "null": false,
+    "opt": "—",
+    "desc": "Tên mẫu quần áo",
+    "fk": null
+   },
+   {
+    "key": "slug",
+    "type": "text",
+    "null": false,
+    "opt": "UNIQUE",
+    "desc": "Đường dẫn chi tiết",
+    "fk": null
+   },
+   {
+    "key": "description",
+    "type": "text",
+    "null": true,
+    "opt": "—",
+    "desc": "Mô tả",
+    "fk": null
+   },
+   {
+    "key": "material",
+    "type": "text",
+    "null": true,
+    "opt": "—",
+    "desc": "Chất liệu",
+    "fk": null
+   },
+   {
+    "key": "size_guide",
+    "type": "jsonb",
+    "null": true,
+    "opt": "—",
+    "desc": "CHECK jsonb_typeof(size_guide) = 'object' khi có",
+    "fk": null
+   },
+   {
+    "key": "price_vnd",
+    "type": "bigint",
+    "null": false,
+    "opt": "—",
+    "desc": "CHECK price_vnd > 0, giá duy nhất cho mọi SKU",
+    "fk": null
+   },
+   {
+    "key": "status",
+    "type": "product_status",
+    "null": false,
+    "opt": "DRAFT",
+    "desc": "CHECK status <> 'ACTIVE' OR size_guide IS NOT NULL",
+    "fk": null
+   },
+   {
+    "key": "created_at",
+    "type": "timestamptz",
+    "opt": "now()",
+    "desc": "Thời điểm tạo",
+    "fk": null
+   },
+   {
+    "key": "updated_at",
+    "type": "timestamptz",
+    "opt": "now()",
+    "desc": "Lần cập nhật cuối",
+    "fk": null
+   }
+  ],
+  "extra": "Chỉ mục (category_id, status, price_vnd, id). Mẫu nháp vẫn cần giá. Khi mở bán, kiểm tra danh mục, ảnh, bảng kích cỡ và SKU đang bán theo BR01."
+ },
+ {
+  "name": "colors",
+  "title": "Màu sắc",
+  "ref": "F02, F08",
+  "fields": [
+   {
+    "key": "id",
+    "type": "uuid",
+    "opt": "PK · UUID mới",
+    "desc": "Định danh bản ghi",
+    "fk": null
+   },
+   {
+    "key": "code",
+    "type": "text",
+    "null": false,
+    "opt": "UNIQUE",
+    "desc": "Mã chuẩn, ví dụ WHT",
+    "fk": null
+   },
+   {
+    "key": "name",
+    "type": "text",
+    "null": false,
+    "opt": "—",
+    "desc": "Tên màu tiếng Việt",
+    "fk": null
+   },
+   {
+    "key": "hex",
+    "type": "text",
+    "null": true,
+    "opt": "—",
+    "desc": "CHECK hex ~ '^#[0-9A-Fa-f]{6}$' khi có",
+    "fk": null
+   },
+   {
+    "key": "sort_order",
+    "type": "integer",
+    "null": false,
+    "opt": "0",
+    "desc": "CHECK sort_order >= 0",
+    "fk": null
+   },
+   {
+    "key": "created_at",
+    "type": "timestamptz",
+    "opt": "now()",
+    "desc": "Thời điểm tạo",
+    "fk": null
+   },
+   {
+    "key": "updated_at",
+    "type": "timestamptz",
+    "opt": "now()",
+    "desc": "Lần cập nhật cuối",
+    "fk": null
+   }
+  ],
+  "extra": ""
+ },
+ {
+  "name": "sizes",
+  "title": "Kích cỡ",
+  "ref": "F02, F08",
+  "fields": [
+   {
+    "key": "id",
+    "type": "uuid",
+    "opt": "PK · UUID mới",
+    "desc": "Định danh bản ghi",
+    "fk": null
+   },
+   {
+    "key": "code",
+    "type": "text",
+    "null": false,
+    "opt": "UNIQUE",
+    "desc": "Ví dụ M, L, FREESIZE",
+    "fk": null
+   },
+   {
+    "key": "name",
+    "type": "text",
+    "null": false,
+    "opt": "—",
+    "desc": "Tên kích cỡ",
+    "fk": null
+   },
+   {
+    "key": "sort_order",
+    "type": "integer",
+    "null": false,
+    "opt": "0",
+    "desc": "CHECK sort_order >= 0",
+    "fk": null
+   },
+   {
+    "key": "created_at",
+    "type": "timestamptz",
+    "opt": "now()",
+    "desc": "Thời điểm tạo",
+    "fk": null
+   },
+   {
+    "key": "updated_at",
+    "type": "timestamptz",
+    "opt": "now()",
+    "desc": "Lần cập nhật cuối",
+    "fk": null
+   }
+  ],
+  "extra": ""
+ },
+ {
+  "name": "product_variants",
+  "title": "Biến thể",
+  "ref": "F02, F08 · BR01",
+  "fields": [
+   {
+    "key": "id",
+    "type": "uuid",
+    "opt": "PK · UUID mới",
+    "desc": "Định danh bản ghi",
+    "fk": null
+   },
+   {
+    "key": "product_id",
+    "type": "uuid",
+    "null": false,
+    "opt": "FK products.id · RESTRICT",
+    "desc": "Mẫu gốc",
+    "fk": "products"
+   },
+   {
+    "key": "color_id",
+    "type": "uuid",
+    "null": false,
+    "opt": "FK colors.id · RESTRICT",
+    "desc": "Màu bán",
+    "fk": "colors"
+   },
+   {
+    "key": "size_id",
+    "type": "uuid",
+    "null": false,
+    "opt": "FK sizes.id · RESTRICT",
+    "desc": "Kích cỡ bán",
+    "fk": "sizes"
+   },
+   {
+    "key": "sku",
+    "type": "text",
+    "null": false,
+    "opt": "UNIQUE",
+    "desc": "Mã hàng ổn định, ví dụ AT001-WHT-M",
+    "fk": null
+   },
+   {
+    "key": "is_active",
+    "type": "boolean",
+    "null": false,
+    "opt": "true",
+    "desc": "Có thể mở bán",
+    "fk": null
+   },
+   {
+    "key": "created_at",
+    "type": "timestamptz",
+    "opt": "now()",
+    "desc": "Thời điểm tạo",
+    "fk": null
+   },
+   {
+    "key": "updated_at",
+    "type": "timestamptz",
+    "opt": "now()",
+    "desc": "Lần cập nhật cuối",
+    "fk": null
+   }
+  ],
+  "extra": "UNIQUE (product_id, color_id, size_id). Khóa tổ hợp và mã sau khi tạo. Khi cần thay đổi tổ hợp, ngừng bán SKU cũ và thêm SKU mới. Chỉ mục (color_id, size_id, product_id)."
+ },
+ {
+  "name": "product_images",
+  "title": "Ảnh sản phẩm",
+  "ref": "F02, F07 · D09",
+  "fields": [
+   {
+    "key": "id",
+    "type": "uuid",
+    "opt": "PK · UUID mới",
+    "desc": "Định danh bản ghi",
+    "fk": null
+   },
+   {
+    "key": "product_id",
+    "type": "uuid",
+    "null": false,
+    "opt": "FK products.id · RESTRICT",
+    "desc": "Mẫu sở hữu ảnh",
+    "fk": "products"
+   },
+   {
+    "key": "color_id",
+    "type": "uuid",
+    "null": true,
+    "opt": "FK colors.id · RESTRICT",
+    "desc": "Để trống cho ảnh chung",
+    "fk": "colors"
+   },
+   {
+    "key": "asset_key",
+    "type": "text",
+    "null": false,
+    "opt": "UNIQUE",
+    "desc": "Mã tài nguyên Cloudinary",
+    "fk": null
+   },
+   {
+    "key": "url",
+    "type": "text",
+    "null": false,
+    "opt": "—",
+    "desc": "Đường dẫn ảnh HTTPS",
+    "fk": null
+   },
+   {
+    "key": "alt_text",
+    "type": "text",
+    "null": false,
+    "opt": "—",
+    "desc": "Mô tả ảnh có dấu",
+    "fk": null
+   },
+   {
+    "key": "sort_order",
+    "type": "integer",
+    "null": false,
+    "opt": "0",
+    "desc": "CHECK sort_order >= 0, cùng thứ tự thì xếp theo id",
+    "fk": null
+   },
+   {
+    "key": "created_at",
+    "type": "timestamptz",
+    "opt": "now()",
+    "desc": "Thời điểm tạo",
+    "fk": null
+   },
+   {
+    "key": "updated_at",
+    "type": "timestamptz",
+    "opt": "now()",
+    "desc": "Lần cập nhật cuối",
+    "fk": null
+   }
+  ],
+  "extra": "Chỉ mục (product_id, color_id, sort_order, id). Kiểm tra màu thuộc một biến thể trên cùng sản phẩm trước khi công khai. Ưu tiên ảnh đúng màu rồi đến ảnh chung."
+ },
+ {
+  "name": "carts",
+  "title": "Giỏ tài khoản",
+  "ref": "F04 · BR03",
+  "fields": [
+   {
+    "key": "id",
+    "type": "uuid",
+    "opt": "PK · UUID mới",
+    "desc": "Định danh bản ghi",
+    "fk": null
+   },
+   {
+    "key": "user_id",
+    "type": "uuid",
+    "null": false,
+    "opt": "FK users.id · RESTRICT",
+    "desc": "Chủ giỏ, UNIQUE",
+    "fk": "users"
+   },
+   {
+    "key": "version",
+    "type": "bigint",
+    "null": false,
+    "opt": "0",
+    "desc": "CHECK version >= 0, tăng khi nội dung thay đổi",
+    "fk": null
+   },
+   {
+    "key": "created_at",
+    "type": "timestamptz",
+    "opt": "now()",
+    "desc": "Thời điểm tạo",
+    "fk": null
+   },
+   {
+    "key": "updated_at",
+    "type": "timestamptz",
+    "opt": "now()",
+    "desc": "Lần cập nhật cuối",
+    "fk": null
+   }
+  ],
+  "extra": "UNIQUE (user_id). Giữ nguyên giỏ sau khi mua, chỉ xóa các dòng đã mua để bảo toàn lịch sử gộp."
+ },
+ {
+  "name": "cart_items",
+  "title": "Dòng giỏ",
+  "ref": "F04",
+  "fields": [
+   {
+    "key": "id",
+    "type": "uuid",
+    "opt": "PK · UUID mới",
+    "desc": "Định danh bản ghi",
+    "fk": null
+   },
+   {
+    "key": "cart_id",
+    "type": "uuid",
+    "null": false,
+    "opt": "FK carts.id · CASCADE",
+    "desc": "Giỏ chứa dòng",
+    "fk": "carts"
+   },
+   {
+    "key": "variant_id",
+    "type": "uuid",
+    "null": false,
+    "opt": "FK product_variants.id · CASCADE",
+    "desc": "SKU đã chọn",
+    "fk": "product_variants"
+   },
+   {
+    "key": "quantity",
+    "type": "integer",
+    "null": false,
+    "opt": "—",
+    "desc": "CHECK quantity > 0",
+    "fk": null
+   },
+   {
+    "key": "seen_price_vnd",
+    "type": "bigint",
+    "null": false,
+    "opt": "—",
+    "desc": "CHECK seen_price_vnd > 0, giá đã thấy để cảnh báo đổi giá",
+    "fk": null
+   },
+   {
+    "key": "created_at",
+    "type": "timestamptz",
+    "opt": "now()",
+    "desc": "Thời điểm tạo",
+    "fk": null
+   },
+   {
+    "key": "updated_at",
+    "type": "timestamptz",
+    "opt": "now()",
+    "desc": "Lần cập nhật cuối",
+    "fk": null
+   }
+  ],
+  "extra": "UNIQUE (cart_id, variant_id). Không giới hạn số lượng theo tồn tại thời điểm lưu giỏ. Báo vượt tồn trước khi đặt. Giá đã thấy không dùng để tính tiền."
+ },
+ {
+  "name": "cart_merges",
+  "title": "Yêu cầu gộp giỏ",
+  "ref": "F04",
+  "fields": [
+   {
+    "key": "id",
+    "type": "uuid",
+    "opt": "PK · UUID mới",
+    "desc": "Định danh bản ghi",
+    "fk": null
+   },
+   {
+    "key": "cart_id",
+    "type": "uuid",
+    "null": false,
+    "opt": "FK carts.id · CASCADE",
+    "desc": "Giỏ nhận",
+    "fk": "carts"
+   },
+   {
+    "key": "merge_key",
+    "type": "text",
+    "null": false,
+    "opt": "—",
+    "desc": "Mã gộp do thiết bị giữ đến khi thành công",
+    "fk": null
+   },
+   {
+    "key": "request_hash",
+    "type": "text",
+    "null": false,
+    "opt": "—",
+    "desc": "Dấu băm nội dung chuẩn hóa theo SKU và số lượng",
+    "fk": null
+   },
+   {
+    "key": "created_at",
+    "type": "timestamptz",
+    "opt": "now()",
+    "desc": "Thời điểm tạo",
+    "fk": null
+   }
+  ],
+  "extra": "UNIQUE (cart_id, merge_key). Cùng mã và cùng nội dung thì trả giỏ hiện tại. Khác nội dung thì từ chối."
+ },
+ {
+  "name": "orders",
+  "title": "Đơn hàng",
+  "ref": "F05, F06, F09, F10",
+  "fields": [
+   {
+    "key": "id",
+    "type": "uuid",
+    "opt": "PK · UUID mới",
+    "desc": "Định danh bản ghi",
+    "fk": null
+   },
+   {
+    "key": "code",
+    "type": "text",
+    "null": false,
+    "opt": "UNIQUE",
+    "desc": "Mã tra cứu công khai, ví dụ DH0001",
+    "fk": null
+   },
+   {
+    "key": "user_id",
+    "type": "uuid",
+    "null": false,
+    "opt": "FK users.id · RESTRICT",
+    "desc": "Khách đặt hàng",
+    "fk": "users"
+   },
+   {
+    "key": "request_key",
+    "type": "text",
+    "null": false,
+    "opt": "—",
+    "desc": "Giá trị Idempotency-Key",
+    "fk": null
+   },
+   {
+    "key": "request_hash",
+    "type": "text",
+    "null": false,
+    "opt": "—",
+    "desc": "Dấu băm yêu cầu đã chuẩn hóa",
+    "fk": null
+   },
+   {
+    "key": "recipient_name",
+    "type": "text",
+    "null": false,
+    "opt": "—",
+    "desc": "Tên người nhận tại lúc đặt",
+    "fk": null
+   },
+   {
+    "key": "phone",
+    "type": "text",
+    "null": false,
+    "opt": "—",
+    "desc": "Số điện thoại giao hàng, giữ số 0 đầu",
+    "fk": null
+   },
+   {
+    "key": "shipping_address",
+    "type": "text",
+    "null": false,
+    "opt": "—",
+    "desc": "Địa chỉ giao đầy đủ",
+    "fk": null
+   },
+   {
+    "key": "note",
+    "type": "text",
+    "null": true,
+    "opt": "—",
+    "desc": "Ghi chú của khách",
+    "fk": null
+   },
+   {
+    "key": "subtotal_vnd",
+    "type": "bigint",
+    "null": false,
+    "opt": "—",
+    "desc": "CHECK subtotal_vnd > 0",
+    "fk": null
+   },
+   {
+    "key": "shipping_fee_vnd",
+    "type": "bigint",
+    "null": false,
+    "opt": "—",
+    "desc": "CHECK shipping_fee_vnd >= 0, chép từ cấu hình",
+    "fk": null
+   },
+   {
+    "key": "total_vnd",
+    "type": "bigint",
+    "null": false,
+    "opt": "—",
+    "desc": "CHECK total_vnd = subtotal_vnd + shipping_fee_vnd",
+    "fk": null
+   },
+   {
+    "key": "status",
+    "type": "order_status",
+    "null": false,
+    "opt": "PENDING",
+    "desc": "Trạng thái hiện tại",
+    "fk": null
+   },
+   {
+    "key": "payment_status",
+    "type": "payment_status",
+    "null": false,
+    "opt": "UNPAID",
+    "desc": "Trạng thái thu COD",
+    "fk": null
+   },
+   {
+    "key": "paid_at",
+    "type": "timestamptz",
+    "null": true,
+    "opt": "—",
+    "desc": "Thời điểm thu để đối soát theo ngày",
+    "fk": null
+   },
+   {
+    "key": "created_at",
+    "type": "timestamptz",
+    "opt": "now()",
+    "desc": "Thời điểm tạo",
+    "fk": null
+   },
+   {
+    "key": "updated_at",
+    "type": "timestamptz",
+    "opt": "now()",
+    "desc": "Lần cập nhật cuối",
+    "fk": null
+   }
+  ],
+  "extra": "UNIQUE (user_id, request_key). Chỉ mục (user_id, created_at DESC), (status, created_at DESC), (created_at DESC) và (paid_at) với điều kiện payment_status = 'PAID'."
+ },
+ {
+  "name": "order_items",
+  "title": "Dòng đơn",
+  "ref": "F05, F06, F09",
+  "fields": [
+   {
+    "key": "id",
+    "type": "uuid",
+    "opt": "PK · UUID mới",
+    "desc": "Định danh bản ghi",
+    "fk": null
+   },
+   {
+    "key": "order_id",
+    "type": "uuid",
+    "null": false,
+    "opt": "FK orders.id · RESTRICT",
+    "desc": "Đơn sở hữu",
+    "fk": "orders"
+   },
+   {
+    "key": "variant_id",
+    "type": "uuid",
+    "null": false,
+    "opt": "FK product_variants.id · RESTRICT",
+    "desc": "SKU để truy vết và hoàn kho",
+    "fk": "product_variants"
+   },
+   {
+    "key": "sku",
+    "type": "text",
+    "null": false,
+    "opt": "—",
+    "desc": "Mã tại lúc đặt",
+    "fk": null
+   },
+   {
+    "key": "name",
+    "type": "text",
+    "null": false,
+    "opt": "—",
+    "desc": "Tên sản phẩm tại lúc đặt",
+    "fk": null
+   },
+   {
+    "key": "color",
+    "type": "text",
+    "null": false,
+    "opt": "—",
+    "desc": "Tên màu tại lúc đặt",
+    "fk": null
+   },
+   {
+    "key": "size",
+    "type": "text",
+    "null": false,
+    "opt": "—",
+    "desc": "Tên kích cỡ tại lúc đặt",
+    "fk": null
+   },
+   {
+    "key": "unit_price_vnd",
+    "type": "bigint",
+    "null": false,
+    "opt": "—",
+    "desc": "CHECK unit_price_vnd > 0, sao chép giá sản phẩm",
+    "fk": null
+   },
+   {
+    "key": "quantity",
+    "type": "integer",
+    "null": false,
+    "opt": "—",
+    "desc": "CHECK quantity > 0",
+    "fk": null
+   },
+   {
+    "key": "restocked_qty",
+    "type": "integer",
+    "null": false,
+    "opt": "0",
+    "desc": "CHECK restocked_qty BETWEEN 0 AND quantity, số nhập lại do hủy hoặc hoàn",
+    "fk": null
+   },
+   {
+    "key": "return_note",
+    "type": "text",
+    "null": true,
+    "opt": "—",
+    "desc": "Lý do hàng thiếu hoặc hỏng",
+    "fk": null
+   },
+   {
+    "key": "created_at",
+    "type": "timestamptz",
+    "opt": "now()",
+    "desc": "Thời điểm tạo",
+    "fk": null
+   },
+   {
+    "key": "updated_at",
+    "type": "timestamptz",
+    "opt": "now()",
+    "desc": "Lần cập nhật cuối",
+    "fk": null
+   }
+  ],
+  "extra": "UNIQUE (order_id, variant_id) và UNIQUE (id, variant_id) để làm đích cho khóa ngoại ghép của sổ kho. Sau khi tạo chỉ cho cập nhật restocked_qty và return_note."
+ },
+ {
+  "name": "order_status_history",
+  "title": "Nhật ký trạng thái",
+  "ref": "F06, F09",
+  "fields": [
+   {
+    "key": "id",
+    "type": "uuid",
+    "opt": "PK · UUID mới",
+    "desc": "Định danh bản ghi",
+    "fk": null
+   },
+   {
+    "key": "order_id",
+    "type": "uuid",
+    "null": false,
+    "opt": "FK orders.id · RESTRICT",
+    "desc": "Đơn được xử lý",
+    "fk": "orders"
+   },
+   {
+    "key": "step_no",
+    "type": "integer",
+    "null": false,
+    "opt": "—",
+    "desc": "CHECK step_no > 0, thứ tự trong đơn",
+    "fk": null
+   },
+   {
+    "key": "from_status",
+    "type": "order_status",
+    "null": true,
+    "opt": "—",
+    "desc": "Trống duy nhất ở bước tạo đơn",
+    "fk": null
+   },
+   {
+    "key": "to_status",
+    "type": "order_status",
+    "null": false,
+    "opt": "—",
+    "desc": "Trạng thái sau thao tác",
+    "fk": null
+   },
+   {
+    "key": "actor_id",
+    "type": "uuid",
+    "null": false,
+    "opt": "FK users.id · RESTRICT",
+    "desc": "Người thực hiện",
+    "fk": "users"
+   },
+   {
+    "key": "reason",
+    "type": "text",
+    "null": true,
+    "opt": "—",
+    "desc": "Bắt buộc khi hủy, chuyển hoàn hoặc nhận lại",
+    "fk": null
+   },
+   {
+    "key": "created_at",
+    "type": "timestamptz",
+    "opt": "now()",
+    "desc": "Thời điểm tạo",
+    "fk": null
+   }
+  ],
+  "extra": "UNIQUE (order_id, step_no). Chỉ ghi thêm. Bước đầu bắt đầu từ 1. Lịch sử phải khớp với trạng thái đơn sau mỗi giao dịch."
+ },
+ {
+  "name": "inventories",
+  "title": "Tồn có thể bán",
+  "ref": "F08 · D01",
+  "fields": [
+   {
+    "key": "variant_id",
+    "type": "uuid",
+    "null": false,
+    "opt": "PK · FK product_variants.id · RESTRICT",
+    "desc": "PK dùng chung với biến thể",
+    "fk": "product_variants"
+   },
+   {
+    "key": "available_qty",
+    "type": "integer",
+    "null": false,
+    "opt": "0",
+    "desc": "CHECK available_qty >= 0",
+    "fk": null
+   },
+   {
+    "key": "created_at",
+    "type": "timestamptz",
+    "opt": "now()",
+    "desc": "Thời điểm tạo",
+    "fk": null
+   },
+   {
+    "key": "updated_at",
+    "type": "timestamptz",
+    "opt": "now()",
+    "desc": "Lần cập nhật cuối",
+    "fk": null
+   }
+  ],
+  "extra": "Tạo đồng thời với SKU, mỗi SKU đúng một dòng. Chỉ thay đổi số dư cùng giao dịch ghi sổ kho."
+ },
+ {
+  "name": "inventory_movements",
+  "title": "Sổ kho",
+  "ref": "F08, F09 · BR05",
+  "fields": [
+   {
+    "key": "id",
+    "type": "uuid",
+    "opt": "PK · UUID mới",
+    "desc": "Định danh bản ghi",
+    "fk": null
+   },
+   {
+    "key": "variant_id",
+    "type": "uuid",
+    "null": false,
+    "opt": "FK inventories.variant_id · RESTRICT",
+    "desc": "SKU biến động",
+    "fk": "inventories"
+   },
+   {
+    "key": "order_item_id",
+    "type": "uuid",
+    "null": true,
+    "opt": "FK ghép → order_items · RESTRICT",
+    "desc": "Liên kết dòng đơn khi bán, hủy hoặc nhận hoàn",
+    "fk": "order_items"
+   },
+   {
+    "key": "kind",
+    "type": "movement_kind",
+    "null": false,
+    "opt": "—",
+    "desc": "Loại biến động",
+    "fk": null
+   },
+   {
+    "key": "delta",
+    "type": "integer",
+    "null": false,
+    "opt": "—",
+    "desc": "CHECK delta <> 0, dương là nhập, âm là xuất",
+    "fk": null
+   },
+   {
+    "key": "reason",
+    "type": "text",
+    "null": true,
+    "opt": "—",
+    "desc": "Lý do điều chỉnh hoặc diễn giải",
+    "fk": null
+   },
+   {
+    "key": "actor_id",
+    "type": "uuid",
+    "null": false,
+    "opt": "FK users.id · RESTRICT",
+    "desc": "Người khởi tạo thao tác",
+    "fk": "users"
+   },
+   {
+    "key": "created_at",
+    "type": "timestamptz",
+    "opt": "now()",
+    "desc": "Thời điểm tạo",
+    "fk": null
+   }
+  ],
+  "extra": "UNIQUE (order_item_id, kind) với NULL mặc định phân biệt, cho phép nhiều dòng thủ công. Chỉ mục (variant_id, created_at DESC, id). Chỉ ghi thêm. Xem khóa ghép và điều kiện dấu ở phần 4."
+ }
+],edges=[["users","sessions","||","o{","user_id"],["users","password_resets","||","o{","user_id"],["categories","products","||","o{","category_id"],["products","product_variants","||","o{","product_id"],["colors","product_variants","||","o{","color_id"],["sizes","product_variants","||","o{","size_id"],["products","product_images","||","o{","product_id"],["colors","product_images","o|","o{","color_id"],["users","carts","||","o|","user_id"],["carts","cart_items","||","o{","cart_id"],["product_variants","cart_items","||","o{","variant_id"],["carts","cart_merges","||","o{","cart_id"],["users","orders","||","o{","user_id"],["orders","order_items","||","|{","order_id"],["product_variants","order_items","||","o{","variant_id"],["orders","order_status_history","||","|{","order_id"],["users","order_status_history","||","o{","actor_id"],["product_variants","inventories","||","||","variant_id"],["inventories","inventory_movements","||","o{","variant_id"],["order_items","inventory_movements","o|","o{","order_item_id"],["users","inventory_movements","||","o{","actor_id"]];
+const q=s=>document.querySelector(s),all=s=>[...document.querySelectorAll(s)];
+function show(i,go=false){
+ const t=tables[i],near=new Set(),links=[];
+ all('.edge').forEach((g,j)=>{
+ const [a,b,l,r,k]=edges[j],hit=t&&(a===t.name||b===t.name);
+ g.classList.toggle('focus',!!hit);g.classList.toggle('mute',!!t&&!hit);
+ if(hit){near.add(a);near.add(b);const dest=tables.findIndex(u=>u.name===(a===t.name?b:a));
+ links.push('<button onclick="show('+dest+')">'+b+'.'+(k==='order_item_id'?'(order_item_id, variant_id)':k)+' → '+a+'.'+(k==='order_item_id'?'(id, variant_id)':a==='inventories'?'variant_id':'id')+'</button>')}
+ });
+ all('.node').forEach((g,j)=>{g.classList.toggle('active',i===j);g.classList.toggle('mute',!!t&&!near.has(tables[j].name))});
+ if(!t)return;
+ q('select').value=i;q('#title').textContent=t.title+' · '+t.name;
+ q('#notes').textContent=t.ref+' · '+t.fields.length+' trường. '+t.extra;
+ q('#links').innerHTML=links.join('');
+ q('tbody').replaceChildren(...t.fields.map(f=>{const row=document.createElement('tr');for(const v of [f.key,f.type,f.null?'Có':'Không',f.opt,f.desc])row.insertCell().textContent=v;return row}));
+ if(go)q('#detail').scrollIntoView({block:'start'});
+}
+all('.node').forEach((g,i)=>{g.onclick=()=>show(i,true);g.onkeydown=e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();show(i,true)}}});
+q('select').onchange=e=>show(+e.target.value);show(12);show(-1)
+</script></html>

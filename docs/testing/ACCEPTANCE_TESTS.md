@@ -1,0 +1,53 @@
+# Kịch bản nghiệm thu bản bán hàng
+
+**T01–T25 chưa chạy trọn bộ.** Xem phạm vi đã tự động hóa bên dưới. Dùng môi trường riêng và khôi phục dữ liệu mẫu trước mỗi ca độc lập.
+
+## Kiểm tra nền tảng mốc 1
+
+Ở mốc 2, [kiểm thử HTTP](../../test/phase2.integration.ts) chạy bằng `pnpm test:phase2` sau build trên PostgreSQL cục bộ. Bao phủ tạo sản phẩm và ảnh cục bộ (T01), đặt lại mật khẩu với hai yêu cầu đồng thời (T15), sổ kho và hai lần giảm chiếc cuối (T17), phần phân quyền và giá chung của T14, T19–T21. Cần nghiệm thu riêng SMTP, Cloudinary và giao diện trên các kích thước màn hình.
+
+Ở mốc 3, [kiểm thử HTTP](../../test/phase3.integration.ts) chạy bằng `pnpm test:phase3` trên PostgreSQL riêng đã seed. Bao phủ T02, phần dữ liệu T03, T04, phần giỏ của T20–T21, gửi đồng thời cùng mã gộp, đổi nội dung cùng mã, sửa số lượng theo phiên bản, giá đã thay đổi và hàng ẩn. Kiểm tra trên trình duyệt ở 360 px và 1440 px cho phần cửa hàng của T16. Phần đặt đơn còn chờ mốc 4.
+
+Xem [hướng dẫn chạy](../../README.md). `pnpm check` kiểm tra cấu trúc và chạy [kiểm thử PostgreSQL](../../test/postgres.test.ts) nếu có `TEST_DATABASE_URL`. Tập dữ liệu mẫu mốc 1 gồm hai sản phẩm, ba SKU và một tài khoản quản trị bị khóa để ghi sổ kho. Dữ liệu tài khoản và đơn đầy đủ cho T01–T25 sẽ được bổ sung khi triển khai từng tính năng.
+
+## Dữ liệu đầu vào
+
+- Hai tài khoản khách A và B, một nhân viên, một quản trị viên, một trình duyệt chưa đăng nhập.
+- Áo thun Cotton có SKU `AT001-WHT-M` trắng M, tồn 3 và `AT001-BLK-L` đen L, tồn 1. Cả hai giá 350.000 đ, không có trắng L.
+- Phí giao mẫu 30.000 đ một đơn, COD. Dùng địa chỉ, điện thoại giả lập và hộp thư thử nghiệm.
+
+## Các ca cần đạt
+
+| Mã | Liên quan | Thao tác | Kết quả mong đợi |
+|---|---|---|---|
+| T01 | F07, F08 · BR01 | Admin tạo áo với giá chung, tải ảnh theo màu lên Cloudinary, hai SKU và nhập kho. Thử thêm SKU trùng màu, size | Chỉ một biến thể mỗi tổ hợp. Neon lưu đúng mã ảnh, URL, thứ tự và màu. Tồn và lịch sử nhập đúng |
+| T02 | F01 · BR02 | Lọc trắng L, sau đó trắng M với giá tối đa 400.000 đ | Lần đầu không có mẫu áo, lần sau có đúng mẫu |
+| T03 | F02 · BR01 | Chọn trắng M rồi đổi sang đen | Đổi bộ ảnh, bỏ size M, chỉ cho chọn L để mua |
+| T04 | F03, F04 · BR03 | Giỏ A có một trắng M. Giỏ khách có một trắng M. Đăng nhập A và gửi lại cùng yêu cầu gộp | Tổng hai chiếc, kho vẫn ba. Đăng xuất không lộ giỏ A |
+| T05 | F05 · BR04 | A đặt hai trắng M | Đơn PENDING, UNPAID, tổng 730.000 đ, trắng M còn một, đen L còn một. Giỏ đã mua được xóa |
+| T06 | F05 · BR05 | A và B đồng thời đặt chiếc đen L cuối | Một đơn thành công, một lỗi thiếu hàng. Tồn 0, một dòng xuất bán |
+| T07 | F05 · BR05 | A đặt cả hai SKU sau khi B mua hết đen L | A không có đơn mới, trắng M không bị trừ, giỏ A còn nguyên |
+| T08 | F05 · BR05 | Gửi lại cùng yêu cầu đặt sau khi mất phản hồi. Thử đổi nội dung nhưng giữ mã | Cùng yêu cầu trả đúng đơn cũ. Nội dung khác bị từ chối, không trừ lần hai |
+| T09 | F05 · BR04 | Đổi giá sản phẩm sau báo giá, thử gửi tổng tiền tự sửa | Không ghi nhận giá tự khai. Báo giá lại và chờ xác nhận trước khi tạo đơn |
+| T10 | F06 · BR06 | A đặt một trắng M rồi gửi hủy hai lần khi chờ xác nhận | Đơn CANCELLED, kho trở lại ba, chỉ một dòng nhập lại |
+| T11 | F06, F09 · BR06 | Admin xác nhận đơn. A tự hủy hoặc Admin chuyển thẳng từ CONFIRMED sang DELIVERED | Cả hai thao tác bị từ chối, trạng thái và kho giữ nguyên |
+| T12 | F09, F10 · BR07 | Giao thành công đơn hai áo trắng M, gửi lại yêu cầu ghi nhận giao thành công rồi sửa giá và ẩn áo | Tổng COD chỉ tăng 730.000 đ một lần đúng ngày thu. Đơn cũ giữ giá cũ, tồn một |
+| T13 | F09 · BR06 | Nhân viên ghi nhận hai áo trắng M giao thất bại, nhận lại một chiếc tốt và một hỏng | Khi RETURNING tồn một. Khi RETURNED tồn hai, có ghi chú hàng hỏng, không tăng tiền thu |
+| T14 | F03, F06 · BR07 | B đọc đơn A bằng mã. B tự gửi API sửa giá | API trả 404 cho đơn, 403 cho thao tác quản trị. Dữ liệu không thay đổi |
+| T15 | F03 | Đặt lại mật khẩu, thử dùng lại mã rồi đăng nhập bằng mật khẩu cũ | Mã cũ và mật khẩu cũ đều không dùng được. Mật khẩu mới đăng nhập được |
+| T16 | F01–F06 | Đi hết luồng mua ở chiều rộng 360 px và 1440 px, thử dùng bàn phím | Không tràn ngang trang, đọc được giá, chọn size và hoàn thành đơn |
+| T17 | F08 · BR05 | Admin trừ kho nhiều hơn số có thể bán, sau đó thử điều chỉnh thiếu lý do | Cả hai yêu cầu bị từ chối, tồn không âm và sổ kho không có dòng thừa |
+| T18 | F01–F10 · Ngôn ngữ | Duyệt cửa hàng, tài khoản và trang quản trị. Thử form sai, giỏ trống, đơn chờ xác nhận, trang lỗi và email đặt lại mật khẩu | Nội dung hiển thị bằng tiếng Việt có dấu, kể cả phân trang và nhãn trợ năng. Không lộ mã trạng thái hoặc thông báo tiếng Anh mặc định |
+| T19 | F03, F07–F10 · BR06, BR08 | Nhân viên tìm đơn, xác nhận, giao và ghi thu COD. Thử hủy đơn chờ, sửa sản phẩm, ảnh, SKU, điều chỉnh tồn và xem báo cáo qua API quản trị | Xử lý đơn thành công, lịch sử đúng người. Các yêu cầu trái quyền trả 403, dữ liệu giữ nguyên. Quản trị viên đối soát được kho và COD |
+| T20 | F01, F02, F05, F07, F08 · BR01–BR04 | Đổi giữa trắng M và đen L. Thử đặt giá riêng qua API biến thể. Admin sửa giá sản phẩm thành 420.000 đ rồi lọc tối đa 400.000 đ | Ban đầu cùng giá 350.000 đ. API từ chối giá riêng với 400. Cả hai cùng đổi giá và mẫu áo biến mất khỏi kết quả. Báo giá mới lấy 420.000 đ/chiếc, đơn cũ giữ giá cũ |
+| T21 | F01, F03–F05 · BR03, BR08 | Khách chưa đăng nhập xem hàng, thêm vào giỏ, thử gọi API đặt đơn và đăng ký với vai trò STAFF hoặc ADMIN | Giỏ lưu trên thiết bị. Đặt đơn trả 401, không trừ tồn. Không thể tự cấp vai trò nội bộ |
+| T22 | F06, F09 · BR06 | Với đơn đã xác nhận, thử hủy bằng tài khoản nhân viên rồi quản trị viên. Với đơn đang giao, thử hủy bằng quản trị viên | Nhân viên bị từ chối. Quản trị viên hủy được đơn đầu, hoàn kho một lần. Đơn đang giao giữ nguyên |
+| T23 | F05 · BR04 | Đổi phí cấu hình từ 30.000 đ sang 40.000 đ sau báo giá hai áo trắng M, rồi xác nhận lại | Báo giá lại 740.000 đ trước khi đặt, chỉ thu một lần phí giao. Đơn cũ không đổi |
+| T24 | D16 · BR06 | Đặt một trắng M và một đen L, giao thất bại và chuyển sang đang hoàn. Thử nhận thiếu dòng, trùng dòng, rồi nhận đủ với trắng M tốt và đen L hỏng có ghi chú. Gửi lại yêu cầu | Hai lần sai giữ nguyên tồn trắng M là 2, đen L là 0. Sau khi nhận đủ và gửi lại, tồn lần lượt là 3 và 0. Chỉ một lần ghi nhận hoàn, không thu COD |
+| T25 | D11, D12, D17 · BR01, BR03 | Tạo hai mẫu cùng danh mục, cùng mã màu và kích cỡ nhưng khác bảng số đo. Khách thêm vào giỏ trước đăng nhập rồi mua sau đăng nhập. Sau khi giao, ngừng bán SKU và khóa tài khoản khách | Giỏ khách vãng lai chỉ có trong trình duyệt. Bảng số đo từng mẫu độc lập. Quản trị viên vẫn tra được thông tin lúc mua, lịch sử đơn và sổ kho |
+
+## Cách ghi nhận
+
+T06–T08 cần chạy ở mức API với PostgreSQL thật trong môi trường thử nghiệm. Dùng hai phiên độc lập cho T06 và đối chiếu bảng đơn, dòng hàng, sổ kho sau khi cả hai yêu cầu kết thúc. T16 cần quan sát trên trình duyệt. Khi chạy, ghi mã ca, phiên bản mã nguồn, môi trường, kết quả thực tế và bằng chứng đã loại thông tin cá nhân.
+
+Tham chiếu [tính năng](../product/FEATURES.md), [nghiệp vụ](../product/BUSINESS_RULES.md) và [dữ liệu](../architecture/DATABASE_DESIGN.md).
