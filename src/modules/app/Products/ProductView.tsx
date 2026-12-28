@@ -13,8 +13,8 @@ import { useBasket } from "@/components/providers/BasketProvider";
 import { Photo } from "@/components/Photo";
 import { Quantity } from "@/components/Quantity";
 import { price } from "@/lib/format";
-import { Swatches } from "./Swatches";
-import { initialColor, images } from "./variants";
+import { Swatches } from "@/components/product/Swatches";
+import { initialColor, images } from "@/components/product/variants";
 import {
   shopAction,
   shopHeading,
@@ -83,12 +83,14 @@ export function ProductView({
   variantId,
   fee,
   quick = false,
+  preview = false,
 }: {
   item: Product;
   requested?: string;
   variantId?: string;
   fee: string;
   quick?: boolean;
+  preview?: boolean;
 }) {
   const initial = item.variants.find((v) => v.id === variantId);
   const [color, setColor] = useState(
@@ -124,6 +126,7 @@ export function ProductView({
       setSize("");
   }
   async function add() {
+    if (preview) return;
     if (!chosen) {
       setNote("Hãy chọn kích cỡ trước khi thêm vào giỏ.");
       return;
@@ -182,12 +185,18 @@ export function ProductView({
         )}
       </section>
       <div className={quick ? "min-w-0" : "min-w-0 laptop:py-4"}>
-        <Link
-          className="text-[12px] font-bold tracking-[0.13em] text-primary uppercase"
-          href={"/products?category=" + item.category.slug}
-        >
-          {item.category.name}
-        </Link>
+        {preview ? (
+          <span className="text-xs font-bold tracking-wider text-primary uppercase">
+            {item.category.name}
+          </span>
+        ) : (
+          <Link
+            className="text-[12px] font-bold tracking-[0.13em] text-primary uppercase"
+            href={"/products?category=" + item.category.slug}
+          >
+            {item.category.name}
+          </Link>
+        )}
         {quick ? (
           <h2 className="mt-2.5 mb-3 text-[20px] font-bold tracking-[-0.035em] laptop:text-[24px]">
             {item.name}
@@ -228,100 +237,108 @@ export function ProductView({
             ))}
           </div>
         </fieldset>
-        <p
-          className="mt-3 min-h-6 text-[14px] text-[#616161]"
-          aria-live="polite"
-        >
-          {sold || (chosen && !max)
-            ? "Hết hàng"
-            : chosen
-              ? "Còn " + max + " chiếc · " + chosen.sku
-              : "Chọn kích cỡ để xem số lượng còn lại."}
-        </p>
-        {internal ? (
-          <p>Đăng nhập bằng tài khoản khách hàng để mua sắm.</p>
+        {preview ? (
+          <p className="mt-4 text-sm text-neutral-600">
+            Sản phẩm mẫu để xem trước bố cục, chưa mở bán.
+          </p>
         ) : (
-          <div className="mt-4 flex items-center gap-2 max-tablet:flex-wrap tablet:gap-3">
-            <Quantity
-              key={quantity}
-              value={quantity}
-              max={max}
-              disabled={!max || busy}
-              update={(n) => {
-                setQuantity(n);
-                setNote("");
-                setAdded(false);
-              }}
-            />
-            <button
-              className={`${shopAction} flex-1 max-tablet:gap-2! max-tablet:px-2.5! max-tablet:whitespace-nowrap`}
-              type="button"
-              disabled={busy || sold || (!!chosen && !max) || !!error}
-              onClick={add}
+          <>
+            <p
+              className="mt-3 min-h-6 text-[14px] text-[#616161]"
+              aria-live="polite"
             >
-              <ShoppingBag size={19} />
-              {sold ? "Hết hàng" : "Thêm vào giỏ"}
-            </button>
-          </div>
-        )}
-        {error && (
-          <div className={warning} role="alert">
-            {error}{" "}
-            <button className={textButton} onClick={refresh}>
-              Tải lại giỏ
-            </button>
-          </div>
-        )}
-        {note && (
-          <p className="my-3 text-[14px] text-[#9d172a]" role="alert">
-            {note}
-          </p>
-        )}
-        {added && (
-          <p className={saved} role="status">
-            <Check size={17} />
-            Đã thêm vào giỏ{" "}
-            <Link className="font-semibold text-primary" href="/cart">
-              Xem giỏ hàng →
-            </Link>
-          </p>
-        )}
-        {quick ? (
-          <Link
-            className="mt-3 inline-flex min-h-11 items-center justify-center gap-[9px] font-semibold text-primary"
-            href={"/products/" + item.slug + "?color=" + color}
-          >
-            Xem chi tiết <ArrowRight size={16} />
-          </Link>
-        ) : (
-          <div className="mt-6">
-            {item.material && (
-              <p className="pb-5">
-                <b>Chất liệu</b> · {item.material}
+              {sold || (chosen && !max)
+                ? "Hết hàng"
+                : chosen
+                  ? "Còn " + max + " chiếc · " + chosen.sku
+                  : "Chọn kích cỡ để xem số lượng còn lại."}
+            </p>
+            {internal ? (
+              <p>Đăng nhập bằng tài khoản khách hàng để mua sắm.</p>
+            ) : (
+              <div className="mt-4 flex items-center gap-2 max-tablet:flex-wrap tablet:gap-3">
+                <Quantity
+                  key={quantity}
+                  value={quantity}
+                  max={max}
+                  disabled={!max || busy}
+                  update={(n) => {
+                    setQuantity(n);
+                    setNote("");
+                    setAdded(false);
+                  }}
+                />
+                <button
+                  className={`${shopAction} flex-1 max-tablet:gap-2! max-tablet:px-2.5! max-tablet:whitespace-nowrap`}
+                  type="button"
+                  disabled={busy || sold || (!!chosen && !max) || !!error}
+                  onClick={add}
+                >
+                  <ShoppingBag size={19} />
+                  {sold ? "Hết hàng" : "Thêm vào giỏ"}
+                </button>
+              </div>
+            )}
+            {error && (
+              <div className={warning} role="alert">
+                {error}{" "}
+                <button className={textButton} onClick={refresh}>
+                  Tải lại giỏ
+                </button>
+              </div>
+            )}
+            {note && (
+              <p className="my-3 text-[14px] text-[#9d172a]" role="alert">
+                {note}
               </p>
             )}
-            <Guide item={item} />
-            <details className="group border-t border-line py-4">
-              <summary className={summary}>
-                <Truck size={19} />
-                Giao hàng và thanh toán
-              </summary>
-              <p className="mt-3 text-[#616161]">
-                Phí giao hàng cố định {price(fee)} mỗi đơn. Thanh toán toàn bộ
-                khi nhận hàng.
+            {added && (
+              <p className={saved} role="status">
+                <Check size={17} />
+                Đã thêm vào giỏ{" "}
+                <Link className="font-semibold text-primary" href="/cart">
+                  Xem giỏ hàng →
+                </Link>
               </p>
-            </details>
-            <details className="group border-t border-line py-4">
-              <summary className={summary}>
-                <RotateCcw size={19} />
-                Đổi trả
-              </summary>
-              <p className="mt-3 text-[#616161]">
-                Sau khi nhận hàng, vui lòng liên hệ trực tiếp cửa hàng và cung
-                cấp mã đơn để được hỗ trợ đổi trả.
-              </p>
-            </details>
-          </div>
+            )}
+            {quick ? (
+              <Link
+                className="mt-3 inline-flex min-h-11 items-center justify-center gap-[9px] font-semibold text-primary"
+                href={"/products/" + item.slug + "?color=" + color}
+              >
+                Xem chi tiết <ArrowRight size={16} />
+              </Link>
+            ) : (
+              <div className="mt-6">
+                {item.material && (
+                  <p className="pb-5">
+                    <b>Chất liệu</b> · {item.material}
+                  </p>
+                )}
+                <Guide item={item} />
+                <details className="group border-t border-line py-4">
+                  <summary className={summary}>
+                    <Truck size={19} />
+                    Giao hàng và thanh toán
+                  </summary>
+                  <p className="mt-3 text-[#616161]">
+                    Phí giao hàng cố định {price(fee)} mỗi đơn. Thanh toán toàn
+                    bộ khi nhận hàng.
+                  </p>
+                </details>
+                <details className="group border-t border-line py-4">
+                  <summary className={summary}>
+                    <RotateCcw size={19} />
+                    Đổi trả
+                  </summary>
+                  <p className="mt-3 text-[#616161]">
+                    Sau khi nhận hàng, vui lòng liên hệ trực tiếp cửa hàng và
+                    cung cấp mã đơn để được hỗ trợ đổi trả.
+                  </p>
+                </details>
+              </div>
+            )}
+          </>
         )}
       </div>
     </div>
