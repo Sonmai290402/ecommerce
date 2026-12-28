@@ -1,4 +1,5 @@
-import { AuthPanel } from "../auth-panel";
+import ForgotPassword from "@/modules/auth/ForgotPassword";
+
 export default function Page() {
-  return <AuthPanel mode="forgot-password" />;
+  return <ForgotPassword />;
 }

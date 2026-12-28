@@ -13,13 +13,33 @@ test("Mốc 2 · API và trang quản trị trên bản dựng Next.js", async (
   const pass = randomUUID();
   const email = tag + "@yolo.invalid";
   const credentials = { email, password: pass };
-  async function screen(path: string, cookie: string, expected: string) {
+  async function screen(
+    path: string,
+    cookie: string,
+    expected: string | RegExp,
+  ) {
     const res = await fetch(origin + path, { headers: { cookie } });
     const html = await res.text();
     assert.ok(
-      res.ok && html.includes(expected) && !html.includes('data-dgst="'),
+      res.ok &&
+        (typeof expected === "string"
+          ? html.includes(expected)
+          : expected.test(html)) &&
+        !html.includes('data-dgst="'),
       path + " hiển thị nội dung",
     );
+  }
+  async function redirected(path: string, cookie: string, target: string) {
+    const res = await fetch(origin + path, {
+      headers: { cookie },
+      redirect: "manual",
+    });
+    // Sau khi bắt đầu gửi HTML, Next.js chuyển trang bằng thẻ meta.
+    const html = await res.text();
+    const destination =
+      res.headers.get("location") ??
+      html.match(/<meta[^>]+content="\d+;\s*url=([^"]+)"/i)?.[1];
+    assert.equal(destination, target, path + " chuyển đến " + target);
   }
   const login = async (password = pass, address = email) =>
     getCookie(await request("auth/login", "", { email: address, password }));
@@ -43,6 +63,11 @@ test("Mốc 2 · API và trang quản trị trên bản dựng Next.js", async (
   assert.ok(a.startsWith("yolo_session="));
   await call(200, "me", a.replace("yolo_session=", previousCookie + "="));
   await screen("/", "", "YOLO");
+  await screen("/login?done=register", "", "Đã tạo tài khoản");
+  await screen("/register", "", "Tạo tài khoản");
+  await screen("/forgot-password", "", "Gửi hướng dẫn");
+  await screen("/reset-password", "", "Đặt lại mật khẩu");
+  await screen("/cart", "", /<h1\b[^>]*>Giỏ hàng<\/h1>/);
   let customer = "";
   await t.test(
     "F03, T21 · Đăng ký, hồ sơ, phiên, chống tự cấp quyền",
@@ -86,6 +111,20 @@ test("Mốc 2 · API và trang quản trị trên bản dựng Next.js", async (
     async () => {
       await call(403, "admin/orders", customer);
       await call(200, "admin/orders", staff.cookie);
+      await redirected("/admin", "", "/login");
+      await redirected("/admin", a, "/admin/products");
+      await redirected("/admin", staff.cookie, "/admin/orders");
+      await redirected("/admin/orders", customer, "/account");
+      for (const path of [
+        "products",
+        "products/new",
+        "products/" + randomUUID(),
+        "categories",
+        "inventory",
+      ]) {
+        await redirected("/admin/" + path, staff.cookie, "/admin/orders");
+      }
+      await screen("/admin/products", a, "+ Tạo sản phẩm");
       for (const internal of [a, staff.cookie]) {
         await call(403, "cart", internal);
         await call(403, "cart/merge", internal, {});
@@ -130,9 +169,9 @@ test("Mốc 2 · API và trang quản trị trên bản dựng Next.js", async (
         (f) => !before.includes(f),
       );
       assert.ok(file);
-        const mail = await readFile(".local/mail/" + file, "utf8");
-        assert.match(mail, /mật khẩu YOLO/);
-        const token = mail.split("#token=")[1];
+      const mail = await readFile(".local/mail/" + file, "utf8");
+      assert.match(mail, /mật khẩu YOLO/);
+      const token = mail.split("#token=")[1];
       assert.ok(token);
       assert.ok(
         await db.passwordReset.findUnique({

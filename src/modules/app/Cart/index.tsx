@@ -1,0 +1,222 @@
+"use client";
+import Link from "next/link";
+import { useEffect } from "react";
+import {
+  Trash2,
+  ShoppingBag,
+  RefreshCw,
+  Check,
+  ArrowRight,
+} from "lucide-react";
+import { useBasket } from "@/components/providers/BasketProvider";
+import { Photo } from "@/components/Photo";
+import { Quantity } from "@/components/Quantity";
+import { price } from "@/lib/format";
+import {
+  storefront,
+  shopHeading,
+  sectionTitle,
+  shopAction,
+  textButton,
+  warning,
+  saved,
+  emptyState,
+} from "../storefront";
+export default function Cart() {
+  const { busy, error, refresh, cart, owner, change, internal } = useBasket();
+  useEffect(() => {
+    refresh();
+  }, [refresh]);
+  const rows = cart?.items ?? [];
+  return (
+    <div className={storefront}>
+      <div className={sectionTitle}>
+        <h1 className={shopHeading}>Giỏ hàng</h1>
+        <button className={textButton} onClick={refresh} disabled={busy}>
+          <RefreshCw size={16} /> Cập nhật
+        </button>
+      </div>
+      {error && (
+        <div className={warning} role="alert">
+          {error}{" "}
+          <button className={textButton} disabled={busy} onClick={refresh}>
+            Thử lại
+          </button>
+        </div>
+      )}
+      {internal ? (
+        <div className={emptyState}>
+          Giỏ hàng dành cho khách mua.{" "}
+          <Link className="hover:text-primary" href="/account">
+            Xem tài khoản
+          </Link>
+        </div>
+      ) : !cart || !rows.length ? (
+        busy ? (
+          <p role="status">Đang tải giỏ hàng…</p>
+        ) : (
+          !error && (
+            <div className={emptyState}>
+              <ShoppingBag size={40} strokeWidth={1.3} />
+              <h2 className={shopHeading}>Giỏ hàng đang trống</h2>
+              <p>Chọn mẫu áo và kích cỡ bạn thích để bắt đầu.</p>
+              <Link className={shopAction} href="/products">
+                Khám phá sản phẩm <ArrowRight size={18} />
+              </Link>
+            </div>
+          )
+        )
+      ) : (
+        <div className="grid grid-cols-1 items-start gap-5 laptop:grid-cols-[minmax(0,1.8fr)_minmax(320px,1fr)] laptop:gap-[clamp(28px,5vw,80px)]">
+          <section>
+            {rows.map((row) => {
+              const { variantId, quantity, seenPriceVnd } = row;
+              const input = { variantId, quantity, seenPriceVnd };
+              const name = row.name + " " + row.color + " " + row.size;
+              return (
+                <article
+                  key={variantId}
+                  className="grid grid-cols-[88px_minmax(0,1fr)] gap-3.5 border-t border-line py-4 tablet:grid-cols-[140px_1fr] tablet:gap-6 tablet:py-6"
+                >
+                  <div className="aspect-4/5 w-full overflow-hidden rounded-[10px] bg-surface">
+                    <Photo url={row.url} alt={name} />
+                  </div>
+                  <div className="min-w-0">
+                    <div className="flex items-start justify-between gap-1 tablet:gap-3">
+                      <h2 className="text-[22px] leading-tight font-semibold tracking-[-0.035em] tablet:text-[18px]">
+                        {row.active ? (
+                          <Link
+                            className="inline-flex items-center hover:text-primary max-tablet:text-[15px]"
+                            href={
+                              "/products/" + row.slug + "?variant=" + variantId
+                            }
+                          >
+                            {row.name}
+                          </Link>
+                        ) : (
+                          row.name
+                        )}
+                      </h2>
+                      <button
+                        className="inline-flex min-h-7.5 min-w-7 items-center justify-center text-[14px] hover:text-primary tablet:min-w-9"
+                        aria-label={"Xóa " + name}
+                        disabled={busy}
+                        onClick={() => change(input, true)}
+                      >
+                        <Trash2 size={18} />
+                      </button>
+                    </div>
+                    {row.color && (
+                      <p className="mb-3 text-[14px] text-[#606060]">
+                        {row.color} · Cỡ {row.size}
+                      </p>
+                    )}
+                    {row.active && (
+                      <div>
+                        {row.priceChanged && (
+                          <del className="text-[#737373]">
+                            {price(row.seenPriceVnd)}
+                          </del>
+                        )}{" "}
+                        {price(row.priceVnd)}
+                      </div>
+                    )}
+                    {!row.active && (
+                      <p className="my-3 text-[14px] text-[#9d172a]">
+                        Đã ngừng bán. Hãy xóa khỏi giỏ.
+                      </p>
+                    )}
+                    {row.overStock && (
+                      <p className="my-3 text-[14px] text-[#9d172a]">
+                        {row.availableQty
+                          ? "Chỉ còn " +
+                            row.availableQty +
+                            " chiếc. Hãy giảm số lượng."
+                          : "Đã hết hàng. Hãy xóa khỏi giỏ."}
+                      </p>
+                    )}
+                    {row.priceChanged && (
+                      <div className="my-3 text-[14px] text-[#9d172a]">
+                        Giá sản phẩm đã thay đổi.{" "}
+                        <button
+                          className={textButton}
+                          disabled={busy || row.overStock}
+                          onClick={() =>
+                            change({ ...input, seenPriceVnd: row.priceVnd })
+                          }
+                        >
+                          <Check size={15} />
+                          Chấp nhận giá mới
+                        </button>
+                      </div>
+                    )}
+                    <div className="mt-4.5 flex items-center justify-between gap-2.5 max-tablet:flex-wrap tablet:gap-3">
+                      <Quantity
+                        compact
+                        key={quantity}
+                        value={quantity}
+                        label={name}
+                        max={row.availableQty}
+                        update={(n) => change({ ...input, quantity: n })}
+                        disabled={busy || !row.active || !row.availableQty}
+                      />
+                      {row.active && <b>{price(row.lineTotalVnd)}</b>}
+                    </div>
+                  </div>
+                </article>
+              );
+            })}
+            <Link
+              className="inline-flex min-h-11 items-center justify-center font-semibold text-primary"
+              href="/products"
+            >
+              ← Tiếp tục mua sắm
+            </Link>
+          </section>
+          <aside className="rounded-xl bg-surface p-5 tablet:p-7">
+            <h2 className="mb-5 text-[21px] font-semibold tracking-[-0.03em]">
+              Tóm tắt giỏ hàng
+            </h2>
+            <p className="my-3.5 flex justify-between gap-2">
+              <span>Tiền hàng</span>
+              {price(cart.subtotalVnd)}
+            </p>
+            <p className="my-3.5 flex justify-between gap-2">
+              <span>Phí giao dự kiến</span>
+              {price(cart.shippingVnd)}
+            </p>
+            <p className="my-3.5 flex justify-between gap-2 border-t border-[#ddd] pt-4.5 text-[17px]">
+              <b>Tổng dự kiến</b>
+              <b>{price(cart.totalVnd)}</b>
+            </p>
+            <small className="text-[14px] text-[#666]">
+              Thanh toán khi nhận hàng. Giỏ hàng chưa giữ chỗ trong kho.
+            </small>
+            {!cart.ready && (
+              <div role="status" className={warning}>
+                Vui lòng xử lý các mặt hàng được đánh dấu trước khi đặt hàng.
+              </div>
+            )}
+            {!owner ? (
+              <>
+                <Link
+                  href="/login?next=cart"
+                  className={`${shopAction} mt-5 mb-3 w-full`}
+                >
+                  Đăng nhập để lưu giỏ <ArrowRight size={18} />
+                </Link>
+                <small className="text-[14px] text-[#666]">
+                  Giỏ hiện chỉ được lưu trên thiết bị này.
+                </small>
+              </>
+            ) : (
+              <div className={saved}>
+                <Check size={17} /> Đã lưu vào tài khoản
+              </div>
+            )}
+          </aside>
+        </div>
+      )}
+    </div>
+  );
+}

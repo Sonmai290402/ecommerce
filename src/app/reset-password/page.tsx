@@ -1,4 +1,5 @@
-import { AuthPanel } from "../auth-panel";
+import ResetPassword from "@/modules/auth/ResetPassword";
+
 export default function Page() {
-  return <AuthPanel mode="reset-password" />;
+  return <ResetPassword />;
 }
