@@ -6,7 +6,7 @@ export type Options = Awaited<ReturnType<CatalogService["options"]>> & {
 };
 export type Listing = Awaited<ReturnType<CatalogService["list"]>>;
 
-export function useCatalog<T>(url: string) {
+export function useCatalog<T>(url: string | null) {
   const [state, set] = useState<{
     url: string;
     data?: T;
@@ -15,9 +15,10 @@ export function useCatalog<T>(url: string) {
   }>();
   const [retry, setRetry] = useState(0);
   useEffect(() => {
+    if (url === null) return;
     const controller = new AbortController();
     const { signal } = controller;
-    async function request() {
+    async function request(url: string) {
       try {
         const response = await fetch("/api/v1/" + url, {
           signal,
@@ -39,7 +40,7 @@ export function useCatalog<T>(url: string) {
           set({ url, error: "Chưa thể tải dữ liệu. Hãy kiểm tra kết nối." });
       }
     }
-    void request();
+    void request(url);
     return () => controller.abort();
   }, [url, retry]);
   return {

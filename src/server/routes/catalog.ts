@@ -1,6 +1,6 @@
 import { connection } from "next/server";
 import { catalogResponse } from "@/server/http";
-import { filters } from "@/server/filters";
+import { filters } from "@/lib/catalogFilters";
 import { shippingFee } from "@/server/cart";
 
 export async function catalogOptions() {

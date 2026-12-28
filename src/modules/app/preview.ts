@@ -21,6 +21,18 @@ const colors = {
   OLV: ["Rêu", "#50563e"],
 };
 
+const sizes = ["XS", "S", "M", "L", "XL", "XXL"];
+
+export const previewOptions = {
+  categories: previewCategories,
+  colors: Object.entries(colors).map(([code, [name, hex]]) => ({
+    code,
+    name,
+    hex,
+  })),
+  sizes: sizes.map((code) => ({ code, name: code })),
+};
+
 export type Audience = "Nam" | "Nữ";
 export type HomeProduct = Product & { audience?: Audience; isNew?: boolean };
 
@@ -52,18 +64,25 @@ function sample(
       },
     ],
     variants: palette.flatMap((code) =>
-      ["S", "M", "L", "XL"].map((size) => ({
-        id: [id, code, size].join("-"),
-        sku: "",
-        color: { id: code, code, name: colors[code][0], hex: colors[code][1] },
-        size: { code: size, name: size },
-        availableQty: 1,
-      })),
+      (audience === "Nam" ? sizes.slice(1) : sizes.slice(0, -1)).map(
+        (size) => ({
+          id: [id, code, size].join("-"),
+          sku: "",
+          color: {
+            id: code,
+            code,
+            name: colors[code][0],
+            hex: colors[code][1],
+          },
+          size: { code: size, name: size },
+          availableQty: size === "XL" && code === "WHT" ? 0 : 1,
+        }),
+      ),
     ),
   };
 }
 
-// Chỉ dùng trong giao diện trang chủ, không phải dữ liệu seed.
+// Dữ liệu xem trước dùng chung cho trang chủ và danh sách, không ghi vào kho.
 export const previewProducts = [
   sample(
     "ao-thun",

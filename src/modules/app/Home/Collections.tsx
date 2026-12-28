@@ -1,6 +1,6 @@
 import { Button } from "@/components/ui/button";
 import Image from "next/image";
-import { previewImage, type Audience } from "./preview";
+import { previewImage, type Audience } from "../preview";
 
 export function Collections({
   onSelect,

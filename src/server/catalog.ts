@@ -1,5 +1,5 @@
 import type { Prisma, PrismaClient } from "../generated/prisma/client";
-import { normalized, type Filters } from "./filters";
+import { normalized, type Filters } from "../lib/catalogFilters";
 import { previousImageOrigin } from "../legacy-brand";
 
 export function imageUrl(url: string) {

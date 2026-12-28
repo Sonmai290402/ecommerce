@@ -1,5 +1,5 @@
 import { z } from "zod";
-import type { Product } from "./catalog";
+import type { Product } from "@/server/catalog";
 
 const code = z
   .string()

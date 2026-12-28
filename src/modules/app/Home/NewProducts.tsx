@@ -3,7 +3,7 @@ import Link from "next/link";
 import { ArrowRight, X } from "lucide-react";
 import { ProductGrid } from "../Products/ProductGrid";
 import type { HomeCategory } from "./Categories";
-import type { HomeProduct, Audience } from "./preview";
+import type { HomeProduct, Audience } from "../preview";
 
 export type Selection = "Tất cả" | "Xem tất cả" | Audience | HomeCategory;
 

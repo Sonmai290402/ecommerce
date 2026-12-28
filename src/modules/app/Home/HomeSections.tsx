@@ -14,7 +14,7 @@ import {
   previewCategories,
   previewImage,
   previewProducts,
-} from "./preview";
+} from "../preview";
 
 const sections =
   "mx-auto mt-8 grid max-w-[1232px] grid-cols-1 gap-8 laptop:mt-18 laptop:gap-18";

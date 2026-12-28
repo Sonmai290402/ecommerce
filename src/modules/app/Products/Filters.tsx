@@ -1,201 +1,220 @@
+import { useState, type ReactNode } from "react";
+import { ChevronDown, SlidersHorizontal, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import Link from "next/link";
-import { useState } from "react";
-import { useRouter } from "next/navigation";
-import { SlidersHorizontal, X } from "lucide-react";
+import {
+  Dialog,
+  DialogClose,
+  DialogContent,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
 import type { Options } from "./useCatalog";
+import { applyChanges, href, updated, type Changes } from "./catalogQuery";
+import { PriceFilter, invalidRange } from "./PriceFilter";
 
-export function href(query: URLSearchParams, changes: Record<string, string>) {
-  const next = new URLSearchParams(query);
-  next.delete("page");
-  for (const [key, value] of Object.entries(changes)) {
-    if (value) next.set(key, value);
-    else next.delete(key);
-  }
-  return "/products" + (next.size ? "?" + next : "");
+type Props = { options: Options; query: URLSearchParams };
+
+function Group({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <details
+      open
+      className="group border-b border-line py-4 first:pt-0 last:border-0"
+    >
+      <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 text-base font-semibold [&::-webkit-details-marker]:hidden">
+        {title}{" "}
+        <ChevronDown
+          className="size-4 text-neutral-600 transition-transform -rotate-90 group-open:rotate-0"
+          aria-hidden="true"
+        />
+      </summary>
+      <div className="pt-1">{children}</div>
+    </details>
+  );
 }
 
-const filterControl =
-  "block min-h-11 w-full min-w-0 rounded-[7px] border border-[#dedede] bg-white p-[9px] text-[16px] leading-[1.4] font-normal tablet:text-[13px]";
-
 export function Filters({
-  query,
   options,
-}: {
-  query: URLSearchParams;
-  options: Options;
-}) {
-  const router = useRouter();
-  const [visible, setVisible] = useState(false);
-  const v = (k: string) => query.get(k) ?? "";
-  const labels: Record<string, string> = {
-    q: "Từ khóa",
-    category: "Danh mục",
-    color: "Màu",
-    size: "Cỡ",
-    minPrice: "Từ",
-    maxPrice: "Đến",
-    inStock: "Còn hàng",
-  };
-  function name(k: string) {
-    const raw = v(k);
-    if (k === "category")
-      return options.categories.find((c) => c.slug === raw)?.name ?? raw;
-    if (k === "color")
-      return (
-        options.colors.find((c) => c.code === raw.toUpperCase())?.name ?? raw
-      );
-    if (k === "size")
-      return (
-        "Cỡ " +
-        (options.sizes.find((s) => s.code === raw.toUpperCase())?.name ?? raw)
-      );
-    if (k === "inStock") return raw === "true" ? "Còn hàng" : "Mọi tình trạng";
-    if (k === "q") return "“" + raw + "”";
-    return labels[k] + " " + raw + " đ";
+  query,
+  onDraft,
+}: Props & { onDraft?: (next: URLSearchParams) => void }) {
+  function change(changes: Changes) {
+    if (onDraft) onDraft(updated(query, changes));
+    else applyChanges(changes);
   }
-  const active = Object.keys(labels).filter((k) => v(k));
+  const min = query.get("minPrice") ?? "";
+  const max = query.get("maxPrice") ?? "";
+  const color = query.get("color")?.toUpperCase();
+  const size = query.get("size")?.toUpperCase();
   return (
-    <>
-      <Button
-        variant="outline"
-        size="form"
-        type="button"
-        className="mb-4 tablet:hidden"
-        aria-expanded={visible}
-        onClick={() => setVisible(!visible)}
-      >
-        <SlidersHorizontal size={18} />
-        Bộ lọc {active.length || ""}
-      </Button>
-      <form
-        action="/products"
-        className={`mb-6 grid-cols-2 items-end gap-3 rounded-[10px] bg-surface p-3 tablet:grid tablet:grid-cols-4 tablet:p-5 desktop:grid-cols-[1.3fr_1.2fr_1fr_1fr_1fr_1fr_auto_auto] ${visible ? "grid" : "hidden"}`}
-        key={query.toString()}
-        onSubmit={(e) => {
-          e.preventDefault();
-          const params = new URLSearchParams();
-          for (const [key, value] of new FormData(e.currentTarget))
-            if (String(value).trim()) params.set(key, String(value).trim());
-          router.push(href(params, {}));
-          setVisible(false);
-        }}
-      >
-        {v("sort") && <input type="hidden" name="sort" value={v("sort")} />}
-        <label className="grid min-w-0 gap-1.5 text-[13px] font-semibold">
-          Tìm theo tên
-          <input
-            className={filterControl}
-            name="q"
-            placeholder="Tên sản phẩm"
-            maxLength={120}
-            defaultValue={v("q")}
-          />
-        </label>
-        <label className="grid min-w-0 gap-1.5 text-[13px] font-semibold">
-          Danh mục
-          <select
-            className={filterControl}
-            name="category"
-            defaultValue={v("category")}
+    <div className="text-sm text-neutral-900">
+      <Group title="Danh mục sản phẩm">
+        {options.categories.map(({ slug, name }) => (
+          <label
+            key={slug}
+            className="flex min-h-9 cursor-pointer items-center gap-2 hover:text-primary laptop:min-h-7"
           >
-            <option value="">Tất cả danh mục</option>
-            {options.categories.map((c) => (
-              <option key={c.slug} value={c.slug}>
-                {c.name}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label className="grid min-w-0 gap-1.5 text-[13px] font-semibold">
-          Màu sắc
-          <select
-            className={filterControl}
-            name="color"
-            defaultValue={v("color").toUpperCase()}
-          >
-            <option value="">Tất cả màu</option>
-            {options.colors.map((c) => (
-              <option key={c.code} value={c.code}>
-                {c.name}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label className="grid min-w-0 gap-1.5 text-[13px] font-semibold">
-          Kích cỡ
-          <select
-            className={filterControl}
-            name="size"
-            defaultValue={v("size").toUpperCase()}
-          >
-            <option value="">Tất cả cỡ</option>
-            {options.sizes.map((c) => (
-              <option key={c.code} value={c.code}>
-                {c.name}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label className="grid min-w-0 gap-1.5 text-[13px] font-semibold">
-          Giá từ (đ)
-          <input
-            className={filterControl}
-            inputMode="numeric"
-            name="minPrice"
-            placeholder="0"
-            defaultValue={v("minPrice")}
-          />
-        </label>
-        <label className="grid min-w-0 gap-1.5 text-[13px] font-semibold">
-          Giá đến (đ)
-          <input
-            className={filterControl}
-            inputMode="numeric"
-            name="maxPrice"
-            placeholder="Tối đa"
-            defaultValue={v("maxPrice")}
-          />
-        </label>
-        <label className="flex min-h-11 min-w-0 items-center gap-1.5 text-[13px] font-semibold">
-          <input
-            className="size-4.5 text-[16px] leading-[1.4] font-normal accent-primary tablet:text-[13px]"
-            type="checkbox"
-            value="true"
-            name="inStock"
-            defaultChecked={v("inStock") === "true"}
-          />
-          Còn hàng
-        </label>
-        <Button size="form" type="submit">
-          Áp dụng
-        </Button>
-      </form>
-      {active.length > 0 && (
-        <div className="mb-6 flex flex-wrap items-center gap-3">
-          {active.map((k) => (
+            <input
+              type="checkbox"
+              name="category"
+              className="size-4 shrink-0 cursor-pointer accent-primary"
+              checked={query.get("category") === slug}
+              onChange={(e) =>
+                change({ category: e.target.checked ? slug : "" })
+              }
+            />
+            {name}
+          </label>
+        ))}
+      </Group>
+      <Group title="Khoảng giá">
+        <PriceFilter
+          min={/^\d{1,15}$/.test(min) ? min : ""}
+          max={/^\d{1,15}$/.test(max) ? max : ""}
+          change={change}
+          draft={!!onDraft}
+        />
+      </Group>
+      <Group title="Kích cỡ">
+        <div className="grid grid-cols-3 gap-2 pt-1">
+          {options.sizes.map(({ code, name }) => (
             <Button
-              asChild
-              key={k}
-              variant="plain"
+              key={code}
+              type="button"
+              variant="outline"
               size="auto"
-              className="flex items-center gap-2 rounded-lg bg-surface px-3 py-1.5 text-[13px] font-medium hover:bg-[#faeeef] hover:text-primary"
+              aria-pressed={size === code}
+              onClick={() => change({ size: size === code ? "" : code })}
+              className="min-h-11 border-line px-1 font-normal whitespace-normal wrap-anywhere aria-pressed:border-primary aria-pressed:bg-[#fceef0] aria-pressed:text-primary"
             >
-              <Link href={href(query, { [k]: "" })}>
-                {name(k)} <X size={14} aria-label="Bỏ lọc" />
-              </Link>
+              {name}
             </Button>
           ))}
+        </div>
+      </Group>
+      <Group title="Màu sắc">
+        <div className="grid grid-cols-2 gap-x-2 gap-y-1">
+          {options.colors.map(({ code, name, hex }) => (
+            <Button
+              key={code}
+              type="button"
+              variant="plain"
+              size="auto"
+              aria-pressed={color === code}
+              onClick={() => change({ color: color === code ? "" : code })}
+              className="group/color min-h-10 justify-start gap-2.5 px-1 text-left font-normal whitespace-normal hover:text-primary aria-pressed:text-primary"
+            >
+              <span
+                className="size-5 shrink-0 rounded-full border border-black/15 ring-primary ring-offset-2 group-aria-pressed/color:ring-1"
+                style={{ backgroundColor: hex ?? "#eee" }}
+              />
+              {name}
+            </Button>
+          ))}
+        </div>
+      </Group>
+      <Group title="Tình trạng còn hàng">
+        <label className="flex min-h-9 cursor-pointer items-center gap-2">
+          <input
+            type="checkbox"
+            name="inStock"
+            className="size-4 cursor-pointer accent-primary"
+            checked={query.get("inStock") === "true"}
+            onChange={(e) =>
+              change({ inStock: e.target.checked ? "true" : "" })
+            }
+          />
+          Chỉ hiện sản phẩm còn hàng
+        </label>
+      </Group>
+    </div>
+  );
+}
+
+export function MobileFilters({
+  options,
+  query,
+  count,
+}: Props & { count: number }) {
+  const [open, setOpen] = useState(false);
+  const [draft, setDraft] = useState(query);
+  const invalid = invalidRange(
+    draft.get("minPrice") ?? "",
+    draft.get("maxPrice") ?? "",
+  );
+  return (
+    <Dialog
+      open={open}
+      onOpenChange={(next) => {
+        if (next) setDraft(query);
+        setOpen(next);
+      }}
+    >
+      <DialogTrigger asChild>
+        <Button
+          variant="outline"
+          size="auto"
+          type="button"
+          className="h-11 border-line font-medium"
+        >
+          <SlidersHorizontal /> Bộ lọc{" "}
+          {count > 0 && (
+            <span className="rounded-full bg-primary px-1.5 text-xs leading-5 text-white">
+              {count}
+            </span>
+          )}
+        </Button>
+      </DialogTrigger>
+      <DialogContent
+        showCloseButton={false}
+        aria-describedby={undefined}
+        className="top-auto bottom-0 left-0 flex max-h-[90dvh] max-w-none translate-x-0 translate-y-0 flex-col gap-0 rounded-t-2xl rounded-b-none border-0 bg-white p-0 font-store text-neutral-900 data-[state=open]:slide-in-from-bottom data-[state=closed]:slide-out-to-bottom sm:max-w-none"
+      >
+        <div className="flex items-center justify-between border-b border-line py-2 pr-2 pl-5">
+          <DialogTitle>Bộ lọc</DialogTitle>
+          <DialogClose asChild>
+            <Button
+              type="button"
+              variant="plain"
+              size="icon-lg"
+              aria-label="Đóng bộ lọc"
+            >
+              <X className="size-5" />
+            </Button>
+          </DialogClose>
+        </div>
+        <div className="overflow-y-auto overscroll-contain px-5 pt-3">
+          <Filters options={options} query={draft} onDraft={setDraft} />
+        </div>
+        <div className="grid grid-cols-2 gap-3 border-t border-line p-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
           <Button
-            asChild
-            variant="plain"
-            size="auto"
-            className="flex items-center rounded-lg bg-white px-3 py-1.5 text-[13px] font-medium text-primary"
+            type="button"
+            variant="outline"
+            size="form"
+            className="w-full"
+            onClick={() =>
+              setDraft(
+                updated(new URLSearchParams(), {
+                  sort: query.get("sort") ?? "",
+                }),
+              )
+            }
           >
-            <Link href="/products">Bỏ tất cả</Link>
+            Xóa tất cả
+          </Button>
+          <Button
+            type="button"
+            size="form"
+            className="w-full"
+            disabled={invalid}
+            onClick={() => {
+              window.history.pushState(null, "", href(draft));
+              setOpen(false);
+            }}
+          >
+            Áp dụng
           </Button>
         </div>
-      )}
-    </>
+      </DialogContent>
+    </Dialog>
   );
 }

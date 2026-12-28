@@ -1,6 +1,6 @@
 import type { CatalogService, Product } from "./catalog";
 import { sampleCategory, samples } from "./sample-products";
-import { filterPreview } from "./filters";
+import { filterPreview } from "../lib/catalogFilters";
 
 // Mã ổn định để liên kết ảnh và biến thể trong phiên xem thử chỉ đọc.
 function previewId(index: number) {

@@ -2,7 +2,7 @@ import { Button } from "@/components/ui/button";
 import { useState } from "react";
 import Link from "next/link";
 import { ProductGrid } from "../Products/ProductGrid";
-import type { HomeProduct } from "./preview";
+import type { HomeProduct } from "../preview";
 
 export function Recommendations({
   products,

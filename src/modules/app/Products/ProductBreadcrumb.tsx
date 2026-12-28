@@ -16,14 +16,16 @@ type Props = {
 
 export function ProductBreadcrumb({ category, categorySlug, product }: Props) {
   return (
-    <Breadcrumb className="mb-4 tablet:mb-7">
-      <BreadcrumbList className="text-xs text-[#666] tablet:text-[13px] [&_a:hover]:text-primary">
+    <Breadcrumb className="mb-2 laptop:mb-4">
+      <BreadcrumbList className="text-xs text-neutral-500 tablet:text-sm [&_a:hover]:text-primary [&_[aria-current=page]]:font-medium [&_[aria-current=page]]:text-neutral-900">
         <BreadcrumbItem>
           <BreadcrumbLink asChild>
             <Link href="/">Trang chủ</Link>
           </BreadcrumbLink>
         </BreadcrumbItem>
-        <BreadcrumbSeparator />
+        <BreadcrumbSeparator className="text-neutral-400">
+          /
+        </BreadcrumbSeparator>
         <BreadcrumbItem>
           {category || product ? (
             <BreadcrumbLink asChild>
@@ -35,7 +37,9 @@ export function ProductBreadcrumb({ category, categorySlug, product }: Props) {
         </BreadcrumbItem>
         {category && (
           <>
-            <BreadcrumbSeparator />
+            <BreadcrumbSeparator className="text-neutral-400">
+              /
+            </BreadcrumbSeparator>
             <BreadcrumbItem>
               {product && categorySlug ? (
                 <BreadcrumbLink asChild>
@@ -56,7 +60,9 @@ export function ProductBreadcrumb({ category, categorySlug, product }: Props) {
         )}
         {product && (
           <>
-            <BreadcrumbSeparator />
+            <BreadcrumbSeparator className="text-neutral-400">
+              /
+            </BreadcrumbSeparator>
             <BreadcrumbItem className="min-w-0">
               <BreadcrumbPage>{product}</BreadcrumbPage>
             </BreadcrumbItem>
