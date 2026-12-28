@@ -10,7 +10,7 @@
 
 Cloudinary đã được chọn để lưu tệp ảnh. Neon lưu mã ảnh, URL, thứ tự và màu liên quan.
 
-Đã liên kết Neon CLI với dự án của cửa hàng. Database `form_dev` trên nhánh `development` dùng cho phát triển. Cấu hình tạo bởi CLI phản ánh các dịch vụ có trên Neon. Ứng dụng hiện chỉ dùng PostgreSQL.
+Đã liên kết Neon CLI với dự án của cửa hàng. Dự án YOLO dùng nhánh `development` để phát triển. Cấu hình tạo bởi CLI phản ánh các dịch vụ có trên Neon. Ứng dụng hiện chỉ dùng PostgreSQL.
 
 ## Hiện trạng và lựa chọn đề xuất
 

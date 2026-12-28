@@ -17,7 +17,7 @@ export default function Home() {
           unoptimized
         />
         <div>
-          <span>FORM · Trang phục hằng ngày</span>
+          <span>YOLO · Trang phục hằng ngày</span>
           <h1>
             MẶC CHẤT
             <br />

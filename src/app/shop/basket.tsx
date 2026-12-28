@@ -9,9 +9,10 @@ import {
   type ReactNode,
 } from "react";
 import type { CartInput, CartView } from "@/server/cart";
+import { previousGuestCart } from "@/legacy-brand";
 
-const key = "form:guest:v1";
-const changed = "form:session";
+const key = "yolo:guest:v1";
+const changed = "yolo:session";
 type LocalCart = {
   mergeKey: string;
   items: CartInput[];
@@ -33,13 +34,20 @@ export function useBasket() {
 export function sessionChange() {
   try {
     localStorage.setItem(changed, crypto.randomUUID());
-    return !!localStorage.getItem(key);
+    return !!(localStorage.getItem(key) || localStorage.getItem(previousGuestCart));
   } catch {
     return false;
   }
 }
 function local(): LocalCart | null {
-  const raw = localStorage.getItem(key);
+  let raw = localStorage.getItem(key);
+  if (!raw) {
+    raw = localStorage.getItem(previousGuestCart);
+    if (raw) {
+      localStorage.setItem(key, raw);
+      localStorage.removeItem(previousGuestCart);
+    }
+  }
   return raw ? JSON.parse(raw) : null;
 }
 class CartError extends Error {}
@@ -54,7 +62,7 @@ async function api<T>(
     cache: "no-store",
     headers: {
       "Content-Type": "application/json",
-      "X-Form-Request": "1",
+      "X-YOLO-Request": "1",
       ...headers,
     },
     body: input ? JSON.stringify(input) : undefined,

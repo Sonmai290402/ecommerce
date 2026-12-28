@@ -97,7 +97,7 @@ export function Header() {
     <header className="shop-head">
       <nav aria-label="Điều hướng chính">
         <Link className="brand" href="/">
-          FORM
+          YOLO
         </Link>
         <Link className="shop-link" href="/products">
           Sản phẩm
@@ -145,7 +145,7 @@ export function Footer() {
     <footer>
       <div>
         <Link className="brand" href="/">
-          FORM
+          YOLO
         </Link>
         <span>Trang phục hằng ngày</span>
         <Link href="/products">Sản phẩm</Link>

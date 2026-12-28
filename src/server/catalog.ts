@@ -1,14 +1,16 @@
 import type { Prisma, PrismaClient } from "../generated/prisma/client";
 import { normalized, type Filters } from "./filters";
+import { previousImageOrigin } from "../legacy-brand";
 
 export function imageUrl(url: string) {
-  return url
-    .replace(
-      /^https:\/\/form\.invalid\/demo\/(BLK|WHT|WIN)\.svg$/,
-      "/demo/$1.webp",
-    )
-    .replace("https://form.invalid/demo/", "/demo/")
-    .replace("https://form.invalid/uploads/", "/api/v1/uploads/");
+  const origin = [previousImageOrigin, "https://yolo.invalid/"].find((prefix) =>
+    url.startsWith(prefix),
+  );
+  if (!origin) return url;
+  const path = url.slice(origin.length);
+  if (path.startsWith("uploads/")) return "/api/v1/" + path;
+  if (!path.startsWith("demo/")) return url;
+  return "/" + path.replace(/^demo\/(BLK|WHT|WIN)\.svg$/, "demo/$1.webp");
 }
 const published = {
   status: "ACTIVE",

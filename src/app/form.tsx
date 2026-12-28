@@ -99,7 +99,7 @@ export function Form({
       const res = await fetch("/api/v1/" + path, {
         method: patch ? "PATCH" : "POST",
         headers: {
-          "X-Form-Request": "1",
+          "X-YOLO-Request": "1",
           ...(!upload ? { "Content-Type": "application/json" } : {}),
         },
         body: upload ? form : JSON.stringify(fields(form)),

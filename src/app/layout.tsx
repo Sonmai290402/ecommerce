@@ -10,8 +10,8 @@ import "./globals.css";
 import "./shop.css";
 
 export const metadata: Metadata = {
-  title: "FORM · Trang phục hằng ngày",
-  description: "Khám phá mẫu áo, màu sắc và kích cỡ tại FORM.",
+  title: "YOLO · Trang phục hằng ngày",
+  description: "Khám phá mẫu áo, màu sắc và kích cỡ tại YOLO.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

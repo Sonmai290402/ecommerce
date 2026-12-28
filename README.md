@@ -1,4 +1,4 @@
-# FORM · Website bán quần áo
+# YOLO · Website bán quần áo
 
 Một ứng dụng Next.js, một package pnpm ở thư mục gốc. Next.js phục vụ giao diện và API cùng cổng. NestJS khởi tạo trong tiến trình Node.js để cung cấp dịch vụ nghiệp vụ. Prisma truy cập PostgreSQL từ máy chủ.
 
@@ -18,10 +18,10 @@ Khi chưa đặt `DATABASE_URL`, chạy `pnpm dev` để xem hai áo mẫu ở [
 
 ## Chạy với PostgreSQL
 
-**Neon trên máy phát triển** đã kết nối nhánh `development`, database `form_dev`. Đã chạy migration và nạp sản phẩm mẫu. Chạy `pnpm dev` cho các lần mở tiếp theo. Cấu hình dự án nằm trong [neon.ts](neon.ts). Tệp `.neon` và `.env.local` chỉ lưu trên máy.
+**Neon trên máy phát triển** đã kết nối với dự án YOLO. Kiểm tra nhánh và tên database trong cấu hình cục bộ trước khi nạp mẫu. Chạy `pnpm dev` cho các lần mở tiếp theo. Cấu hình dự án nằm trong [neon.ts](neon.ts). Tệp `.neon` và `.env.local` chỉ lưu trên máy.
 
 - Next.js, Prisma CLI và seed ưu tiên biến môi trường của tiến trình, sau đó đến `.env.local` rồi `.env`. Ứng dụng và seed dùng `DATABASE_URL` qua pool. Prisma CLI dùng `DATABASE_URL_UNPOOLED` trực tiếp do Neon cấp, hoặc `DIRECT_URL` nếu không khai báo biến đó.
-- Khi liên kết trên máy mới hoặc chạy lại `neon env pull` hay `neon checkout`, kiểm tra nhánh và tên database trước khi chạy migration. CLI có thể chọn lại `neondb`. Chọn `development` và `form_dev` cho cả hai URL, giữ tham số TLS, đặt `APP_ENV=development`. Không đưa bí mật vào Git hoặc biến `NEXT_PUBLIC_*`.
+- Khi liên kết trên máy mới hoặc chạy lại `neon env pull` hay `neon checkout`, kiểm tra nhánh và tên database trước khi chạy migration. CLI có thể chọn lại `neondb`. Chỉ nạp mẫu vào database riêng có đuôi `_dev` hoặc `_test`, ví dụ `yolo_dev`. Chọn cùng cơ sở dữ liệu trên nhánh `development` cho cả hai URL, giữ tham số TLS, đặt `APP_ENV=development`. Không đưa bí mật vào Git hoặc biến `NEXT_PUBLIC_*`.
 - Với PostgreSQL cục bộ, dùng [.env.example](.env.example) để tạo `.env` khi không có cấu hình Neon ghi đè. Chỉ chạy các lệnh bên dưới khi khởi tạo database phát triển riêng.
 
 ```sh
@@ -60,7 +60,7 @@ Trong `pnpm dev` với `APP_ENV=development`, nếu chưa cấu hình dịch v�
 
 ## Kiểm thử
 
-`pnpm check` chạy Prisma validate, tạo client, ESLint, TypeScript, kiểm thử và build. Với máy chưa cấu hình database, kiểm thử tích hợp sẽ được bỏ qua. Để chạy đầy đủ, dùng một database trống riêng như `form_test`. Đặt `APP_ENV=test`. Cấu hình `DATABASE_URL`, `DATABASE_URL_UNPOOLED` và `TEST_DATABASE_URL` trong tiến trình kiểm thử cùng trỏ đến database thử, tránh dùng nhầm nhánh phát triển. Chạy `pnpm db:deploy`, `pnpm db:seed` và `pnpm check`. Các lần ghi thử sai ràng buộc nằm trong giao dịch được hoàn tác.
+`pnpm check` chạy Prisma validate, tạo client, ESLint, TypeScript, kiểm thử và build. Với máy chưa cấu hình database, kiểm thử tích hợp sẽ được bỏ qua. Để chạy đầy đủ, dùng một database trống riêng như `yolo_test`. Đặt `APP_ENV=test`. Cấu hình `DATABASE_URL`, `DATABASE_URL_UNPOOLED` và `TEST_DATABASE_URL` trong tiến trình kiểm thử cùng trỏ đến database thử, tránh dùng nhầm nhánh phát triển. Chạy `pnpm db:deploy`, `pnpm db:seed` và `pnpm check`. Các lần ghi thử sai ràng buộc nằm trong giao dịch được hoàn tác.
 
 Sau khi build thành công, chạy thêm `pnpm test:phase2` với `APP_ENV=test` và `TEST_DATABASE_URL` trỏ đến PostgreSQL trên `127.0.0.1` có đuôi `_test` đã migrate. Bộ thử tự mở và đóng máy chủ Next.js trên cổng trống, tạo dữ liệu giả riêng mỗi lần chạy, ghi thư và ảnh thử trong `.local/`. Tài khoản, mẫu và sổ kho thử được giữ trong database kiểm thử. Không dùng dữ liệu vận hành.
 

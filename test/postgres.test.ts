@@ -45,7 +45,7 @@ test("Danh mục mẫu, sổ kho và các ràng buộc PostgreSQL", { skip: !url
     await reject("UPDATE products SET size_guide = '[]' WHERE id = $1", [item.id]);
     const user = randomUUID();
     await client.query(`INSERT INTO users(id,email,full_name,password_hash)
-      VALUES ($1,'test@form.invalid','Khách mẫu','disabled')`, [user]);
+      VALUES ($1,'test@yolo.invalid','Khách mẫu','disabled')`, [user]);
     const order = randomUUID();
     await client.query(`INSERT INTO orders(id,code,user_id,request_key,request_hash,recipient_name,phone,
       shipping_address,subtotal_vnd,shipping_fee_vnd,total_vnd)

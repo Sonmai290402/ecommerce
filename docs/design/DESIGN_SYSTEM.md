@@ -1,17 +1,17 @@
 # Màn hình và quy chuẩn giao diện đề xuất
 
-**D08 · Tham khảo [FORM trên Stitch](https://stitch.google.com/projects/384160729175727375).** Có thể điều chỉnh bố cục và thao tác để người mua nhìn rõ phom áo, màu, kích cỡ, giá và tình trạng còn hàng trên điện thoại. Tên thương hiệu chính thức và ảnh thật vẫn chờ duyệt.
+**D08 · YOLO · [Thiết kế tham khảo trên Stitch](https://stitch.google.com/projects/384160729175727375).** Có thể điều chỉnh bố cục và thao tác để người mua nhìn rõ phom áo, màu, kích cỡ, giá và tình trạng còn hàng trên điện thoại. Tên thương hiệu đã chốt là YOLO. Ảnh thật vẫn chờ duyệt.
 
-## Áp dụng thiết kế FORM
+## Áp dụng thiết kế YOLO
 
-Các thông số dưới đây lấy từ bản xuất `form_design_system.md`. Dùng làm điểm xuất phát cho bản mẫu ở [mốc 0](../product/ROADMAP.md). Các màn hình và đường dẫn bên dưới là đề xuất theo nghiệp vụ của dự án.
+Các thông số dưới đây lấy từ bản xuất quy chuẩn giao diện của Stitch. Dùng làm điểm xuất phát cho bản mẫu ở [mốc 0](../product/ROADMAP.md). Các màn hình và đường dẫn bên dưới là đề xuất theo nghiệp vụ của dự án.
 
 | Thành phần | Cách áp dụng đề xuất |
 |---|---|
 | Nhận diện | Nền trắng, vùng ảnh xám nhạt `#F5F5F5`, chữ `#171717`, viền `#E5E5E5`. Dùng đỏ `#A6192E` cho nút chính, lựa chọn và số lượng trong giỏ. Dùng Be Vietnam Pro cho chữ tiếng Việt. |
 | Trang chủ | Đặt tìm kiếm và giỏ ở đầu trang. Từ ảnh chủ đạo, danh mục và sản phẩm mới, khách đi thẳng tới danh sách đã lọc hoặc chi tiết. Chỉ hiển thị liên kết có đích đến và nội dung đã duyệt. |
 | Lưới sản phẩm | Ở 390 px, thử hai cột với lề 16 px và khoảng cách 12 px. Ở 1440 px, giới hạn nội dung ở 1280 px. Cho tên dài xuống dòng, giữ giá và trạng thái còn hàng dễ đọc. |
-| Chọn nhanh | Nếu dùng bảng chọn kích cỡ khi rê chuột như trong FORM, thêm nút mở bằng chạm và bàn phím. Khi chưa xác định đủ màu và kích cỡ, dẫn tới bước chọn biến thể. Có thể làm thao tác nhanh sau khi luồng mua từ trang chi tiết đã ổn định. |
+| Chọn nhanh | Nút thêm nhanh trên thẻ sản phẩm mở bảng chọn màu và kích cỡ bằng chuột, thao tác chạm hoặc bàn phím. Khi chưa xác định đủ màu và kích cỡ, dẫn tới bước chọn biến thể. Có thể làm thao tác nhanh sau khi luồng mua từ trang chi tiết đã ổn định. |
 | Quản trị | Dùng chung kiểu chữ, màu và biểu mẫu. Ưu tiên tìm theo mã, so sánh số lượng, đọc trạng thái và xác nhận thao tác ảnh hưởng tới kho. |
 
 ## Ngôn ngữ hiển thị đã chốt

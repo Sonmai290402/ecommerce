@@ -6,11 +6,12 @@ import sharp from "sharp";
 import { disableAccount, passwordHash } from "../src/server/auth";
 
 import { startStore } from "./store-server";
+import { previousCookie } from "../src/legacy-brand";
 test("Mốc 2 · API và trang quản trị trên bản dựng Next.js", async (t) => {
   const { origin, api, db, call, request, getCookie } = await startStore(t);
   const tag = randomUUID().slice(0, 8);
   const pass = randomUUID();
-  const email = tag + "@form.invalid";
+  const email = tag + "@yolo.invalid";
   const credentials = { email, password: pass };
   async function screen(path: string, cookie: string, expected: string) {
     const res = await fetch(origin + path, { headers: { cookie } });
@@ -39,6 +40,9 @@ test("Mốc 2 · API và trang quản trị trên bản dựng Next.js", async (
   const staff = await internal("STAFF");
   const admin = await internal("ADMIN");
   const a = admin.cookie;
+  assert.ok(a.startsWith("yolo_session="));
+  await call(200, "me", a.replace("yolo_session=", previousCookie + "="));
+  await screen("/", "", "YOLO");
   let customer = "";
   await t.test(
     "F03, T21 · Đăng ký, hồ sơ, phiên, chống tự cấp quyền",
@@ -126,9 +130,9 @@ test("Mốc 2 · API và trang quản trị trên bản dựng Next.js", async (
         (f) => !before.includes(f),
       );
       assert.ok(file);
-      const token = (await readFile(".local/mail/" + file, "utf8")).split(
-        "#token=",
-      )[1];
+        const mail = await readFile(".local/mail/" + file, "utf8");
+        assert.match(mail, /mật khẩu YOLO/);
+        const token = mail.split("#token=")[1];
       assert.ok(token);
       assert.ok(
         await db.passwordReset.findUnique({

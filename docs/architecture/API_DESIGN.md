@@ -32,8 +32,8 @@ Khi chạy `pnpm dev` thiếu `DATABASE_URL` và môi trường không phải v�
 
 ## Yêu cầu ghi ở mốc 2
 
-- Gửi JSON và `Origin` trùng nguồn của ứng dụng. Máy khách không gửi `Origin` cần thêm `X-Form-Request: 1`. Ảnh dùng `multipart/form-data` với `file` dạng JPEG, PNG hoặc WebP tối đa 5 MB, `altText`, `colorId` tùy chọn và `sortOrder` mặc định 0.
-- Đăng ký dùng `email`, `password` từ 10–128 ký tự, `fullName` và `phone` tùy chọn. Đăng nhập trả hồ sơ và cookie HttpOnly `form_session` có hạn 7 ngày. Làm mới thay mã, đăng xuất thu hồi phiên. Đặt lại mật khẩu nhận `token` từ phần sau dấu # trong thư và `password`. Thành công thu hồi mọi phiên và mã đặt lại đang hiệu lực. Giới hạn tần suất theo email trong từng tiến trình, trả 429 khi vượt ngưỡng.
+- Gửi JSON và `Origin` trùng nguồn của ứng dụng. Máy khách không gửi `Origin` cần thêm `X-YOLO-Request: 1`. Ảnh dùng `multipart/form-data` với `file` dạng JPEG, PNG hoặc WebP tối đa 5 MB, `altText`, `colorId` tùy chọn và `sortOrder` mặc định 0.
+- Đăng ký dùng `email`, `password` từ 10–128 ký tự, `fullName` và `phone` tùy chọn. Đăng nhập trả hồ sơ và cookie HttpOnly `yolo_session` có hạn 7 ngày. Làm mới thay mã, đăng xuất thu hồi phiên. Đặt lại mật khẩu nhận `token` từ phần sau dấu # trong thư và `password`. Thành công thu hồi mọi phiên và mã đặt lại đang hiệu lực. Giới hạn tần suất theo email trong từng tiến trình, trả 429 khi vượt ngưỡng.
 - Tạo sản phẩm nháp với `categoryId`, `name`, `slug`, `priceVnd`. Cập nhật `sizeGuide` theo mẫu `{"unit":"cm","basis":"garment","rows":[{"size":"M","length":68,"chest":100}]}`. Mỗi cỡ cần chiều dài và ít nhất một số đo vòng ngực, eo hoặc mông. Mở bán qua `PATCH` với `{"status":"ACTIVE"}`, ẩn với `{"status":"HIDDEN"}`.
 - Tạo biến thể dùng `sku`, `colorId`, `sizeId`. Nhập kho gửi `variantId`, `kind` bằng `RECEIPT`, `delta` nguyên dương và `reason`. Điều chỉnh dùng `ADJUSTMENT`, cho phép số âm. Trả 409 nếu thay đổi vượt giới hạn tồn. Tra số dư theo một phần mã và tra sổ bằng mã chính xác qua tham số `sku`.
 

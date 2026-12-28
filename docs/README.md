@@ -1,4 +1,4 @@
-# Hồ sơ website bán quần áo
+# YOLO · Hồ sơ website bán quần áo
 
 **Bản 0.5 · Đã chốt D01–D18 · Phạm vi hiện tại là nghiệp vụ bán hàng.** Xem [quy trình xây dựng và đưa website vào vận hành](product/ROADMAP.md).
 
@@ -17,7 +17,7 @@
 | D05 | Thanh toán và giao hàng thế nào? | Trả khi nhận hàng (COD), phí cố định cấu hình được. Phí mẫu 30.000 đ | Thanh toán trực tuyến cần thêm giao dịch và đối soát |
 | D06 | Khi nào trừ kho và cho hủy đơn? | Trừ khi tạo đơn thành công. Khách tự hủy khi chờ xác nhận, quản trị viên có thể hủy trước khi giao cho đơn vị vận chuyển | Chi phối giao dịch database và hoàn kho |
 | D07 | Xử lý giao thất bại và đổi trả ra sao? | Hàng giao thất bại được kiểm đếm trước khi nhập lại. Đổi trả sau giao thành công xử lý thủ công ở bản đầu | Nếu tự động hóa cần quy trình đổi, hoàn tiền và kiểm hàng |
-| D08 | Trải nghiệm giao diện mong muốn? | Đã chọn [FORM trên Stitch](https://stitch.google.com/projects/384160729175727375) làm tham khảo, được phép điều chỉnh. Đề xuất ưu tiên điện thoại, ảnh dọc 4:5 | Duyệt [bản mẫu](design/DESIGN_SYSTEM.md), tên thương hiệu, phân khúc và ảnh thật trước khi hoàn thiện trang chủ |
+| D08 | Trải nghiệm giao diện mong muốn? | Đã chọn tên YOLO và [thiết kế tham khảo trên Stitch](https://stitch.google.com/projects/384160729175727375), được phép điều chỉnh. Đề xuất ưu tiên điện thoại, ảnh dọc 4:5 | Duyệt [bản mẫu](design/DESIGN_SYSTEM.md), phân khúc và ảnh thật trước khi hoàn thiện trang chủ |
 | D09 | Lưu ảnh ở đâu? | Cloudinary giữ file, Neon giữ mã ảnh, URL, thứ tự và màu liên quan | Ảnh hưởng luồng tải lên và dọn ảnh |
 | D10 | Phần nào cần có trong lần demo đầu? | Quản trị nhập hàng → khách mua → nhân viên xử lý đơn → quản trị đối soát kho và COD | Xem danh sách P0 và P1 trong [phạm vi tính năng](product/FEATURES.md) |
 

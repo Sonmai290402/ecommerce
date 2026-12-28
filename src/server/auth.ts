@@ -35,7 +35,7 @@ export type Account = {
   phone: string | null;
   role: UserRole;
 };
-export const cookieName = "form_session";
+export const cookieName = "yolo_session";
 export const lifetime = 7 * 86400;
 const attempts = new Map<string, { count: number; until: number }>();
 function limit(action: string, key: string, max: number) {
@@ -183,7 +183,7 @@ export class AuthService {
       try {
         await mail.send(
           input.email,
-          "Mở liên kết dưới đây trong 15 phút để đặt lại mật khẩu FORM. Nếu bạn không yêu cầu, hãy bỏ qua thư này.\n" +
+          "Mở liên kết dưới đây trong 15 phút để đặt lại mật khẩu YOLO. Nếu bạn không yêu cầu, hãy bỏ qua thư này.\n" +
             mail.origin +
             "/reset-password#token=" +
             raw,

@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { previousCookie } from "@/legacy-brand";
 import { readFile } from "node:fs/promises";
 import { z } from "zod";
 import { getServices } from "@/server/app.module";
@@ -19,7 +20,7 @@ function json(data: unknown, status = 200, session?: string) {
       },
     },
   );
-  if (session !== undefined)
+  if (session !== undefined) {
     response.cookies.set(cookieName, session, {
       httpOnly: true,
       secure: !localMode() || process.env.APP_URL?.startsWith("https://"),
@@ -27,6 +28,8 @@ function json(data: unknown, status = 200, session?: string) {
       path: "/",
       maxAge: session ? lifetime : 0,
     });
+    response.cookies.delete(previousCookie);
+  }
   return response;
 }
 async function body(req: NextRequest, upload = false) {
@@ -76,7 +79,7 @@ async function dispatch(req: NextRequest, path: string[]) {
       ? new URL(process.env.APP_URL).origin
       : req.nextUrl.protocol + "//" + req.headers.get("host");
     if (
-      origin ? origin !== expected : req.headers.get("x-form-request") !== "1"
+      origin ? origin !== expected : req.headers.get("x-yolo-request") !== "1"
     )
       forbidden();
   }
@@ -97,7 +100,7 @@ async function dispatch(req: NextRequest, path: string[]) {
       },
     });
   }
-  const raw = req.cookies.get(cookieName)?.value ?? "";
+  const raw = req.cookies.get(cookieName)?.value ?? req.cookies.get(previousCookie)?.value ?? "";
   if (route === "GET cart/state" && !raw) return json({ owner: null });
   if (
     route === "POST cart/preview" &&

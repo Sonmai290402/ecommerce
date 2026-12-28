@@ -1,9 +1,9 @@
 {
   "openapi": "3.0.3",
   "info": {
-    "title": "FORM · Cửa hàng và quản trị",
+    "title": "YOLO · Cửa hàng và quản trị",
     "version": "3.0.0",
-    "description": "Các yêu cầu ghi cần Origin cùng nguồn hoặc X-Form-Request bằng 1 nếu máy khách không gửi Origin. Tiền VND là chuỗi số."
+    "description": "Các yêu cầu ghi cần Origin cùng nguồn hoặc X-YOLO-Request bằng 1 nếu máy khách không gửi Origin. Tiền VND là chuỗi số."
   },
   "servers": [
     {
@@ -2323,7 +2323,7 @@
       "session": {
         "type": "apiKey",
         "in": "cookie",
-        "name": "form_session"
+        "name": "yolo_session"
       }
     },
     "responses": {

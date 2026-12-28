@@ -14,7 +14,7 @@ test("Mốc 3 · Tìm kiếm, biến thể và giỏ hàng", async (t) => {
   const line = { variantId, quantity: 1, seenPriceVnd: product.priceVnd };
   const login = async () => {
     const credentials = {
-      email: randomUUID() + "@form.invalid",
+      email: randomUUID() + "@yolo.invalid",
       password: randomUUID(),
     };
     await call(201, "auth/register", "", {

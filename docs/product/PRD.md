@@ -6,7 +6,7 @@
 
 Khách có thể biết chính xác một mẫu áo còn màu và size mình cần hay không, xem tổng tiền trước khi mua và theo dõi đơn. Chủ cửa hàng có thể đăng sản phẩm, quản lý số lượng bán được theo từng mã hàng và xử lý đơn trên cùng hệ thống.
 
-Bắt đầu với một cửa hàng bán lẻ trong nước và một kho. Chưa chọn tên thương hiệu, phân khúc khách hàng hay danh mục kinh doanh chính thức.
+Bắt đầu với một cửa hàng bán lẻ trong nước và một kho. Tên thương hiệu là YOLO. Phân khúc khách hàng và danh mục kinh doanh chính thức vẫn chờ duyệt.
 
 ## Ngôn ngữ đã chốt
 

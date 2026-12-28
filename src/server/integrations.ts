@@ -60,7 +60,7 @@ export function mailSettings() {
       await transport.sendMail({
         from: SMTP_FROM,
         to,
-        subject: "Đặt lại mật khẩu FORM",
+        subject: "Đặt lại mật khẩu YOLO",
         text,
       });
     },
@@ -105,7 +105,7 @@ export async function uploadImage(file: File) {
     await writeFile(".local/uploads/" + id + ".webp", bytes);
     return {
       assetKey: "local/" + id,
-      url: "https://form.invalid/uploads/" + id + ".webp",
+      url: "https://yolo.invalid/uploads/" + id + ".webp",
     };
   }
   cloudinary.config({
@@ -116,7 +116,7 @@ export async function uploadImage(file: File) {
   });
   const result = await cloudinary.uploader
     .upload("data:image/webp;base64," + bytes.toString("base64"), {
-      public_id: "form/" + id,
+      public_id: "yolo/" + id,
       overwrite: false,
       resource_type: "image",
     })

@@ -14,9 +14,9 @@ async function seed() {
   try {
     await db.$transaction(async (tx) => {
       const admin = await tx.user.upsert({
-        where: { email: "admin@form.invalid" }, update: {},
+        where: { email: "admin@yolo.invalid" }, update: {},
         create: {
-          email: "admin@form.invalid", fullName: "Quản trị mẫu", role: "ADMIN",
+          email: "admin@yolo.invalid", fullName: "Quản trị mẫu", role: "ADMIN",
           passwordHash: "disabled", status: "DISABLED",
         },
       });
@@ -45,7 +45,7 @@ async function seed() {
           await tx.productImage.create({
             data: {
               productId: product.id, colorId: color.id, sortOrder: index,
-              assetKey: "demo/" + v.sku, url: "https://form.invalid/demo/" + v.color + ".svg",
+              assetKey: "demo/" + v.sku, url: "https://yolo.invalid/demo/" + v.color + ".svg",
               altText: data.name + " màu " + v.name.toLowerCase(),
             },
           });

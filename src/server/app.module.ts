@@ -56,12 +56,12 @@ async function bootstrap() {
 
 // Next.js có thể đóng gói từng route riêng. Dùng chung context trong một tiến trình.
 const runtime = globalThis as typeof globalThis & {
-  formServicesV3?: ReturnType<typeof bootstrap>;
+  yoloServices?: ReturnType<typeof bootstrap>;
 };
 
 export function getServices() {
-  return (runtime.formServicesV3 ??= bootstrap().catch((error) => {
-    delete runtime.formServicesV3;
+  return (runtime.yoloServices ??= bootstrap().catch((error) => {
+    delete runtime.yoloServices;
     throw error;
   }));
 }

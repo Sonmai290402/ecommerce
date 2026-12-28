@@ -1,6 +1,6 @@
 # Quy trình xây dựng website bán quần áo
 
-**Mục tiêu bản đầu** là để quản trị viên đăng một mẫu áo, khách mua đúng màu và kích cỡ, cửa hàng giao hàng, thu tiền và đối chiếu được từng thay đổi trong kho. Dùng [FORM trên Stitch](https://stitch.google.com/projects/384160729175727375) làm tham khảo. Đánh giá giao diện bằng khả năng hoàn thành các thao tác này trên điện thoại và máy tính.
+**Mục tiêu bản đầu** là để quản trị viên đăng một mẫu áo, khách mua đúng màu và kích cỡ, cửa hàng giao hàng, thu tiền và đối chiếu được từng thay đổi trong kho. Dùng [thiết kế tham khảo trên Stitch](https://stitch.google.com/projects/384160729175727375) làm tham khảo. Đánh giá giao diện bằng khả năng hoàn thành các thao tác này trên điện thoại và máy tính.
 
 Hiện [ứng dụng Next.js](../../package.json) đã có luồng đăng nhập, quản trị sản phẩm, nhập kho, tìm kiếm và giỏ hàng theo D18. Các chức năng bán hàng P0 còn cần triển khai và nghiệm thu.
 
@@ -8,7 +8,7 @@ Hiện [ứng dụng Next.js](../../package.json) đã có luồng đăng nhập
 
 | Mốc | Việc chính | Kết quả để chuyển bước |
 |---|---|---|
-| 0 | Duyệt phạm vi và thử giao diện FORM | Đi được từ trang chủ tới xác nhận đơn bằng dữ liệu mẫu |
+| 0 | Duyệt phạm vi và thử giao diện YOLO | Đi được từ trang chủ tới xác nhận đơn bằng dữ liệu mẫu |
 | 1 | Dựng ứng dụng, cơ sở dữ liệu và API | Next.js hiển thị áo mẫu đọc từ PostgreSQL qua NestJS |
 | 2 | Tài khoản, quản trị sản phẩm và kho | Quản trị viên tự đăng và nhập kho một mẫu áo nhiều biến thể |
 | 3 | Cửa hàng và giỏ | Khách lọc, chọn đúng biến thể và giữ được giỏ sau khi đăng nhập |
@@ -23,7 +23,7 @@ Có thể làm bản mẫu giao diện trong lúc chuẩn bị môi trường. K
 
 - [x] Chốt [D01–D10](../README.md). Một cửa hàng, một kho, giá chung theo sản phẩm và tồn theo mã biến thể (SKU). Khách đăng nhập trước khi đặt và trả tiền khi nhận hàng (COD). Nhân viên vận hành đơn, quản trị viên nhập hàng và đối soát kho cùng COD.
 - [x] Duyệt [7 lựa chọn dữ liệu D11–D17](../architecture/DATABASE_DESIGN.md) trước khi viết Prisma schema.
-- [ ] Với D08, dùng [quy chuẩn FORM](../design/DESIGN_SYSTEM.md) để dựng bản mẫu có thể bấm qua trang chủ → danh sách → chi tiết → giỏ → đăng nhập → đặt hàng → xác nhận. Thử trước ở 390 px, sau đó ở 360 px và 1440 px. Kiểm tra xem người mua có tìm thấy bảng kích cỡ, nhận ra hàng hết và biết tổng tiền trước khi đặt.
+- [ ] Với D08, dùng [quy chuẩn YOLO](../design/DESIGN_SYSTEM.md) để dựng bản mẫu có thể bấm qua trang chủ → danh sách → chi tiết → giỏ → đăng nhập → đặt hàng → xác nhận. Thử trước ở 390 px, sau đó ở 360 px và 1440 px. Kiểm tra xem người mua có tìm thấy bảng kích cỡ, nhận ra hàng hết và biết tổng tiền trước khi đặt.
 - [ ] Đối chiếu các màn hình Stitch với sơ đồ P0. Ghi rõ phần giữ lại, phần cần sửa và phần cần bổ sung, nhất là khôi phục mật khẩu, lịch sử đơn, nhập kho và nhận hàng hoàn. Thử cả trạng thái đang tải, rỗng, lỗi và mất kết nối.
 - [ ] Chuẩn bị ảnh có quyền sử dụng, bảng kích cỡ, giá theo sản phẩm, chính sách giao hàng, đổi trả và liên hệ. Chuẩn bị Cloudinary theo D09 và dữ liệu demo theo D10. Dùng dữ liệu giả trong khi chờ nội dung thật.
 
@@ -32,7 +32,7 @@ Nếu thay đổi quyết định, cập nhật các phần liên quan trong [ng
 ## Mốc 1 · Nối giao diện với dữ liệu thật
 
 - [x] Giữ một package gốc theo [D18](../architecture/SYSTEM_ARCHITECTURE.md). Next.js phục vụ giao diện và API, NestJS cung cấp dịch vụ trong cùng tiến trình.
-- [x] Tạo [cấu hình mẫu](../../.env.example) và [hướng dẫn tách môi trường](../../README.md). Kiểm thử trên PostgreSQL riêng. Đã kết nối Neon trên nhánh `development`, áp dụng migration và nạp dữ liệu vào `form_dev`.
+- [x] Tạo [cấu hình mẫu](../../.env.example) và [hướng dẫn tách môi trường](../../README.md). Kiểm thử trên PostgreSQL riêng. Đã kết nối Neon trên nhánh `development`, áp dụng migration và nạp dữ liệu vào database phát triển.
 - [x] Tạo schema và migration cho 17 bảng, dữ liệu mẫu có SKU còn hàng, hết hàng và hai sản phẩm khác giá.
 - [x] Dựng `GET /api/v1/products` và `GET /api/v1/products/{slug}`, viết [OpenAPI](../../public/openapi.json) và nối vào danh sách, chi tiết, bộ chọn biến thể.
 - [x] Dựng lại từ database thử nghiệm trống. Kiểm tra thay đổi giá trên trình duyệt và chạy `pnpm check`. Các bước kiểm thử cơ sở dữ liệu cần `TEST_DATABASE_URL`.
