@@ -20,6 +20,11 @@ test("Mốc 2 · API và trang quản trị trên bản dựng Next.js", async (
   ) {
     const res = await fetch(origin + path, { headers: { cookie } });
     const html = await res.text();
+    if (path.startsWith("/admin/")) {
+      assert.doesNotMatch(html, /Thanh toán khi nhận hàng trên toàn quốc/);
+      if (!path.startsWith("/admin/products") && path !== "/admin/colors")
+        assert.doesNotMatch(html, /<main[^>]*>[\s\S]*?<(?:table|h1)\b/);
+    }
     assert.ok(
       res.ok &&
         (typeof expected === "string"
@@ -120,11 +125,13 @@ test("Mốc 2 · API và trang quản trị trên bản dựng Next.js", async (
         "products/new",
         "products/" + randomUUID(),
         "categories",
+        "colors",
         "inventory",
       ]) {
         await redirected("/admin/" + path, staff.cookie, "/admin/orders");
       }
-      await screen("/admin/products", a, "+ Tạo sản phẩm");
+      await screen("/admin/products", a, "Thêm sản phẩm");
+      await screen("/admin/overview", a, "Tổng quan");
       for (const internal of [a, staff.cookie]) {
         await call(403, "cart", internal);
         await call(403, "cart/merge", internal, {});
@@ -201,9 +208,21 @@ test("Mốc 2 · API và trang quản trị trên bản dựng Next.js", async (
     name: "Xanh",
     hex: "#00AACC",
   });
-  const size = await call(201, "admin/sizes", a, {
-    code: "S" + tag,
-    name: "Cỡ thử",
+  const { sizes } = await call(200, "admin/options", a);
+  const [size, otherSize] = sizes;
+  await t.test("T27 · Màu sắc và năm cỡ cố định", async () => {
+    await screen("/admin/colors", a, "Quản lý màu sắc");
+    assert.deepEqual(
+      sizes.map((s: { code: string }) => s.code),
+      ["S", "M", "L", "XL", "XXL"],
+    );
+    await call(404, "admin/sizes", a, { code: "XS", name: "XS" });
+    await call(400, "admin/colors", a, {
+      code: "BAD",
+      name: "Mã sai",
+      hex: "#ZZZZZZ",
+    });
+    await call(400, "products?size=XS");
   });
   const slug = "mau-" + tag;
   const product = await call(201, "admin/products", a, {
@@ -224,10 +243,7 @@ test("Mốc 2 · API và trang quản trị trên bản dựng Next.js", async (
       await edit({ status: "ACTIVE" }, 400);
       await call(409, path + "/variants", a, { ...variant, sku: tag });
       await call(400, path + "/variants", a, { ...variant, priceVnd: "1" });
-      const otherSize = await call(201, "admin/sizes", a, {
-        code: "M" + tag,
-        name: "Cỡ hai",
-      });
+
       const second = await call(201, path + "/variants", a, {
         ...variant,
         sizeId: otherSize.id,
@@ -296,11 +312,88 @@ test("Mốc 2 · API và trang quản trị trên bản dựng Next.js", async (
         );
         await call(isActive ? 200 : 404, "products/" + slug);
       }
-      await screen("/admin/products/" + product.id, a, "Lưu bảng số đo");
-      await screen("/admin/products/new", a, "Tạo bản nháp");
-      await screen("/admin/categories", a, "Thêm danh mục");
+      await screen(
+        "/admin/products/" + product.id,
+        a,
+        "Bảng hướng dẫn kích cỡ",
+      );
+      await screen("/admin/products/new", a, "Lưu sản phẩm");
+      await screen("/admin/categories", a, "Danh mục");
     },
   );
+  await t.test("T26 · Lưu sản phẩm, lọc theo SKU và ngăn ghi đè", async () => {
+    const payload = {
+      categoryId: category.id,
+      name: "Áo sơ mi " + tag,
+      slug: "so-mi-" + tag,
+      priceVnd: "190000",
+      status: "ACTIVE",
+      sizeGuide: {
+        unit: "cm",
+        basis: "garment",
+        rows: [{ size: size.code, length: 60, chest: 90 }],
+      },
+      variants: [{ ...variant, sku: "SAVE-" + tag, isActive: true }],
+      images: [{ altText: "Áo", colorId: color.id }],
+    };
+    const form = new FormData();
+    form.set("product", JSON.stringify(payload));
+    const bytes = await sharp({
+      create: { width: 20, height: 20, channels: 3, background: "blue" },
+    })
+      .png()
+      .toBuffer();
+    form.set("file-0", new Blob([new Uint8Array(bytes)]), "ao.png");
+    const endpoint = "admin/products/save";
+    const other = await call(201, "admin/colors", a, {
+      name: "Trắng",
+      code: "W" + tag,
+      hex: "#ffffff",
+    });
+    assert.equal(other.hex, "#FFFFFF");
+    for (const invalid of [
+      { images: [{ altText: "Ảnh chung", colorId: null }] },
+      { images: [{ altText: "Sai màu", colorId: other.id }] },
+      {
+        variants: [
+          ...payload.variants,
+          { ...payload.variants[0], colorId: other.id, sku: "OTHER-" + tag },
+        ],
+      },
+    ]) {
+      form.set("product", JSON.stringify({ ...payload, ...invalid }));
+      await call(400, endpoint, a, form);
+    }
+    form.set("product", JSON.stringify(payload));
+    const { id } = await call(200, endpoint, a, form);
+    const item = await call(200, "admin/products/" + id, a);
+    const filtered = await call(
+      200,
+      "admin/products?category=" + category.id + "&status=ACTIVE&q=save-" + tag,
+      a,
+    );
+    assert.deepEqual(
+      filtered.items.map((i: { id: string }) => i.id),
+      [id],
+    );
+    const update = {
+      ...payload,
+      id,
+      revision: item.updatedAt,
+      images: [{ ...payload.images[0], id: item.images[0].id }],
+      name: "Áo sửa",
+    };
+    form.delete("file-0");
+    form.set("product", JSON.stringify({ ...update, variants: [] }));
+    await call(400, endpoint, a, form);
+    assert.equal(
+      (await call(200, "admin/products/" + id, a)).name,
+      payload.name,
+    );
+    form.set("product", JSON.stringify(update));
+    await call(200, endpoint, a, form);
+    await call(409, endpoint, a, form);
+  });
   await t.test(
     "T17 · Kiểm tra lý do, cạnh tranh khi trừ kho và đối chiếu sổ",
     async () => {
@@ -342,7 +435,7 @@ test("Mốc 2 · API và trang quản trị trên bản dựng Next.js", async (
           .availableQty,
         0,
       );
-      await screen("/admin/inventory?sku=" + sku.sku, a, "Kiểm đếm");
+      await screen("/admin/inventory?sku=" + sku.sku, a, "Quản lý kho");
     },
   );
 });

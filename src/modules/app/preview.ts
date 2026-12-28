@@ -1,3 +1,4 @@
+import { SIZES as sizes } from "@/lib/sizes";
 import type { Product } from "@/server/catalog";
 
 export const previewImage = "/demo/product-preview.webp";
@@ -20,8 +21,6 @@ const colors = {
   GRY: ["Xám", "#737373"],
   OLV: ["Rêu", "#50563e"],
 };
-
-const sizes = ["XS", "S", "M", "L", "XL", "XXL"];
 
 export const previewOptions = {
   categories: previewCategories,
@@ -56,28 +55,24 @@ function sample(
     material: null,
     description: null,
     sizeGuide: null,
-    images: [
-      {
-        url: previewImage,
-        colorId: null,
-        altText: "Ảnh mẫu minh họa sản phẩm",
-      },
-    ],
+    images: palette.map((colorId) => ({
+      url: previewImage,
+      colorId,
+      altText: "Ảnh mẫu minh họa sản phẩm",
+    })),
     variants: palette.flatMap((code) =>
-      (audience === "Nam" ? sizes.slice(1) : sizes.slice(0, -1)).map(
-        (size) => ({
-          id: [id, code, size].join("-"),
-          sku: "",
-          color: {
-            id: code,
-            code,
-            name: colors[code][0],
-            hex: colors[code][1],
-          },
-          size: { code: size, name: size },
-          availableQty: size === "XL" && code === "WHT" ? 0 : 1,
-        }),
-      ),
+      sizes.map((size) => ({
+        id: [id, code, size].join("-"),
+        sku: "",
+        color: {
+          id: code,
+          code,
+          name: colors[code][0],
+          hex: colors[code][1],
+        },
+        size: { code: size, name: size },
+        availableQty: size === "XL" && code === "WHT" ? 0 : 1,
+      })),
     ),
   };
 }

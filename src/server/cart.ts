@@ -1,3 +1,4 @@
+import { SIZES } from "../lib/sizes";
 import { createHash, randomUUID } from "node:crypto";
 import { z } from "zod";
 import type { Prisma, PrismaClient } from "../generated/prisma/client";
@@ -30,7 +31,7 @@ const selection = {
   sku: true,
   isActive: true,
   color: { select: { id: true, name: true } },
-  size: { select: { name: true } },
+  size: { select: { name: true, code: true } },
   inventory: { select: { availableQty: true } },
   product: {
     select: {
@@ -52,14 +53,13 @@ function selling(v: Variant) {
     v.isActive &&
     v.product.status === "ACTIVE" &&
     v.product.category.isActive &&
-    v.product.images.length > 0
+    SIZES.some((code) => code === v.size.code) &&
+    v.product.images.some((i) => i.colorId === v.color.id)
   );
 }
 function describe(v: Variant) {
   const p = v.product;
-  const photo =
-    p.images.find((i) => i.colorId === v.color.id) ??
-    p.images.find((i) => !i.colorId);
+  const photo = p.images.find((i) => i.colorId === v.color.id);
   return {
     name: p.name,
     slug: p.slug,
@@ -130,8 +130,7 @@ export function sampleCart(input: unknown, products: Product[]) {
         sku: v.sku,
         color: v.color.name,
         size: v.size.name,
-        url: (p.images.find((i) => i.colorId === v.color.id) ?? p.images[0])
-          .url,
+        url: p.images.find((i) => i.colorId === v.color.id)?.url ?? null,
         priceVnd: p.priceVnd,
         availableQty: v.availableQty,
         active: true,
@@ -249,9 +248,9 @@ export class CartService {
             images: { some: {} },
           },
         },
-        select: { product: { select: { priceVnd: true } } },
+        select: selection,
       });
-      if (!v)
+      if (!v || !selling(v))
         return fail(409, "UNAVAILABLE_ITEM", "Sản phẩm này đã ngừng bán.");
       const current = await tx.cartItem.findUnique({ where });
       const stock = await tx.inventory.findUnique({ where: { variantId } });

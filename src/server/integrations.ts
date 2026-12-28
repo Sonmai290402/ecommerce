@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { mkdir, writeFile } from "node:fs/promises";
+import { mkdir, writeFile, unlink } from "node:fs/promises";
 import nodemailer from "nodemailer";
 import sharp from "sharp";
 import { v2 as cloudinary } from "cloudinary";
@@ -124,4 +124,12 @@ export async function uploadImage(file: File) {
       fail(503, "UPLOAD_FAILED", "Chưa thể tải ảnh lên Cloudinary."),
     );
   return { assetKey: result.public_id, url: result.secure_url };
+}
+
+// Chỉ thu hồi tệp mới của lần lưu thất bại, không xóa tệp đã được sử dụng.
+export async function discardUpload(assetKey: string) {
+  if (/^local\/[0-9a-f-]{36}$/.test(assetKey) && localMode())
+    await unlink(".local/uploads/" + assetKey.slice(6) + ".webp");
+  if (/^yolo\/[0-9a-f-]{36}$/.test(assetKey))
+    await cloudinary.uploader.destroy(assetKey);
 }

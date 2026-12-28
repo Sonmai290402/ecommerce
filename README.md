@@ -48,9 +48,10 @@ Mở [danh sách](http://localhost:3000/products), [chi tiết áo Cotton](http:
 - Khách [đăng ký](http://localhost:3000/register), [đăng nhập](http://localhost:3000/login) và [sửa hồ sơ](http://localhost:3000/account). Đăng ký công khai chỉ cấp quyền khách hàng.
 - Chạy `pnpm user:create` trong terminal riêng. Kiểm tra tên máy chủ và database hiện ra, chọn **Quản trị viên** hoặc **Nhân viên**, nhập họ tên, email và mật khẩu 10–128 ký tự. Mật khẩu được nhập ẩn. Lệnh chỉ tạo mới, không nâng quyền tài khoản đã đăng ký. Tạo riêng từng người. Không dùng tài khoản seed bị khóa.
 - Khi cần khóa tài khoản, dùng `pnpm user:disable`, kiểm tra database, email và tên hiển thị trước khi xác nhận. Thao tác thu hồi phiên và vô hiệu hóa mã đặt lại mật khẩu, giữ nguyên lịch sử đơn và kho.
-- Đăng nhập bằng tài khoản quản trị. Trong [Danh mục](http://localhost:3000/admin/categories) tạo hoặc chọn danh mục đang công khai. Vào [Tạo sản phẩm](http://localhost:3000/admin/products/new), nhập giá bằng đồng, lưu nháp, thêm màu, cỡ và mã SKU. Lưu bảng số đo, tải ảnh rồi chọn **Mở bán**. Mỗi phần có nút lưu riêng.
-- Vào [Kho hàng](http://localhost:3000/admin/inventory) tìm mã SKU, mở dòng cần nhập, chọn loại giao dịch, nhập số lượng và lý do. Nhập hàng dùng số dương, điều chỉnh giảm dùng số âm. Xác nhận và kiểm tra sổ theo mã. Mở [cửa hàng](http://localhost:3000/products) để đối chiếu. Khi cần bỏ biến thể cuối, ẩn sản phẩm trước.
-- Nhân viên chỉ được đọc [danh sách đơn](http://localhost:3000/admin/orders) trong khu vực nội bộ ở mốc 2. Xử lý đơn thuộc mốc 5.
+- Đăng nhập bằng tài khoản quản trị và mở [Quản lý sản phẩm](http://localhost:3000/admin/products). Tìm theo tên hoặc SKU, lọc theo danh mục và trạng thái. Cột tồn kho cộng số dư của các SKU.
+- Trong [Thêm sản phẩm](http://localhost:3000/admin/products/new), nhập giá chung bằng đồng, chọn danh mục, chọn màu, tải ảnh riêng theo từng màu rồi chọn cỡ cho mỗi màu để tạo SKU. Có thể thêm nhanh danh mục và màu hoặc mở [Màu sắc](http://localhost:3000/admin/colors) để chọn màu hay dán mã HEX. Chạy `pnpm db:deploy` để bổ sung năm cỡ cố định trên database cũ. Các lựa chọn dùng chung được lưu ngay khi xác nhận trong hộp thoại, kể cả khi hủy sửa sản phẩm.
+- Chọn **Bản nháp** để lưu khi chưa đủ thông tin. Để chuyển sang **Đang hiển thị**, cần danh mục đang hoạt động, ảnh, ít nhất một SKU đang bán và số đo cho từng cỡ đang bán. Bấm **Lưu sản phẩm** để lưu toàn bộ thay đổi. Ảnh đầu tiên của mỗi màu là ảnh chính cho màu đó. Gỡ ảnh khỏi sản phẩm vẫn giữ tệp gốc.
+- Tổng quan, danh mục, kho và đơn hàng hiện chỉ có khung điều hướng. Nhân viên chỉ truy cập được trang đơn hàng. Các API kho và danh mục vẫn hoạt động. SKU mới có tồn bằng 0, mọi thay đổi tồn phải đi qua nghiệp vụ kho.
 
 ### Thư đặt lại mật khẩu và ảnh
 

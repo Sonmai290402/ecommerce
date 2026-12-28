@@ -1,3 +1,4 @@
+import { SIZES } from "../lib/sizes";
 import type { Prisma, PrismaClient } from "../generated/prisma/client";
 import { normalized, type Filters } from "../lib/catalogFilters";
 import { previousImageOrigin } from "../legacy-brand";
@@ -12,11 +13,12 @@ export function imageUrl(url: string) {
   if (!path.startsWith("demo/")) return url;
   return "/" + path.replace(/^demo\/(BLK|WHT|WIN)\.svg$/, "demo/$1.webp");
 }
+const allowed = { isActive: true, size: { code: { in: [...SIZES] } } };
 const published = {
   status: "ACTIVE",
   category: { isActive: true },
   images: { some: {} },
-  variants: { some: { isActive: true } },
+  variants: { some: allowed },
 } satisfies Prisma.ProductWhereInput;
 
 const select = {
@@ -33,7 +35,7 @@ const select = {
     orderBy: [{ sortOrder: "asc" }, { id: "asc" }],
   },
   variants: {
-    where: { isActive: true },
+    where: allowed,
     orderBy: [{ size: { sortOrder: "asc" } }, { sku: "asc" }],
     select: {
       id: true,
@@ -67,7 +69,7 @@ export class CatalogService {
 
   async options() {
     const where = {
-      variants: { some: { isActive: true, product: published } },
+      variants: { some: { ...allowed, product: published } },
     };
     const [categories, colors, sizes] = await Promise.all([
       this.db.category.findMany({
@@ -97,7 +99,7 @@ export class CatalogService {
         some: {
           isActive: true,
           color: f.color ? { code: f.color } : undefined,
-          size: f.size ? { code: f.size } : undefined,
+          size: f.size ? { code: f.size } : allowed.size,
           inventory:
             f.inStock === "true" ? { availableQty: { gt: 0 } } : undefined,
         },

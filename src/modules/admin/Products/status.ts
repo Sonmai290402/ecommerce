@@ -1,5 +1,5 @@
 export const statusLabel = {
   DRAFT: "Bản nháp",
-  ACTIVE: "Đang bán",
-  HIDDEN: "Đã ẩn",
+  ACTIVE: "Đang hiển thị",
+  HIDDEN: "Đang ẩn",
 };

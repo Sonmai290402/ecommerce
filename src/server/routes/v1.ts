@@ -32,13 +32,17 @@ function json(data: unknown, status = 200, session?: string) {
   }
   return response;
 }
-async function body(req: NextRequest, upload = false) {
-  const max = upload ? 5500000 : 65536;
+async function body(req: NextRequest, upload: boolean | "editor" = false) {
+  const max = upload === "editor" ? 26_500_000 : upload ? 5500000 : 65536;
   const tooLarge = () =>
     fail(
       413,
       "TOO_LARGE",
-      upload ? "Ảnh không được vượt quá 5 MB." : "Dữ liệu quá lớn.",
+      upload === "editor"
+        ? "Tổng dung lượng ảnh mỗi lần lưu tối đa 25 MB."
+        : upload
+          ? "Ảnh không được vượt quá 5 MB."
+          : "Dữ liệu quá lớn.",
     );
   if (Number(req.headers.get("content-length")) > max) tooLarge();
   const type = req.headers.get("content-type") || "";
@@ -185,17 +189,19 @@ async function dispatch(req: NextRequest, path: string[]) {
     case "GET admin/options":
       return json(await admin.options(actor));
     case "POST admin/colors":
-    case "POST admin/sizes":
-      return json(
-        await admin.addOption(
-          actor,
-          resource === "colors" ? "colors" : "sizes",
-          await body(req),
-        ),
-        201,
-      );
+      return json(await admin.addColor(actor, await body(req)), 201);
     case "GET admin/products":
-      return json(await admin.products(actor, pagination(params)));
+      return json(
+        await admin.products(
+          actor,
+          pagination(params),
+          Object.fromEntries(params),
+        ),
+      );
+    case "POST admin/products/save":
+      return json(
+        await admin.saveProduct(actor, (await body(req, "editor")) as FormData),
+      );
     case "POST admin/products":
       return json(await admin.create(actor, await body(req)), 201);
     case "GET admin/inventory":

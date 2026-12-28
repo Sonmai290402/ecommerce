@@ -1,6 +1,6 @@
 # Kịch bản nghiệm thu bản bán hàng
 
-**T01–T25 chưa chạy trọn bộ.** Xem phạm vi đã tự động hóa bên dưới. Dùng môi trường riêng và khôi phục dữ liệu mẫu trước mỗi ca độc lập.
+**T01–T27 chưa chạy trọn bộ.** Xem phạm vi đã tự động hóa bên dưới. Dùng môi trường riêng và khôi phục dữ liệu mẫu trước mỗi ca độc lập.
 
 ## Kiểm tra nền tảng mốc 1
 
@@ -8,7 +8,7 @@
 
 Ở mốc 3, [kiểm thử HTTP](../../test/phase3.integration.ts) chạy bằng `pnpm test:phase3` trên PostgreSQL riêng đã seed. Bao phủ T02, phần dữ liệu T03, T04, phần giỏ của T20–T21, gửi đồng thời cùng mã gộp, đổi nội dung cùng mã, sửa số lượng theo phiên bản, giá đã thay đổi và hàng ẩn. Kiểm tra trên trình duyệt ở 360 px và 1440 px cho phần cửa hàng của T16. Phần đặt đơn còn chờ mốc 4.
 
-Xem [hướng dẫn chạy](../../README.md). `pnpm check` kiểm tra cấu trúc và chạy [kiểm thử PostgreSQL](../../test/postgres.test.ts) nếu có `TEST_DATABASE_URL`. Tập dữ liệu mẫu mốc 1 gồm hai sản phẩm, ba SKU và một tài khoản quản trị bị khóa để ghi sổ kho. Dữ liệu tài khoản và đơn đầy đủ cho T01–T25 sẽ được bổ sung khi triển khai từng tính năng.
+Xem [hướng dẫn chạy](../../README.md). `pnpm check` kiểm tra cấu trúc và chạy [kiểm thử PostgreSQL](../../test/postgres.test.ts) nếu có `TEST_DATABASE_URL`. Tập dữ liệu mẫu mốc 1 gồm hai sản phẩm, ba SKU và một tài khoản quản trị bị khóa để ghi sổ kho. Dữ liệu tài khoản và đơn đầy đủ cho T01–T27 sẽ được bổ sung khi triển khai từng tính năng.
 
 ## Dữ liệu đầu vào
 
@@ -45,6 +45,8 @@ Xem [hướng dẫn chạy](../../README.md). `pnpm check` kiểm tra cấu trú
 | T23 | F05 · BR04 | Đổi phí cấu hình từ 30.000 đ sang 40.000 đ sau báo giá hai áo trắng M, rồi xác nhận lại | Báo giá lại 740.000 đ trước khi đặt, chỉ thu một lần phí giao. Đơn cũ không đổi |
 | T24 | D16 · BR06 | Đặt một trắng M và một đen L, giao thất bại và chuyển sang đang hoàn. Thử nhận thiếu dòng, trùng dòng, rồi nhận đủ với trắng M tốt và đen L hỏng có ghi chú. Gửi lại yêu cầu | Hai lần sai giữ nguyên tồn trắng M là 2, đen L là 0. Sau khi nhận đủ và gửi lại, tồn lần lượt là 3 và 0. Chỉ một lần ghi nhận hoàn, không thu COD |
 | T25 | D11, D12, D17 · BR01, BR03 | Tạo hai mẫu cùng danh mục, cùng mã màu và kích cỡ nhưng khác bảng số đo. Khách thêm vào giỏ trước đăng nhập rồi mua sau đăng nhập. Sau khi giao, ngừng bán SKU và khóa tài khoản khách | Giỏ khách vãng lai chỉ có trong trình duyệt. Bảng số đo từng mẫu độc lập. Quản trị viên vẫn tra được thông tin lúc mua, lịch sử đơn và sổ kho |
+| T26 | F07 · BR01 | Quản trị viên tạo mẫu kèm ảnh, số đo và biến thể. Lọc theo danh mục, trạng thái và SKU. Thử bỏ SKU đã lưu, sau đó sửa hợp lệ rồi gửi lại phiên bản cũ | Danh sách trả đúng mẫu. Bỏ SKU bị từ chối và giữ nguyên dữ liệu. Lần sửa hợp lệ thành công, phiên bản cũ trả 409. Các trang quản trị không hiển thị khung cửa hàng |
+| T27 | D19 · F07, F08 · BR01 | Dán #FFF, chọn màu bằng bảng màu, thử mã không hợp lệ. Tạo áo trắng S, M và đen L. Thử thiếu ảnh đen, gán ảnh ngoài bảng màu của áo và thêm cỡ XS | Xem trước cập nhật tức thì. Chỉ có S, M, L, XL, XXL. Hai cỡ trắng chung ảnh, đổi sang đen chỉ thấy ảnh đen. Không chấp nhận dữ liệu sai |
 
 ## Cách ghi nhận
 

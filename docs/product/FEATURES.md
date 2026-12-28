@@ -17,8 +17,8 @@
 
 | Mã | Chức năng | Kết quả mong đợi |
 |---|---|---|
-| F07 | Danh mục và sản phẩm | Tạo, sửa, ẩn danh mục và sản phẩm. Quản lý giá chung, mô tả, bảng size, ảnh theo màu và thứ tự ảnh |
-| F08 | Biến thể và tồn | Tạo SKU theo màu và size. Nhập hoặc điều chỉnh số lượng có lý do, xem lịch sử theo SKU |
+| F07 | Danh mục và sản phẩm | Tạo, sửa, ẩn danh mục và sản phẩm. Thêm màu bằng bảng chọn hoặc mã HEX có xem trước. Quản lý giá chung, mô tả, bảng số đo, ảnh và thứ tự ảnh riêng từng màu |
+| F08 | Biến thể và tồn | Tạo SKU theo màu và cỡ S, M, L, XL, XXL. Nhập hoặc điều chỉnh số lượng có lý do, xem lịch sử theo SKU |
 | F09 | Xử lý đơn | Tìm mã đơn, lọc theo ngày và trạng thái, xem người nhận, xác nhận, giao hàng, ghi nhận COD hoặc hàng hoàn |
 | F10 | Tổng quan | Xem số đơn chờ xử lý, SKU hết hàng và tổng tiền COD đã thu trong khoảng ngày |
 

@@ -5,9 +5,9 @@ Các quy tắc dưới đây áp dụng theo [D01–D07 và D11–D17](../README
 ## BR01 · Sản phẩm và biến thể
 
 - Mỗi sản phẩm thuộc một danh mục. Các mẫu dùng chung danh sách màu và kích cỡ, nhưng mỗi mẫu có bảng số đo riêng.
-- Sản phẩm là mẫu thiết kế. SKU là mã hàng có thể bán, tương ứng với đúng một tổ hợp sản phẩm, màu, size. Dùng size “Freesize” khi mẫu chỉ có một cỡ.
+- Sản phẩm là mẫu thiết kế. SKU là mã hàng có thể bán, tương ứng với đúng một tổ hợp sản phẩm, màu, size. Chỉ chọn S, M, L, XL, XXL. SKU cũ ngoài danh sách được giữ để tra cứu.
 - Mã SKU duy nhất. Không tái sử dụng mã đã bán cho màu hoặc size khác. Giá được lưu một lần trên sản phẩm, dùng chung cho mọi màu và kích cỡ và phải lớn hơn 0 khi mở bán.
-- Chỉ công khai khi danh mục và sản phẩm đang hiển thị, có ảnh, bảng size và ít nhất một SKU đang bán. Khi hết toàn bộ tồn, giữ trang chi tiết với nhãn “Hết hàng”.
+- Chỉ công khai khi danh mục và sản phẩm đang hiển thị, mỗi màu đang bán có ít nhất một ảnh riêng dùng chung cho mọi cỡ của màu đó, có bảng số đo và ít nhất một SKU đang bán. Khi hết toàn bộ tồn, giữ trang chi tiết với nhãn “Hết hàng”.
 - Ẩn sản phẩm sẽ ngăn thêm vào giỏ và đặt mới. Đơn cũ vẫn hiển thị nội dung tại thời điểm mua.
 
 ## BR02 · Lọc sản phẩm

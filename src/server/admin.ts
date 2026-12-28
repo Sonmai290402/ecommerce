@@ -1,8 +1,9 @@
+import { SIZES } from "../lib/sizes";
 import { z } from "zod";
-import type { Prisma, PrismaClient } from "../generated/prisma/client";
+import { Prisma, type PrismaClient } from "../generated/prisma/client";
 import { authorize, type Account } from "./auth";
 import { fail, invalid, missing } from "./errors";
-import { uploadImage } from "./integrations";
+import { uploadImage, discardUpload } from "./integrations";
 import { imageUrl } from "./catalog";
 
 const id = z.uuid();
@@ -32,7 +33,7 @@ const option = z.strictObject({ name, code, sortOrder: sortOrder.optional() });
 const measure = z.number().positive().max(999);
 const row = z
   .strictObject({
-    size: code,
+    size: z.enum(SIZES),
     length: measure,
     chest: measure.optional(),
     waist: measure.optional(),
@@ -59,7 +60,7 @@ const product = z.strictObject({
 });
 const image = z.strictObject({
   altText: name,
-  colorId: id.nullish(),
+  colorId: id,
   sortOrder,
 });
 const variant = z.strictObject({
@@ -67,6 +68,17 @@ const variant = z.strictObject({
   colorId: id,
   sizeId: id,
   isActive: z.boolean().optional(),
+});
+const status = z.enum(["ACTIVE", "HIDDEN", "DRAFT"]);
+const editor = product.extend({
+  id: id.optional(),
+  revision: z.iso.datetime().optional(),
+  status,
+  sizeGuide: guide.nullable(),
+  variants: z.array(variant.extend({ isActive: z.boolean() })),
+  images: z.array(
+    image.omit({ sortOrder: true }).extend({ id: id.optional() }),
+  ),
 });
 const adjustment = z.strictObject({
   variantId: id,
@@ -145,35 +157,73 @@ export class AdminService {
     const [categories, colors, sizes] = await Promise.all([
       this.db.category.findMany({ orderBy: { name: "asc" } }),
       this.db.color.findMany({ orderBy: [...byOrder] }),
-      this.db.size.findMany({ orderBy: [...byOrder] }),
+      this.db.size.findMany({
+        where: { code: { in: [...SIZES] } },
+        orderBy: [...byOrder],
+      }),
     ]);
     return { categories, colors, sizes };
   }
-  addOption(actor: Account, kind: "colors" | "sizes", body: unknown) {
+  addColor(actor: Account, body: unknown) {
     authorize(actor, "ADMIN");
-    if (kind === "sizes")
-      return this.db.size.create({ data: option.parse(body) });
-    return this.db.color.create({
-      data: option
-        .extend({
-          hex: z
-            .string()
-            .regex(/^#[0-9a-fA-F]{6}$/)
-            .nullish(),
-        })
-        .parse(body),
-    });
+    const data = option
+      .extend({
+        hex: z
+          .string()
+          .trim()
+          .regex(/^#[0-9a-fA-F]{6}$/)
+          .toUpperCase(),
+      })
+      .parse(body);
+    return this.db.color.create({ data });
   }
-  products(actor: Account, page: Page) {
+  private async checkSizes(tx: Prisma.TransactionClient, ids: string[]) {
+    const unique = [...new Set(ids)];
+    if (
+      unique.length !==
+      (await tx.size.count({
+        where: { id: { in: unique }, code: { in: [...SIZES] } },
+      }))
+    )
+      invalid("Chỉ sử dụng các cỡ S, M, L, XL và XXL.");
+  }
+  products(
+    actor: Account,
+    page: Page,
+    filters: { q?: string; category?: string; status?: string } = {},
+  ) {
     authorize(actor, "ADMIN");
+    const q = filters.q?.trim();
+    const where: Prisma.ProductWhereInput = {
+      categoryId: filters.category ? id.parse(filters.category) : undefined,
+      status: filters.status ? status.parse(filters.status) : undefined,
+      OR: q
+        ? [
+            { name: { contains: q, mode: "insensitive" } },
+            { variants: { some: { sku: { contains: q.toUpperCase() } } } },
+          ]
+        : undefined,
+    };
     return list(
       page,
       this.db.product.findMany({
         ...range(page),
         orderBy: [{ createdAt: "desc" }, { id: "asc" }],
-        include: { category: true, _count: { select: { variants: true } } },
+        where,
+        include: {
+          category: true,
+          _count: { select: { variants: true } },
+          images: {
+            orderBy: [...byOrder],
+            take: 1,
+            select: { url: true, altText: true },
+          },
+          variants: {
+            select: { inventory: { select: { availableQty: true } } },
+          },
+        },
       }),
-      this.db.product.count(),
+      this.db.product.count({ where }),
     );
   }
   async detail(actor: Account, key: string) {
@@ -203,44 +253,184 @@ export class AdminService {
         data: { updatedAt: new Date() },
       });
       const result = await write(tx);
-      const current = await tx.product.findUniqueOrThrow({
-        where: { id: productId },
-        select: { status: true, categoryId: true, sizeGuide: true },
-      });
-      if (current.status === "ACTIVE") {
-        const active = await tx.productVariant.findMany({
-          where: { productId, isActive: true },
-          select: { size: { select: { code: true } } },
-        });
-        if (
-          !(await tx.category.count({
-            where: { id: current.categoryId, isActive: true },
-          }))
-        )
-          invalid("Hãy bật danh mục trước khi mở bán.");
-        if (!active.length)
-          invalid(
-            "Cần ít nhất một biến thể đang bán. Hãy ẩn sản phẩm trước khi ngừng bán biến thể cuối.",
-          );
-        if (!(await tx.productImage.count({ where: { productId } })))
-          invalid("Cần ít nhất một ảnh sản phẩm.");
-        const parsed = guide.safeParse(current.sizeGuide);
-        if (
-          !parsed.success ||
-          active.some(
-            (v) => !parsed.data.rows.some((r) => r.size === v.size.code),
-          )
-        )
-          invalid("Cần bảng số đo cho từng kích cỡ đang bán.");
-      }
+      await this.validatePublication(tx, productId);
       return result;
     });
   }
+  private async validatePublication(
+    tx: Prisma.TransactionClient,
+    productId: string,
+  ) {
+    const current = await tx.product.findUniqueOrThrow({
+      where: { id: productId },
+      select: { status: true, categoryId: true, sizeGuide: true },
+    });
+    if (current.status === "ACTIVE") {
+      const active = await tx.productVariant.findMany({
+        where: { productId, isActive: true },
+        select: { colorId: true, size: { select: { code: true } } },
+      });
+      if (
+        !(await tx.category.count({
+          where: { id: current.categoryId, isActive: true },
+        }))
+      )
+        invalid("Hãy bật danh mục trước khi mở bán.");
+      if (!active.length)
+        invalid(
+          "Cần ít nhất một biến thể đang bán. Hãy ẩn sản phẩm trước khi ngừng bán biến thể cuối.",
+        );
+      const photos = await tx.productImage.findMany({
+        where: { productId },
+        select: { colorId: true },
+      });
+      if (active.some((v) => !photos.some((p) => p.colorId === v.colorId)))
+        invalid("Mỗi màu đang bán cần ít nhất một ảnh riêng.");
+      const parsed = guide.safeParse(current.sizeGuide);
+      if (
+        !parsed.success ||
+        active.some(
+          (v) => !parsed.data.rows.some((r) => r.size === v.size.code),
+        )
+      )
+        invalid("Cần bảng số đo cho từng kích cỡ đang bán.");
+    }
+  }
+
+  async saveProduct(actor: Account, form: FormData) {
+    authorize(actor, "ADMIN");
+    let payload: unknown;
+    try {
+      payload = JSON.parse(String(form.get("product")));
+    } catch {
+      return invalid("Không đọc được thông tin sản phẩm.");
+    }
+    const {
+      id: productId,
+      revision,
+      images,
+      variants,
+      sizeGuide,
+      ...data
+    } = editor.parse(payload);
+    if (data.status === "ACTIVE" && !sizeGuide)
+      invalid("Cần bảng số đo trước khi mở bán.");
+    const colors = new Set(variants.map((v) => v.colorId));
+    if (!colors.size) invalid("Hãy chọn màu và kích cỡ sản phẩm.");
+    if (images.some((p) => !colors.has(p.colorId)))
+      invalid("Ảnh phải thuộc màu của biến thể sản phẩm.");
+    if (
+      variants.some(
+        (v) => v.isActive && !images.some((p) => p.colorId === v.colorId),
+      )
+    )
+      invalid("Mỗi màu đang bán cần ít nhất một ảnh riêng.");
+    const files = new Map<number, Awaited<ReturnType<typeof uploadImage>>>();
+    try {
+      for (const [i, img] of images.entries()) {
+        if (img.id) continue;
+        const file = form.get("file-" + i);
+        if (!(file instanceof File)) return invalid("Thiếu tệp ảnh.");
+        files.set(i, await uploadImage(file));
+      }
+      return await this.db.$transaction(
+        async (tx) => {
+          const fields = { ...data, sizeGuide: sizeGuide ?? Prisma.DbNull };
+          if (productId && !revision)
+            invalid("Thiếu phiên bản sản phẩm. Hãy tải lại trang.");
+          const saved = productId
+            ? await tx.product
+                .update({
+                  where: { id: productId, updatedAt: new Date(revision!) },
+                  data: fields,
+                })
+                .catch((e) => {
+                  if (e.code === "P2025")
+                    fail(
+                      409,
+                      "STALE_PRODUCT",
+                      "Sản phẩm đã thay đổi. Hãy tải lại trang trước khi sửa.",
+                    );
+                  throw e;
+                })
+            : await tx.product.create({ data: fields });
+          const where = { productId: saved.id };
+          const existing = await tx.productVariant.findMany({ where });
+          await this.checkSizes(
+            tx,
+            variants
+              .filter(
+                (v) =>
+                  v.isActive ||
+                  !existing.some(
+                    (r) => r.sizeId === v.sizeId && r.colorId === v.colorId,
+                  ),
+              )
+              .map((v) => v.sizeId),
+          );
+          const seen = new Set<string>();
+          for (const v of variants) {
+            const key = v.colorId + ":" + v.sizeId;
+            if (seen.has(key)) invalid("Tổ hợp màu và kích cỡ bị trùng.");
+            seen.add(key);
+            const row = existing.find(
+              (r) => r.colorId === v.colorId && r.sizeId === v.sizeId,
+            );
+            if (row) {
+              if (row.sku !== v.sku)
+                invalid("Không thể thay đổi mã SKU đã tạo.");
+              if (row.isActive !== v.isActive)
+                await tx.productVariant.update({
+                  where: { id: row.id },
+                  data: { isActive: v.isActive },
+                });
+            } else
+              await tx.productVariant.create({
+                data: { ...where, ...v, inventory: { create: {} } },
+              });
+          }
+          if (existing.some((v) => !seen.has(v.colorId + ":" + v.sizeId)))
+            invalid("Hãy ngừng bán thay vì xóa biến thể đã lưu.");
+          const retained = images.flatMap((img) => (img.id ? [img.id] : []));
+          if (new Set(retained).size !== retained.length)
+            invalid("Ảnh bị lặp.");
+          await tx.productImage.deleteMany({
+            where: { ...where, id: { notIn: retained } },
+          });
+          for (const [sortOrder, { id, ...meta }] of images.entries()) {
+            if (id)
+              await tx.productImage.update({
+                where: { id, ...where },
+                data: { ...meta, sortOrder },
+              });
+            else
+              await tx.productImage.create({
+                data: {
+                  ...where,
+                  ...meta,
+                  sortOrder,
+                  ...files.get(sortOrder)!,
+                },
+              });
+          }
+          await this.validatePublication(tx, saved.id);
+          return { id: saved.id };
+        },
+        { timeout: 20000 },
+      );
+    } catch (error) {
+      await Promise.allSettled(
+        [...files.values()].map((file) => discardUpload(file.assetKey)),
+      );
+      throw error;
+    }
+  }
+
   edit(actor: Account, key: string, body: unknown) {
     authorize(actor, "ADMIN");
     const data = product
       .partial()
-      .extend({ status: z.enum(["ACTIVE", "HIDDEN", "DRAFT"]).optional() })
+      .extend({ status: status.optional() })
       .parse(body);
     return this.change(key, async (tx) => {
       if (data.status === "ACTIVE" && !data.sizeGuide) {
@@ -253,11 +443,12 @@ export class AdminService {
   addVariant(actor: Account, productId: string, body: unknown) {
     authorize(actor, "ADMIN");
     const data = variant.parse(body);
-    return this.change(productId, (tx) =>
-      tx.productVariant.create({
+    return this.change(productId, async (tx) => {
+      await this.checkSizes(tx, [data.sizeId]);
+      return tx.productVariant.create({
         data: { ...data, productId, inventory: { create: {} } },
-      }),
-    );
+      });
+    });
   }
   async toggle(actor: Account, key: string, body: unknown) {
     authorize(actor, "ADMIN");
@@ -265,9 +456,10 @@ export class AdminService {
     const item = await this.db.productVariant.findUniqueOrThrow({
       where: { id: id.parse(key) },
     });
-    return this.change(item.productId, (tx) =>
-      tx.productVariant.update({ where: { id: key }, data }),
-    );
+    return this.change(item.productId, async (tx) => {
+      if (data.isActive) await this.checkSizes(tx, [item.sizeId]);
+      return tx.productVariant.update({ where: { id: key }, data });
+    });
   }
   async addImage(actor: Account, productId: string, form: FormData) {
     authorize(actor, "ADMIN");
@@ -281,8 +473,12 @@ export class AdminService {
     await this.db.product.findUniqueOrThrow({
       where: { id: id.parse(productId) },
     });
-    if (data.colorId)
-      await this.db.color.findUniqueOrThrow({ where: { id: data.colorId } });
+    if (
+      !(await this.db.productVariant.count({
+        where: { productId, colorId: data.colorId },
+      }))
+    )
+      invalid("Màu ảnh phải thuộc sản phẩm.");
     const uploaded = await uploadImage(file);
     return this.change(productId, (tx) =>
       tx.productImage.create({ data: { productId, ...data, ...uploaded } }),
@@ -294,9 +490,17 @@ export class AdminService {
     const item = await this.db.productImage.findUniqueOrThrow({
       where: { id: id.parse(key) },
     });
-    return this.change(item.productId, (tx) =>
-      tx.productImage.update({ where: { id: key }, data }),
-    );
+    return this.change(item.productId, async (tx) => {
+      const colorId = data.colorId ?? item.colorId;
+      if (
+        !colorId ||
+        !(await tx.productVariant.count({
+          where: { productId: item.productId, colorId },
+        }))
+      )
+        invalid("Màu ảnh phải thuộc sản phẩm.");
+      return tx.productImage.update({ where: { id: key }, data });
+    });
   }
   inventory(actor: Account, page: Page, sku?: string) {
     authorize(actor, "ADMIN");

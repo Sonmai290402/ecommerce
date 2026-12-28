@@ -1,3 +1,4 @@
+import { SIZES } from "./sizes";
 import { z } from "zod";
 import type { Product } from "@/server/catalog";
 
@@ -21,7 +22,7 @@ export const filters = z
       .regex(/^[a-z0-9]+(-[a-z0-9]+)*$/)
       .optional(),
     color: code,
-    size: code,
+    size: z.string().trim().toUpperCase().pipe(z.enum(SIZES)).optional(),
     minPrice: price,
     maxPrice: price,
     inStock: z.enum(["true", "false"]).optional(),

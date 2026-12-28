@@ -165,7 +165,7 @@ F02, F08
 | Trường | Kiểu | Trống | Khóa hoặc mặc định | Ý nghĩa và kiểm tra |
 |---|---|---|---|---|
 | `id` | uuid | Không | PK · UUID mới | Định danh bản ghi |
-| `code` | text | Không | UNIQUE | Ví dụ M, L, FREESIZE |
+| `code` | text | Không | UNIQUE | Cố định S, M, L, XL, XXL |
 | `name` | text | Không | — | Tên kích cỡ |
 | `sort_order` | integer | Không | 0 | CHECK sort_order >= 0 |
 | `created_at` | timestamptz | Không | now() | Thời điểm tạo |
@@ -196,7 +196,7 @@ F02, F07 · D09
 |---|---|---|---|---|
 | `id` | uuid | Không | PK · UUID mới | Định danh bản ghi |
 | `product_id` | uuid | Không | FK products.id · RESTRICT | Mẫu sở hữu ảnh |
-| `color_id` | uuid | Có | FK colors.id · RESTRICT | Để trống cho ảnh chung |
+| `color_id` | uuid | Có | FK colors.id · RESTRICT | Bắt buộc khi lưu ảnh mới. Cho phép null với ảnh cũ chưa phân loại |
 | `asset_key` | text | Không | UNIQUE | Mã tài nguyên Cloudinary |
 | `url` | text | Không | — | Đường dẫn ảnh HTTPS |
 | `alt_text` | text | Không | — | Mô tả ảnh có dấu |
@@ -204,7 +204,7 @@ F02, F07 · D09
 | `created_at` | timestamptz | Không | now() | Thời điểm tạo |
 | `updated_at` | timestamptz | Không | now() | Lần cập nhật cuối |
 
-Chỉ mục (product_id, color_id, sort_order, id). Kiểm tra màu thuộc một biến thể trên cùng sản phẩm trước khi công khai. Ưu tiên ảnh đúng màu rồi đến ảnh chung.
+Chỉ mục (product_id, color_id, sort_order, id). Kiểm tra màu thuộc một biến thể trên cùng sản phẩm trước khi công khai. Mỗi màu đang bán phải có ảnh riêng dùng chung cho các cỡ của màu đó.
 
 ### 3.10. Giỏ tài khoản · `carts`
 

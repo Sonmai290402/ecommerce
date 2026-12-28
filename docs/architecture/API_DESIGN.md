@@ -22,9 +22,10 @@ Khi chạy `pnpm dev` thiếu `DATABASE_URL` và môi trường không phải v�
 | Khách mua | `POST /checkout/quote`, `POST /orders` | Báo giá giỏ hiện tại, xác nhận đặt hàng |
 | Khách mua | `GET /orders`, `GET /orders/{code}`, `POST /orders/{code}/cancel` | Lịch sử, chi tiết và hủy đơn của mình |
 | Quản trị | `GET /admin/categories`, `POST /admin/categories`, `PATCH /admin/categories/{id}` | Tạo, sửa và ẩn danh mục |
-| Quản trị | `GET /admin/products`, `GET /admin/products/{id}`, `POST /admin/products`, `PATCH /admin/products/{id}` | Xem cả bản nháp, tạo và chỉnh sản phẩm |
+| Quản trị | `GET /admin/products`, `GET /admin/products/{id}`, `POST /admin/products`, `PATCH /admin/products/{id}` | Xem cả bản nháp, tạo và chỉnh sản phẩm. Danh sách nhận `q` theo tên hoặc SKU, `category` theo UUID, `status`, `page` và `pageSize` |
+| Quản trị | `POST /admin/products/save` | Gửi `multipart/form-data` với trường `product` chứa JSON thông tin sản phẩm, trạng thái, bảng số đo, toàn bộ `variants` và `images` theo thứ tự. Ảnh cũ giữ `id`, ảnh mới gửi tệp `file-{i}` theo vị trí từ 0, tối đa 5 MB mỗi ảnh và 25 MB ảnh mới. Mỗi màu đang bán cần ít nhất một ảnh. Khi sửa, gửi `id` và `revision` bằng `updatedAt` dạng ISO. Trả 200 với `id`, 409 nếu phiên bản đã thay đổi. Ghi dữ liệu trong một giao dịch, giữ nguyên SKU đã có và số dư kho |
 | Quản trị | `POST /admin/products/{id}/images`, `PATCH /admin/images/{id}` | Thêm ảnh, đổi màu liên kết, thứ tự và mô tả |
-| Quản trị | `GET /admin/options`, `POST /admin/colors`, `POST /admin/sizes` | Đọc danh mục, màu và cỡ dùng chung, tạo màu và cỡ |
+| Quản trị | `GET /admin/options`, `POST /admin/colors` | Đọc danh mục, màu và cỡ dùng chung, tạo màu với tên, mã và `hex` dạng #RRGGBB. Cỡ cố định S, M, L, XL, XXL |
 | Quản trị | `POST /admin/products/{id}/variants`, `PATCH /admin/variants/{id}` | Tạo SKU hoặc bật và ngừng bán, giữ nguyên mã và tổ hợp |
 | Quản trị | `GET /admin/inventory`, `POST /admin/inventory/adjustments`, `GET /admin/inventory/movements` | Điều chỉnh tồn có lý do, tra lịch sử theo SKU |
 | Nhân viên hoặc quản trị | `GET /admin/orders`, `GET /admin/orders/{code}`, `POST /admin/orders/{code}/transitions` | Lọc đơn, xem chi tiết, chuyển trạng thái theo BR06. Chỉ quản trị viên được hủy qua API này |
@@ -32,7 +33,7 @@ Khi chạy `pnpm dev` thiếu `DATABASE_URL` và môi trường không phải v�
 
 ## Yêu cầu ghi ở mốc 2
 
-- Gửi JSON và `Origin` trùng nguồn của ứng dụng. Máy khách không gửi `Origin` cần thêm `X-YOLO-Request: 1`. Ảnh dùng `multipart/form-data` với `file` dạng JPEG, PNG hoặc WebP tối đa 5 MB, `altText`, `colorId` tùy chọn và `sortOrder` mặc định 0.
+- Gửi JSON và `Origin` trùng nguồn của ứng dụng. Máy khách không gửi `Origin` cần thêm `X-YOLO-Request: 1`. Ảnh dùng `multipart/form-data` với `file` dạng JPEG, PNG hoặc WebP tối đa 5 MB, `altText`, `colorId` bắt buộc thuộc một biến thể của sản phẩm, dùng chung cho mọi cỡ cùng màu và `sortOrder` mặc định 0.
 - Đăng ký dùng `email`, `password` từ 10–128 ký tự, `fullName` và `phone` tùy chọn. Đăng nhập trả hồ sơ và cookie HttpOnly `yolo_session` có hạn 7 ngày. Làm mới thay mã, đăng xuất thu hồi phiên. Đặt lại mật khẩu nhận `token` từ phần sau dấu # trong thư và `password`. Thành công thu hồi mọi phiên và mã đặt lại đang hiệu lực. Giới hạn tần suất theo email trong từng tiến trình, trả 429 khi vượt ngưỡng.
 - Tạo sản phẩm nháp với `categoryId`, `name`, `slug`, `priceVnd`. Cập nhật `sizeGuide` theo mẫu `{"unit":"cm","basis":"garment","rows":[{"size":"M","length":68,"chest":100}]}`. Mỗi cỡ cần chiều dài và ít nhất một số đo vòng ngực, eo hoặc mông. Mở bán qua `PATCH` với `{"status":"ACTIVE"}`, ẩn với `{"status":"HIDDEN"}`.
 - Tạo biến thể dùng `sku`, `colorId`, `sizeId`. Nhập kho gửi `variantId`, `kind` bằng `RECEIPT`, `delta` nguyên dương và `reason`. Điều chỉnh dùng `ADJUSTMENT`, cho phép số âm. Trả 409 nếu thay đổi vượt giới hạn tồn. Tra số dư theo một phần mã và tra sổ bằng mã chính xác qua tham số `sku`.

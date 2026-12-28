@@ -460,7 +460,7 @@ const tables=[
     "type": "text",
     "null": false,
     "opt": "UNIQUE",
-    "desc": "Ví dụ M, L, FREESIZE",
+    "desc": "Cố định S, M, L, XL, XXL",
     "fk": null
    },
    {
@@ -590,7 +590,7 @@ const tables=[
     "type": "uuid",
     "null": true,
     "opt": "FK colors.id · RESTRICT",
-    "desc": "Để trống cho ảnh chung",
+    "desc": "Bắt buộc khi lưu ảnh mới. Cho phép null với ảnh cũ chưa phân loại",
     "fk": "colors"
    },
    {
@@ -640,7 +640,7 @@ const tables=[
     "fk": null
    }
   ],
-  "extra": "Chỉ mục (product_id, color_id, sort_order, id). Kiểm tra màu thuộc một biến thể trên cùng sản phẩm trước khi công khai. Ưu tiên ảnh đúng màu rồi đến ảnh chung."
+  "extra": "Chỉ mục (product_id, color_id, sort_order, id). Kiểm tra màu thuộc một biến thể trên cùng sản phẩm trước khi công khai. Mỗi màu đang bán phải có ảnh riêng dùng chung cho các cỡ của màu đó."
  },
  {
   "name": "carts",
