@@ -6,6 +6,7 @@ import { getServices } from "@/server/app.module";
 import { cookieName, lifetime, authorize } from "@/server/auth";
 import { pagination } from "@/server/admin";
 import { ApiError, fail, invalid, missing, forbidden } from "@/server/errors";
+import { databaseErrorInfo } from "@/server/database";
 import { localMode } from "@/server/integrations";
 import { sampleCart } from "@/server/cart";
 
@@ -288,10 +289,7 @@ export async function handle(
         { code: "NOT_FOUND", message: "Không tìm thấy dữ liệu liên quan." },
         404,
       );
-    console.error(
-      "Lỗi xử lý yêu cầu",
-      error instanceof Error ? error.name : "Không xác định",
-    );
+    console.error("Lỗi xử lý yêu cầu", databaseErrorInfo(error));
     return json(
       {
         code: "UNAVAILABLE",

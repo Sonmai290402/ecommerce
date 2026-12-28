@@ -1,4 +1,5 @@
 import { getCatalog } from "./app.module";
+import { databaseErrorInfo } from "./database";
 import type { CatalogService } from "./catalog";
 
 type CatalogReader = Pick<CatalogService, "list" | "find" | "options">;
@@ -25,10 +26,7 @@ export async function catalogResponse(
     if (preview) headers.set("X-Catalog-Source", "preview");
     return Response.json(data, { headers });
   } catch (error) {
-    console.error(
-      "Không thể đọc danh mục",
-      error instanceof Error ? error.name : "Lỗi máy chủ",
-    );
+    console.error("Không thể đọc danh mục", databaseErrorInfo(error));
     return Response.json(
       { code: "UNAVAILABLE", message: "Tạm thời không thể tải sản phẩm." },
       { status: 503 },
