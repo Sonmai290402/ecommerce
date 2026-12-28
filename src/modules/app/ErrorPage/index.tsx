@@ -1,10 +1,7 @@
 "use client";
+import { Button } from "@/components/ui/button";
 
-import {
-  accountPanel,
-  accountHeading,
-  secondaryButton,
-} from "@/components/forms/styles";
+import { accountPanel, accountHeading } from "@/components/forms/styles";
 
 export default function ErrorPage({ reset }: { reset: () => void }) {
   return (
@@ -13,9 +10,15 @@ export default function ErrorPage({ reset }: { reset: () => void }) {
       <p className="text-[14px] text-[#606060]">
         Vui lòng kiểm tra kết nối rồi thử lại.
       </p>
-      <button className={`${secondaryButton} mt-2 mr-2 mb-3`} onClick={reset}>
+      <Button
+        variant="outline"
+        size="form"
+        type="button"
+        className="mt-2 mr-2 mb-3"
+        onClick={reset}
+      >
         Thử lại
-      </button>
+      </Button>
     </section>
   );
 }

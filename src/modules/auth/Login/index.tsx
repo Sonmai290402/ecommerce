@@ -1,3 +1,4 @@
+import { Skeleton } from "@/components/ui/skeleton";
 import { Suspense } from "react";
 import { AuthPanel } from "@/modules/auth/AuthPanel";
 async function LoginPanel({ searchParams }: PageProps<"/login">) {
@@ -17,7 +18,7 @@ async function LoginPanel({ searchParams }: PageProps<"/login">) {
 }
 export default function Login(props: PageProps<"/login">) {
   return (
-    <Suspense fallback={<p>Đang tải…</p>}>
+    <Suspense fallback={<Skeleton className="mx-auto h-96 max-w-md" />}>
       <LoginPanel {...props} />
     </Suspense>
   );

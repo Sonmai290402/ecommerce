@@ -7,12 +7,6 @@ export const shopHeading =
 export const sectionTitle =
   "mb-4 flex items-center justify-between gap-3 max-tablet:flex-wrap tablet:mb-6";
 
-export const shopAction =
-  "inline-flex min-h-12 items-center justify-center gap-3 justify-self-start rounded-lg border border-primary bg-primary px-3.5 py-3 text-[14px] font-semibold text-white not-disabled:hover:bg-primary-dark tablet:px-5.5 tablet:text-[15px]";
-
-export const textButton =
-  "inline-flex min-h-11 min-w-9 items-center justify-center gap-[9px] text-[14px] font-semibold hover:text-primary";
-
 export const emptyState =
   "flex flex-col items-center gap-5 px-3 py-20 text-center";
 

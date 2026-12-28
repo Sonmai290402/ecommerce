@@ -1,3 +1,4 @@
+import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import { price } from "@/lib/format";
 import { statusLabel } from "./status";
@@ -5,7 +6,6 @@ import AdminLayout from "@/components/layout/AdminLayout";
 import Pagination from "../Pagination";
 import { pageNo, requireWorkspace } from "../workspace";
 import { heading, toolbar, panel, badge } from "../styles";
-import { primaryButton } from "@/components/forms/styles";
 
 export default async function Products({
   searchParams,
@@ -18,9 +18,9 @@ export default async function Products({
     <AdminLayout user={user} tab={tab}>
       <div className={toolbar}>
         <h1 className={heading}>Sản phẩm</h1>
-        <Link className={primaryButton} href="/admin/products/new">
-          + Tạo sản phẩm
-        </Link>
+        <Button asChild size="form">
+          <Link href="/admin/products/new">+ Tạo sản phẩm</Link>
+        </Button>
       </div>
       <section className={panel}>
         {!data.total && (

@@ -1,10 +1,15 @@
 "use client";
+import { Button } from "@/components/ui/button";
 
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { ChevronLeft, ChevronRight, Search } from "lucide-react";
 import type { Product } from "@/server/catalog";
 import { ProductGrid } from "./ProductGrid";
+import {
+  ProductDetailSkeleton,
+  ProductGridSkeleton,
+} from "@/components/product/ProductSkeleton";
 import { ProductView } from "./ProductView";
 import { Filters, href } from "./Filters";
 import { useCatalog, type Listing, type Options } from "./useCatalog";
@@ -12,12 +17,10 @@ import {
   storefront,
   shopHeading,
   sectionTitle,
-  shopAction,
   emptyState,
 } from "../storefront";
 
-const breadcrumb =
-  "mb-4 flex flex-wrap items-center gap-1.5 text-[12px] text-[#666] tablet:mb-7 tablet:gap-2.5 tablet:text-[13px] [&_a:hover]:text-primary";
+import { ProductBreadcrumb } from "./ProductBreadcrumb";
 
 function ListingGrid({ options }: { options: Options }) {
   const router = useRouter();
@@ -33,9 +36,7 @@ function ListingGrid({ options }: { options: Options }) {
   const sort = query.get("sort") ?? "newest";
   return (
     <>
-      <div className={breadcrumb}>
-        <Link href="/">Trang chủ</Link> / Sản phẩm
-      </div>
+      <ProductBreadcrumb category={category?.name} />
       <div className={sectionTitle}>
         <h1 className={shopHeading}>
           {category?.name ?? "Tất cả sản phẩm"}{" "}
@@ -65,25 +66,28 @@ function ListingGrid({ options }: { options: Options }) {
       {error ? (
         <div className={emptyState} role="alert">
           {error}
-          <button
-            className="cursor-pointer rounded-lg border border-[#ccc] px-4 py-2.5 hover:border-primary"
+          <Button
+            variant="outline"
+            size="form"
+            type="button"
+
             onClick={retry}
           >
             Thử lại
-          </button>
+          </Button>
           <Link className="hover:text-primary" href="/products">
             Bỏ lọc
           </Link>
         </div>
       ) : !data ? (
-        <p role="status">Đang tải sản phẩm…</p>
+        <ProductGridSkeleton />
       ) : data.items.length === 0 ? (
         <div className={emptyState}>
           <Search size={32} />
           <h2 className={shopHeading}>Không tìm thấy sản phẩm</h2>
-          <Link className={shopAction} href="/products">
-            Bỏ bộ lọc
-          </Link>
+          <Button asChild size="shop">
+            <Link href="/products">Bỏ bộ lọc</Link>
+          </Button>
         </div>
       ) : (
         <ProductGrid
@@ -103,25 +107,33 @@ function ListingGrid({ options }: { options: Options }) {
       {data && data.total > data.pageSize && (
         <div className="flex items-center justify-center gap-6 pt-12">
           {data.page > 1 && (
-            <Link
+            <Button
+              asChild
+              variant="plain"
+              size="auto"
               className="inline-flex min-h-11 items-center justify-center gap-[9px] hover:text-primary"
-              href={href(query, { page: String(data.page - 1) })}
             >
-              <ChevronLeft />
-              Trang trước
-            </Link>
+              <Link href={href(query, { page: String(data.page - 1) })}>
+                <ChevronLeft />
+                Trang trước
+              </Link>
+            </Button>
           )}
           <span>
             Trang {data.page} / {Math.ceil(data.total / data.pageSize)}
           </span>
           {data.page * data.pageSize < data.total && (
-            <Link
+            <Button
+              asChild
+              variant="plain"
+              size="auto"
               className="inline-flex min-h-11 items-center justify-center gap-[9px] hover:text-primary"
-              href={href(query, { page: String(data.page + 1) })}
             >
-              Trang sau
-              <ChevronRight />
-            </Link>
+              <Link href={href(query, { page: String(data.page + 1) })}>
+                Trang sau
+                <ChevronRight />
+              </Link>
+            </Button>
           )}
         </div>
       )}
@@ -136,19 +148,23 @@ function Detail({ slug, fee }: { slug: string; fee: string }) {
   );
   return (
     <>
-      <div className={breadcrumb}>
-        <Link href="/">Trang chủ</Link> / <Link href="/products">Sản phẩm</Link>
-        {data && <> / {data.name}</>}
-      </div>
+      <ProductBreadcrumb
+        category={data?.category.name}
+        categorySlug={data?.category.slug}
+        product={data?.name}
+      />
       {error ? (
         <div role="alert">
           {error}{" "}
-          <button
-            className="cursor-pointer rounded-lg border border-[#ccc] px-4 py-2.5 hover:border-primary"
+          <Button
+            variant="outline"
+            size="form"
+            type="button"
+
             onClick={retry}
           >
             Thử lại
-          </button>
+          </Button>
         </div>
       ) : data ? (
         <ProductView
@@ -159,7 +175,7 @@ function Detail({ slug, fee }: { slug: string; fee: string }) {
           fee={fee}
         />
       ) : (
-        <p role="status">Đang tải sản phẩm…</p>
+        <ProductDetailSkeleton />
       )}
     </>
   );
@@ -171,15 +187,18 @@ export function Catalog({ slug }: { slug?: string }) {
     return (
       <div role="alert">
         {error}{" "}
-        <button
-          className="cursor-pointer rounded-lg border border-[#ccc] px-4 py-2.5 hover:border-primary"
+        <Button
+          variant="outline"
+          size="form"
+          type="button"
+
           onClick={retry}
         >
           Thử lại
-        </button>
+        </Button>
       </div>
     );
-  if (!data) return <p role="status">Đang tải danh mục…</p>;
+  if (!data) return slug ? <ProductDetailSkeleton /> : <ProductGridSkeleton />;
   return (
     <div className={storefront}>
       {slug ? (

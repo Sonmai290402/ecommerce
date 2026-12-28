@@ -1,3 +1,4 @@
+import { Skeleton } from "@/components/ui/skeleton";
 import Link from "next/link";
 import { Suspense } from "react";
 import { Form } from "@/components/forms/Form";
@@ -52,7 +53,7 @@ async function Profile() {
 }
 export default function Account() {
   return (
-    <Suspense fallback={<p>Đang tải tài khoản…</p>}>
+    <Suspense fallback={<Skeleton className="mx-auto h-80 max-w-xl" />}>
       <Profile />
     </Suspense>
   );

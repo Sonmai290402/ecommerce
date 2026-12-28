@@ -1,3 +1,4 @@
+import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
@@ -56,15 +57,17 @@ export function Filters({
   const active = Object.keys(labels).filter((k) => v(k));
   return (
     <>
-      <button
+      <Button
+        variant="outline"
+        size="form"
         type="button"
-        className="mb-4 flex min-h-11 items-center gap-2 rounded-lg border border-[#ccc] px-4 py-2.5 text-[14px] tablet:hidden"
+        className="mb-4 tablet:hidden"
         aria-expanded={visible}
         onClick={() => setVisible(!visible)}
       >
         <SlidersHorizontal size={18} />
         Bộ lọc {active.length || ""}
-      </button>
+      </Button>
       <form
         action="/products"
         className={`mb-6 grid-cols-2 items-end gap-3 rounded-[10px] bg-surface p-3 tablet:grid tablet:grid-cols-4 tablet:p-5 desktop:grid-cols-[1.3fr_1.2fr_1fr_1fr_1fr_1fr_auto_auto] ${visible ? "grid" : "hidden"}`}
@@ -164,27 +167,33 @@ export function Filters({
           />
           Còn hàng
         </label>
-        <button className="inline-flex min-h-11 items-center justify-center justify-self-start rounded-lg border border-primary bg-primary px-3.5 py-2.5 text-[14px] font-semibold text-white hover:bg-primary-dark tablet:px-4 tablet:text-[15px]">
+        <Button size="form" type="submit">
           Áp dụng
-        </button>
+        </Button>
       </form>
       {active.length > 0 && (
         <div className="mb-6 flex flex-wrap items-center gap-3">
           {active.map((k) => (
-            <Link
-              className="flex items-center gap-2 rounded-lg bg-surface px-3 py-1.5 text-[13px] font-medium hover:bg-[#faeeef] hover:text-primary"
+            <Button
+              asChild
               key={k}
-              href={href(query, { [k]: "" })}
+              variant="plain"
+              size="auto"
+              className="flex items-center gap-2 rounded-lg bg-surface px-3 py-1.5 text-[13px] font-medium hover:bg-[#faeeef] hover:text-primary"
             >
-              {name(k)} <X size={14} aria-label="Bỏ lọc" />
-            </Link>
+              <Link href={href(query, { [k]: "" })}>
+                {name(k)} <X size={14} aria-label="Bỏ lọc" />
+              </Link>
+            </Button>
           ))}
-          <Link
+          <Button
+            asChild
+            variant="plain"
+            size="auto"
             className="flex items-center rounded-lg bg-white px-3 py-1.5 text-[13px] font-medium text-primary"
-            href="/products"
           >
-            Bỏ tất cả
-          </Link>
+            <Link href="/products">Bỏ tất cả</Link>
+          </Button>
         </div>
       )}
     </>

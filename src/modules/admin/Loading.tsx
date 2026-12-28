@@ -1,3 +1,5 @@
+import { Skeleton } from "@/components/ui/skeleton";
+
 export default function Loading() {
-  return <p>Đang tải dữ liệu…</p>;
+  return <Skeleton className="h-64 w-full" />;
 }

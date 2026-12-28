@@ -1,3 +1,4 @@
+import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import { useState } from "react";
 import {
@@ -15,13 +16,7 @@ import { Quantity } from "@/components/Quantity";
 import { price } from "@/lib/format";
 import { Swatches } from "@/components/product/Swatches";
 import { initialColor, images } from "@/components/product/variants";
-import {
-  shopAction,
-  shopHeading,
-  textButton,
-  warning,
-  saved,
-} from "../storefront";
+import { shopHeading, warning, saved } from "../storefront";
 
 const summary =
   "flex min-h-7.5 cursor-pointer items-center gap-3 font-medium after:ml-auto after:text-[20px] after:content-['+'] group-open:mb-3.5 group-open:after:content-['−']";
@@ -171,7 +166,10 @@ export function ProductView({
         {album.length > 1 && (
           <div className="mt-3 flex items-center gap-3 overflow-x-auto">
             {album.map((photo, i) => (
-              <button
+              <Button
+                variant="plain"
+                size="auto"
+                type="button"
                 className="aspect-4/5 w-[70px] flex-none overflow-hidden rounded-[10px] border border-[#ccc] bg-white p-0.5 aria-pressed:border-primary"
                 key={photo.url}
                 aria-label={"Xem ảnh " + (i + 1)}
@@ -179,7 +177,7 @@ export function ProductView({
                 onClick={() => setSlide(i)}
               >
                 <Photo url={photo.url} alt={photo.altText} />
-              </button>
+              </Button>
             ))}
           </div>
         )}
@@ -220,8 +218,10 @@ export function ProductView({
           <legend className="mb-2.5 font-semibold">Kích cỡ</legend>
           <div className="flex flex-wrap items-center gap-3">
             {variants.map((v) => (
-              <button
-                className="min-h-11 min-w-[54px] rounded-lg border border-[#ccc] px-4 py-2.5 text-[14px] font-semibold aria-pressed:border-primary aria-pressed:bg-[#fff5f6] aria-pressed:text-primary"
+              <Button
+                variant="outline"
+                size="form"
+                className="min-w-[54px] aria-pressed:border-primary aria-pressed:bg-[#fff5f6] aria-pressed:text-primary"
                 key={v.id}
                 type="button"
                 disabled={!v.availableQty}
@@ -233,7 +233,7 @@ export function ProductView({
               >
                 {v.size.name}
                 {!v.availableQty && " · Hết hàng"}
-              </button>
+              </Button>
             ))}
           </div>
         </fieldset>
@@ -268,23 +268,29 @@ export function ProductView({
                     setAdded(false);
                   }}
                 />
-                <button
-                  className={`${shopAction} flex-1 max-tablet:gap-2! max-tablet:px-2.5! max-tablet:whitespace-nowrap`}
+                <Button
+                  size="shop"
+                  className="flex-1 max-tablet:gap-2 max-tablet:px-2.5 max-tablet:whitespace-nowrap"
                   type="button"
                   disabled={busy || sold || (!!chosen && !max) || !!error}
                   onClick={add}
                 >
                   <ShoppingBag size={19} />
                   {sold ? "Hết hàng" : "Thêm vào giỏ"}
-                </button>
+                </Button>
               </div>
             )}
             {error && (
               <div className={warning} role="alert">
                 {error}{" "}
-                <button className={textButton} onClick={refresh}>
+                <Button
+                  variant="action"
+                  size="auto"
+                  type="button"
+                  onClick={refresh}
+                >
                   Tải lại giỏ
-                </button>
+                </Button>
               </div>
             )}
             {note && (
@@ -302,12 +308,16 @@ export function ProductView({
               </p>
             )}
             {quick ? (
-              <Link
+              <Button
+                asChild
+                variant="plain"
+                size="auto"
                 className="mt-3 inline-flex min-h-11 items-center justify-center gap-[9px] font-semibold text-primary"
-                href={"/products/" + item.slug + "?color=" + color}
               >
-                Xem chi tiết <ArrowRight size={16} />
-              </Link>
+                <Link href={"/products/" + item.slug + "?color=" + color}>
+                  Xem chi tiết <ArrowRight size={16} />
+                </Link>
+              </Button>
             ) : (
               <div className="mt-6">
                 {item.material && (

@@ -1,6 +1,8 @@
+import { Button } from "@/components/ui/button";
 import { useRef, useState } from "react";
 import { X } from "lucide-react";
 import { ProductCard } from "@/components/product/ProductCard";
+import { productGrid } from "@/components/product/ProductSkeleton";
 import type { Product } from "@/server/catalog";
 import { ProductView } from "./ProductView";
 
@@ -22,7 +24,7 @@ export function ProductGrid({ items, fee, preview, requestedColor }: Props) {
 
   return (
     <>
-      <div className="grid grid-cols-2 gap-x-3 gap-y-6 tablet:grid-cols-3 tablet:gap-x-6 tablet:gap-y-8 desktop:grid-cols-4">
+      <div className={productGrid}>
         {items.map((item) => {
           const requested = requestedColor?.(item);
           return (
@@ -48,14 +50,16 @@ export function ProductGrid({ items, fee, preview, requestedColor }: Props) {
         ref={dialog}
         onClose={() => setSelected(null)}
       >
-        <button
+        <Button
+          variant="plain"
+          size="icon"
           type="button"
           className="absolute top-1.5 right-2.5 inline-flex min-h-11 min-w-9 items-center justify-center bg-white hover:text-primary"
           aria-label="Đóng"
           onClick={() => dialog.current?.close()}
         >
           <X />
-        </button>
+        </Button>
         {selected && (
           <ProductView
             quick

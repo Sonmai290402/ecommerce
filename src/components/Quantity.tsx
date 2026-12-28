@@ -1,4 +1,5 @@
 "use client";
+import { Button } from "@/components/ui/button";
 
 import { useState } from "react";
 import { Minus, Plus } from "lucide-react";
@@ -32,7 +33,9 @@ export function Quantity({
     <div
       className={`inline-flex items-center rounded-lg border border-[#d9d9d9] bg-white ${compact ? "min-h-10" : "min-h-12"}`}
     >
-      <button
+      <Button
+        variant="plain"
+        size="auto"
         className={`grid place-items-center ${control}`}
         type="button"
         disabled={disabled || value <= 1}
@@ -40,7 +43,7 @@ export function Quantity({
         aria-label={"Giảm số lượng " + label}
       >
         <Minus size={16} />
-      </button>
+      </Button>
       <input
         className={`max-w-16 text-center text-[15px] font-semibold leading-[1.4] ${control} ${compact ? "w-8 tablet:w-[42px]" : "w-[42px]"}`}
         aria-label={"Số lượng " + label}
@@ -56,7 +59,9 @@ export function Quantity({
           }
         }}
       />
-      <button
+      <Button
+        variant="plain"
+        size="auto"
         className={`grid place-items-center ${control}`}
         type="button"
         disabled={disabled || value >= max}
@@ -64,7 +69,7 @@ export function Quantity({
         aria-label={"Tăng số lượng " + label}
       >
         <Plus size={16} />
-      </button>
+      </Button>
     </div>
   );
 }

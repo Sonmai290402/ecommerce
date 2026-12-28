@@ -1,3 +1,4 @@
+import { Button } from "@/components/ui/button";
 import { useState } from "react";
 import Link from "next/link";
 import { ProductGrid } from "../Products/ProductGrid";
@@ -36,18 +37,20 @@ export function Recommendations({
         fee={fee}
       />
       {count < products.length ? (
-        <button
+        <Button
+          variant="outline"
+          size="auto"
           type="button"
           className={more}
           onClick={() => setCount((n) => n + 4)}
         >
           Xem thêm sản phẩm
-        </button>
+        </Button>
       ) : (
         total > products.length && (
-          <Link href="/products" className={more}>
-            Xem tất cả sản phẩm
-          </Link>
+          <Button asChild variant="outline" size="auto" className={more}>
+            <Link href="/products">Xem tất cả sản phẩm</Link>
+          </Button>
         )
       )}
     </section>

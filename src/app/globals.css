@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "tw-animate-css";
 
 :root {
   --background: #ffffff;
@@ -12,6 +13,14 @@
   --font-mono: var(--font-geist-mono, monospace);
   --font-store: "Be Vietnam Pro", Arial, sans-serif;
   --color-primary: #a6192e;
+  --color-primary-foreground: #fff;
+  --color-accent-foreground: #fff;
+  --color-secondary: #f5f5f5;
+  --color-secondary-foreground: #171717;
+  --color-destructive: #b91c1c;
+  --color-muted-foreground: #737373;
+  --color-ring: #a6192e;
+  --color-input: #d4d4d4;
   --color-primary-dark: #801323;
   --color-accent: #931428;
   --color-line: #e5e5e5;

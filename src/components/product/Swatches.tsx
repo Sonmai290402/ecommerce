@@ -1,3 +1,4 @@
+import { Button } from "@/components/ui/button";
 import type { Product } from "@/server/catalog";
 import type { CSSProperties } from "react";
 
@@ -23,8 +24,10 @@ export function Swatches({
       className={`flex flex-wrap items-center ${compact ? "gap-0" : "gap-1.5"}`}
     >
       {colors(item).map((c) => (
-        <button
-          className={`grid place-items-center rounded-full border border-transparent ${compact ? "size-5 p-px aria-pressed:border-neutral-800 tablet:mr-1 tablet:size-5.5 tablet:p-0.5" : "size-10 p-1 aria-pressed:border-primary"}`}
+        <Button
+          variant="plain"
+          size="auto"
+          className={`rounded-full border border-transparent ${compact ? "size-5 p-px aria-pressed:border-neutral-800 tablet:mr-1 tablet:size-5.5 tablet:p-0.5" : "size-10 p-1 aria-pressed:border-primary"}`}
           key={c.id}
           type="button"
           title={c.name}
@@ -38,7 +41,7 @@ export function Swatches({
           >
             {!c.hex && c.name.slice(0, 1)}
           </span>
-        </button>
+        </Button>
       ))}
     </div>
   );

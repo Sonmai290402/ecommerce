@@ -1,3 +1,4 @@
+import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import { Field, Select } from "@/components/forms/Fields";
 import { Form } from "@/components/forms/Form";
@@ -6,7 +7,6 @@ import AdminLayout from "@/components/layout/AdminLayout";
 import Pagination from "../Pagination";
 import { pageNo, requireWorkspace } from "../workspace";
 import { heading, panel, panelHeading, rowForm, adminLink } from "../styles";
-import { primaryButton } from "@/components/forms/styles";
 
 const kinds = {
   RECEIPT: "Nhập hàng",
@@ -47,7 +47,9 @@ export default async function Inventory({
             defaultValue={sku}
             maxLength={64}
           />
-          <button className={primaryButton}>Tìm kiếm</button>
+          <Button size="form" type="submit">
+            Tìm kiếm
+          </Button>
           {sku && (
             <Link className={adminLink} href="/admin/inventory">
               Xem tất cả

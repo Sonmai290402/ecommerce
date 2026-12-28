@@ -1,4 +1,6 @@
 "use client";
+import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
 import Link from "next/link";
 import { useEffect } from "react";
 import {
@@ -16,8 +18,6 @@ import {
   storefront,
   shopHeading,
   sectionTitle,
-  shopAction,
-  textButton,
   warning,
   saved,
   emptyState,
@@ -32,16 +32,28 @@ export default function Cart() {
     <div className={storefront}>
       <div className={sectionTitle}>
         <h1 className={shopHeading}>Giỏ hàng</h1>
-        <button className={textButton} onClick={refresh} disabled={busy}>
+        <Button
+          variant="action"
+          size="auto"
+          type="button"
+          onClick={refresh}
+          disabled={busy}
+        >
           <RefreshCw size={16} /> Cập nhật
-        </button>
+        </Button>
       </div>
       {error && (
         <div className={warning} role="alert">
           {error}{" "}
-          <button className={textButton} disabled={busy} onClick={refresh}>
+          <Button
+            variant="action"
+            size="auto"
+            type="button"
+            disabled={busy}
+            onClick={refresh}
+          >
             Thử lại
-          </button>
+          </Button>
         </div>
       )}
       {internal ? (
@@ -53,16 +65,18 @@ export default function Cart() {
         </div>
       ) : !cart || !rows.length ? (
         busy ? (
-          <p role="status">Đang tải giỏ hàng…</p>
+          <Skeleton className="h-40 w-full" />
         ) : (
           !error && (
             <div className={emptyState}>
               <ShoppingBag size={40} strokeWidth={1.3} />
               <h2 className={shopHeading}>Giỏ hàng đang trống</h2>
               <p>Chọn mẫu áo và kích cỡ bạn thích để bắt đầu.</p>
-              <Link className={shopAction} href="/products">
-                Khám phá sản phẩm <ArrowRight size={18} />
-              </Link>
+              <Button asChild size="shop">
+                <Link href="/products">
+                  Khám phá sản phẩm <ArrowRight size={18} />
+                </Link>
+              </Button>
             </div>
           )
         )
@@ -97,14 +111,17 @@ export default function Cart() {
                           row.name
                         )}
                       </h2>
-                      <button
+                      <Button
+                        variant="plain"
+                        size="auto"
+                        type="button"
                         className="inline-flex min-h-7.5 min-w-7 items-center justify-center text-[14px] hover:text-primary tablet:min-w-9"
                         aria-label={"Xóa " + name}
                         disabled={busy}
                         onClick={() => change(input, true)}
                       >
                         <Trash2 size={18} />
-                      </button>
+                      </Button>
                     </div>
                     {row.color && (
                       <p className="mb-3 text-[14px] text-[#606060]">
@@ -138,8 +155,11 @@ export default function Cart() {
                     {row.priceChanged && (
                       <div className="my-3 text-[14px] text-[#9d172a]">
                         Giá sản phẩm đã thay đổi.{" "}
-                        <button
-                          className={textButton}
+                        <Button
+                          variant="action"
+                          size="auto"
+                          type="button"
+
                           disabled={busy || row.overStock}
                           onClick={() =>
                             change({ ...input, seenPriceVnd: row.priceVnd })
@@ -147,7 +167,7 @@ export default function Cart() {
                         >
                           <Check size={15} />
                           Chấp nhận giá mới
-                        </button>
+                        </Button>
                       </div>
                     )}
                     <div className="mt-4.5 flex items-center justify-between gap-2.5 max-tablet:flex-wrap tablet:gap-3">
@@ -166,12 +186,14 @@ export default function Cart() {
                 </article>
               );
             })}
-            <Link
+            <Button
+              asChild
+              variant="plain"
+              size="auto"
               className="inline-flex min-h-11 items-center justify-center font-semibold text-primary"
-              href="/products"
             >
-              ← Tiếp tục mua sắm
-            </Link>
+              <Link href="/products">← Tiếp tục mua sắm</Link>
+            </Button>
           </section>
           <aside className="rounded-xl bg-surface p-5 tablet:p-7">
             <h2 className="mb-5 text-[21px] font-semibold tracking-[-0.03em]">
@@ -199,12 +221,11 @@ export default function Cart() {
             )}
             {!owner ? (
               <>
-                <Link
-                  href="/login?next=cart"
-                  className={`${shopAction} mt-5 mb-3 w-full`}
-                >
-                  Đăng nhập để lưu giỏ <ArrowRight size={18} />
-                </Link>
+                <Button asChild size="shop" className="mt-5 mb-3 w-full">
+                  <Link href="/login?next=cart">
+                    Đăng nhập để lưu giỏ <ArrowRight size={18} />
+                  </Link>
+                </Button>
                 <small className="text-[14px] text-[#666]">
                   Giỏ hiện chỉ được lưu trên thiết bị này.
                 </small>

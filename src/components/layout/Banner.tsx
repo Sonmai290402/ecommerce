@@ -1,3 +1,4 @@
+import { Button } from "@/components/ui/button";
 import Image from "next/image";
 
 export function Banner() {
@@ -28,12 +29,13 @@ export function Banner() {
         <p className="mt-3 max-w-52 text-sm leading-5 text-neutral-700 tablet:mt-5 tablet:max-w-[46%] tablet:text-base">
           Những thiết kế tối giản cho mọi chuyển động mỗi ngày.
         </p>
-        <a
-          href="#san-pham-moi"
+        <Button
+          asChild
+          size="auto"
           className="mt-3 flex min-h-11 w-full items-center justify-center rounded-lg bg-primary px-6 text-sm font-bold text-white transition-colors hover:bg-primary-dark tablet:mt-5 tablet:w-45"
         >
-          Khám phá ngay
-        </a>
+          <a href="#san-pham-moi">Khám phá ngay</a>
+        </Button>
       </div>
     </section>
   );

@@ -1,6 +1,9 @@
 "use client";
+import { Button } from "@/components/ui/button";
 
 import { useState } from "react";
+import { Skeleton } from "@/components/ui/skeleton";
+import { ProductGridSkeleton } from "@/components/product/ProductSkeleton";
 import { useCatalog, type Listing, type Options } from "../Products/useCatalog";
 import { Categories } from "./Categories";
 import { Collections } from "./Collections";
@@ -13,6 +16,9 @@ import {
   previewProducts,
 } from "./preview";
 
+const sections =
+  "mx-auto mt-8 grid max-w-[1232px] grid-cols-1 gap-8 laptop:mt-18 laptop:gap-18";
+
 export function HomeSections() {
   const [selection, setSelection] = useState<Selection>("Tất cả");
   const options = useCatalog<Options>("catalog-options");
@@ -22,7 +28,10 @@ export function HomeSections() {
     return (
       <div className="mt-10 text-center" role="alert">
         {failure}{" "}
-        <button
+        <Button
+          variant="plain"
+          size="auto"
+          type="button"
           className="font-medium text-primary"
           onClick={() => {
             listing.retry();
@@ -30,14 +39,21 @@ export function HomeSections() {
           }}
         >
           Thử lại
-        </button>
+        </Button>
       </div>
     );
   if (!listing.data || !options.data)
     return (
-      <p className="mt-8" role="status">
-        Đang tải sản phẩm…
-      </p>
+      <div className={sections} aria-busy="true">
+        <Categories />
+        <div>
+          <div className="mb-4 flex h-24 items-center justify-between tablet:mb-8 laptop:h-[61px]">
+            <Skeleton className="h-8 w-1/2 max-w-64" />
+            <Skeleton className="h-5 w-24" />
+          </div>
+          <ProductGridSkeleton count={8} />
+        </div>
+      </div>
     );
 
   const { items, total } = listing.data;
@@ -53,7 +69,7 @@ export function HomeSections() {
   }));
   const fee = options.data.shippingFeeVnd;
   return (
-    <div className="mx-auto mt-8 grid max-w-[1232px] grid-cols-1 gap-8 laptop:mt-18 laptop:gap-18">
+    <div className={sections}>
       <Categories
         items={categories}
         onSelect={preview ? setSelection : undefined}

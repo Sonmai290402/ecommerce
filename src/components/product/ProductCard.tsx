@@ -1,3 +1,4 @@
+import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import { useState } from "react";
 import { Plus } from "lucide-react";
@@ -38,14 +39,16 @@ export function ProductCard({
     <article className="flex min-w-0 flex-col">
       <div className="group relative aspect-4/5 overflow-hidden rounded-lg bg-surface motion-safe:[&_img]:transition-transform motion-safe:[&_img]:duration-300 motion-safe:group-hover:[&_img]:scale-[1.03]">
         {preview ? (
-          <button
+          <Button
+            variant="plain"
+            size="auto"
             type="button"
             className="block size-full focus-visible:-outline-offset-3!"
             aria-label={label}
             onClick={open}
           >
             {photo}
-          </button>
+          </Button>
         ) : (
           <Link
             href={href}
@@ -62,7 +65,9 @@ export function ProductCard({
             {sold ? "Hết hàng" : "Mới"}
           </span>
         )}
-        <button
+        <Button
+          variant="plain"
+          size="auto"
           type="button"
           className={`absolute inset-x-3 bottom-3 flex min-h-11 items-center justify-center gap-2 rounded-lg bg-white text-sm font-semibold hover:bg-primary hover:text-white motion-safe:transition-opacity [@media(hover:hover)]:opacity-0 group-focus-within:opacity-100! group-hover:opacity-100! ${preview ? "[@media(hover:none)]:hidden" : "max-tablet:left-auto max-tablet:w-11"}`}
           aria-label={(preview ? "Xem nhanh " : "Thêm nhanh ") + item.name}
@@ -72,20 +77,22 @@ export function ProductCard({
           <span className={preview ? "" : "max-tablet:hidden"}>
             {preview ? "Xem nhanh" : "Thêm nhanh vào giỏ"}
           </span>
-        </button>
+        </Button>
       </div>
       <div className="mt-1.5 tablet:mt-2.5">
         <Swatches compact item={item} color={color} choose={setColor} />
       </div>
       <h3 className="mt-1.5 mb-1 text-sm leading-5 tablet:mt-2.5 tablet:text-[15px] tablet:leading-6">
         {preview ? (
-          <button
+          <Button
+            variant="plain"
+            size="auto"
             type="button"
             onClick={open}
-            className="text-left hover:text-primary"
+            className="block text-left font-normal whitespace-normal hover:text-primary tablet:text-[15px]"
           >
             {item.name}
-          </button>
+          </Button>
         ) : (
           <Link href={href} className="hover:text-primary">
             {item.name}

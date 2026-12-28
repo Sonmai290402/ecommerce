@@ -1,5 +1,6 @@
 "use client";
 
+import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import { Search, UserRound, ShoppingBag, ArrowUpRight } from "lucide-react";
 import { useBasket } from "@/components/providers/BasketProvider";
@@ -36,12 +37,15 @@ export function Header() {
           action="/products"
           role="search"
         >
-          <button
-            className="cursor-pointer p-3 text-[#424242]"
+          <Button
+            variant="plain"
+            size="icon-lg"
+            type="submit"
+            className="size-11 text-[#424242]"
             aria-label="Tìm kiếm"
           >
-            <Search size={20} />
-          </button>
+            <Search className="size-5" />
+          </Button>
           <input
             className="min-h-11 w-full min-w-0 rounded-[7px] bg-white pr-3 font-normal leading-[1.4] outline-none! max-tablet:text-[16px]"
             type="search"

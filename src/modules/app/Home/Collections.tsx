@@ -1,3 +1,4 @@
+import { Button } from "@/components/ui/button";
 import Image from "next/image";
 import { previewImage, type Audience } from "./preview";
 
@@ -29,9 +30,14 @@ export function Collections({
           <h2 className="text-2xl font-bold tracking-tight text-white laptop:text-[32px] laptop:leading-10">
             Thời trang {audience.toLowerCase()}
           </h2>
-          <span className="inline-flex min-h-11 items-center rounded-lg bg-white px-6 text-sm font-medium group-hover:text-primary">
-            Khám phá ngay
-          </span>
+          <Button
+            asChild
+            variant="plain"
+            size="auto"
+            className="min-h-11 rounded-lg bg-white px-6 group-hover:text-primary"
+          >
+            <span>Khám phá ngay</span>
+          </Button>
         </a>
       ))}
     </section>

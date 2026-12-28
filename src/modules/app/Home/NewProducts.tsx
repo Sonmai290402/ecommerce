@@ -1,3 +1,4 @@
+import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import { ArrowRight, X } from "lucide-react";
 import { ProductGrid } from "../Products/ProductGrid";
@@ -32,7 +33,12 @@ export function NewProducts({
     "inline-flex min-h-11 items-center gap-1.5 text-sm font-medium hover:text-primary tablet:text-[15px]";
   const allText = (
     <>
-      {expanded ? "Thu gọn" : "Xem tất cả"} <ArrowRight size={18} className={expanded ? "-rotate-90" : ""} aria-hidden="true" />
+      {expanded ? "Thu gọn" : "Xem tất cả"}{" "}
+      <ArrowRight
+        size={18}
+        className={expanded ? "-rotate-90" : ""}
+        aria-hidden="true"
+      />
     </>
   );
 
@@ -56,41 +62,58 @@ export function NewProducts({
             className="order-last flex basis-full gap-1 laptop:order-none laptop:basis-auto"
           >
             {(["Tất cả", "Nam", "Nữ"] as const).map((tab) => (
-              <button
+              <Button
+                variant="plain"
+                size="auto"
                 type="button"
                 key={tab}
-                aria-pressed={selection === tab || (expanded && tab === "Tất cả")}
+                aria-pressed={
+                  selection === tab || (expanded && tab === "Tất cả")
+                }
                 onClick={() => onSelect(tab)}
-                className="min-h-12 border-b-2 border-transparent px-3 text-sm font-medium hover:text-primary aria-pressed:border-primary aria-pressed:text-primary tablet:px-4 tablet:text-[15px]"
+                className="min-h-12 rounded-none border-b-2 border-transparent px-3 text-sm font-medium hover:text-primary aria-pressed:border-primary aria-pressed:text-primary tablet:px-4 tablet:text-[15px]"
               >
                 {tab}
-              </button>
+              </Button>
             ))}
           </div>
         )}
         <div className="ml-auto">
           {preview ? (
-            <button type="button" className={allLink} aria-expanded={expanded} onClick={() => onSelect(expanded ? "Tất cả" : "Xem tất cả")}>
+            <Button
+              variant="plain"
+              size="auto"
+              type="button"
+              className={allLink}
+              aria-expanded={expanded}
+              onClick={() => onSelect(expanded ? "Tất cả" : "Xem tất cả")}
+            >
               {allText}
-            </button>
+            </Button>
           ) : (
-            <Link className={allLink} href="/products?sort=newest">
-              {allText}
-            </Link>
+            <Button asChild variant="plain" size="auto" className={allLink}>
+              <Link href="/products?sort=newest">{allText}</Link>
+            </Button>
           )}
         </div>
       </div>
       {category && (
-        <button
+        <Button
+          variant="plain"
+          size="auto"
           type="button"
           className="mb-4 inline-flex items-center gap-2 rounded-lg bg-surface px-3 py-2 text-sm hover:text-primary"
           onClick={() => onSelect("Tất cả")}
           aria-label={"Bỏ lọc " + category.name}
         >
           {category.name} <X size={15} />
-        </button>
+        </Button>
       )}
-      <ProductGrid items={expanded ? filtered : filtered.slice(0, 8)} preview={preview} fee={fee} />
+      <ProductGrid
+        items={expanded ? filtered : filtered.slice(0, 8)}
+        preview={preview}
+        fee={fee}
+      />
     </section>
   );
 }

@@ -1,13 +1,9 @@
 "use client";
+import { Button } from "@/components/ui/button";
 import { useState, useTransition, type ReactNode, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { sessionChange } from "@/components/providers/BasketProvider";
-import {
-  primaryButton,
-  secondaryButton,
-  fieldControl,
-  fieldLabel,
-} from "./styles";
+import { fieldControl, fieldLabel } from "./styles";
 
 function fields(form: FormData) {
   const data: Record<string, unknown> = {};
@@ -175,12 +171,14 @@ export function Form({
       }}
     >
       {children}
-      <button
-        className={quiet ? secondaryButton : primaryButton}
+      <Button
+        variant={quiet ? "outline" : "default"}
+        size="form"
+        type="submit"
         disabled={busy || updating}
       >
         {busy || updating ? "Đang xử lý…" : label}
-      </button>
+      </Button>
       {error && (
         <p className="basis-full text-[14px] text-primary" role="alert">
           {error}
