@@ -18,7 +18,10 @@ export function ProductListing({ options }: { options: Options }) {
   const params = new URLSearchParams(query);
   params.set("pageSize", String(pageSize));
   // Mọi sản phẩm đang bán đều có biến thể. Dựa vào tùy chọn toàn kho, không dựa vào kết quả sau lọc.
-  const preview = options.colors.length === 0 && options.sizes.length === 0;
+  const preview =
+    !options.categories.length &&
+    options.colors.length === 0 &&
+    options.sizes.length === 0;
   const facets = preview ? { ...options, ...previewOptions } : options;
   const listing = useCatalog<Listing>(preview ? null : "products?" + params);
   const { data, error } = preview ? previewListing(query) : listing;

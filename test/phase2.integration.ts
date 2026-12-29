@@ -22,7 +22,7 @@ test("Mốc 2 · API và trang quản trị trên bản dựng Next.js", async (
     const html = await res.text();
     assert.doesNotMatch(
       html,
-      /Mã SKU|Bảng hướng dẫn kích cỡ|Hướng dẫn chọn kích cỡ|Bảng số đo thành phẩm/,
+      /Trạng thái hiển thị|Mã SKU|Bảng hướng dẫn kích cỡ|Hướng dẫn chọn kích cỡ|Bảng số đo thành phẩm/,
     );
     if (path.startsWith("/admin/")) {
       assert.doesNotMatch(html, /Thanh toán khi nhận hàng trên toàn quốc/);
@@ -217,35 +217,96 @@ test("Mốc 2 · API và trang quản trị trên bản dựng Next.js", async (
     },
   );
   await screen("/admin/collections", a, "Quản lý bộ sưu tập");
+  const coverBytes = await sharp({
+    create: { width: 15, height: 20, channels: 3, background: "red" },
+  })
+    .png()
+    .toBuffer();
+  function categoryForm(parent: string, name: string) {
+    const form = new FormData();
+    form.set("name", name);
+    form.set("parent", parent);
+    form.set(
+      "file",
+      new Blob([new Uint8Array(coverBytes)], { type: "image/png" }),
+      "cover.png",
+    );
+    return form;
+  }
+  await call(400, "admin/categories", a, { parent: "NAM", name: "Thiếu ảnh" });
+  await call(400, "admin/categories", a, categoryForm("KHÁC", "Sai"));
   await call(400, "admin/subcategories", a, {
     name: "Sai",
     parent: "KHÁC",
   });
-  const category = await call(201, "admin/subcategories", a, {
-    parent: "NAM",
-    name: "Áo thử " + tag,
-  });
-  await t.test("T29 · Thêm, sửa và xóa danh mục con trống", async () => {
-    const shirt = await call(201, "admin/subcategories", a, {
-      parent: "NAM",
-      name: "Áo thun",
-    });
+  const category = await call(
+    201,
+    "admin/subcategories",
+    a,
+    categoryForm("NAM", "Áo thử " + tag),
+  );
+  await t.test("T29 · Thêm, sửa và xóa danh mục trống", async () => {
+    const shirt = await call(
+      201,
+      "admin/subcategories",
+      a,
+      categoryForm("NAM", "Áo thun"),
+    );
     assert.equal(shirt.parent, "NAM");
     assert.equal(shirt.name, "Áo thun");
     assert.match(shirt.slug, /^ao-thun(-\d+)?$/);
     await call(200, "admin/subcategories/" + shirt.id, a, {}, "DELETE");
-    await screen("/admin/categories", a, "Thêm danh mục con");
+    await screen("/admin/categories", a, "Thêm danh mục");
     await screen("/admin/products/new", a, "Chọn NAM hoặc NỮ");
-    const row = await call(201, "admin/subcategories", a, {
-      parent: "NỮ",
-      name: "Mẫu",
-    });
-    const path = "admin/subcategories/" + row.id;
-    assert.equal(
-      (await call(200, path, a, { name: "Mẫu sửa", parent: "NAM" }, "PATCH"))
-        .parent,
-      "NAM",
+    const row = await call(
+      201,
+      "admin/subcategories",
+      a,
+      categoryForm("NỮ", "Mẫu"),
     );
+    const path = "admin/subcategories/" + row.id;
+    assert.match(row.imageUrl, /^\/api\/v1\/uploads\//);
+    const renamed = await call(
+      200,
+      path,
+      a,
+      { name: "Mẫu sửa", parent: "NAM" },
+      "PATCH",
+    );
+    assert.equal(renamed.parent, "NAM");
+    assert.equal(renamed.imageUrl, row.imageUrl);
+    const duplicate = categoryForm("NAM", "Hai ảnh");
+    duplicate.append(
+      "file",
+      new Blob([new Uint8Array(coverBytes)]),
+      "second.png",
+    );
+    await call(400, path, a, duplicate, "PATCH");
+    const bad = categoryForm("NAM", "Không lưu");
+    bad.set("file", new Blob(["bad"]), "bad.png");
+    await call(400, path, a, bad, "PATCH");
+    await call(400, path, a, { imageUrl: "" }, "PATCH");
+    const existing = await db.category.findUniqueOrThrow({
+      where: { id: row.id },
+    });
+    assert.equal(existing.name, renamed.name);
+    assert.equal(existing.imageAssetKey, row.imageAssetKey);
+    const updated = await call(
+      200,
+      "admin/categories/" + row.id,
+      a,
+      categoryForm("NAM", "Mẫu sửa"),
+      "PATCH",
+    );
+    assert.notEqual(updated.imageUrl, row.imageUrl);
+    assert.equal(updated.slug, row.slug);
+    const options = await call(200, "catalog-options");
+    assert.equal(
+      options.categories.find((c: { slug: string }) => c.slug === row.slug)
+        ?.imageUrl,
+      updated.imageUrl,
+    );
+    assert.equal((await fetch(origin + updated.imageUrl)).status, 200);
     await call(200, path, a, {}, "DELETE");
     await call(404, path, a, {}, "DELETE");
   });
@@ -373,8 +434,12 @@ test("Mốc 2 · API và trang quản trị trên bản dựng Next.js", async (
         await call(isActive ? 200 : 404, "products/" + slug);
       }
       await screen("/admin/products/" + product.id, a, "Lưu sản phẩm");
-      await screen("/admin/products/new", a, "Lưu sản phẩm");
-      await screen("/admin/categories", a, "Quản lý danh mục con");
+      await screen(
+        "/admin/products/new",
+        a,
+        /Trạng thái sản phẩm[\s\S]*Bản nháp[\s\S]*Đang bán[\s\S]*Tạm ngừng bán/,
+      );
+      await screen("/admin/categories", a, "Quản lý danh mục");
     },
   );
   await t.test("T26 · Lưu sản phẩm, lọc theo SKU và ngăn ghi đè", async (t) => {
@@ -462,14 +527,16 @@ test("Mốc 2 · API và trang quản trị trên bản dựng Next.js", async (
     await call(200, endpoint, a, form);
     await call(409, endpoint, a, form);
     await t.test(
-      "T28 · Danh mục con, nhiều bộ sưu tập độc lập và bỏ chọn",
+      "T28 · Danh mục, nhiều bộ sưu tập độc lập và bỏ chọn",
       async () => {
         const query = "products?collection=" + summer.slug;
         assert.equal((await call(200, query + "&parent=NAM")).total, 1);
-        const female = await call(201, "admin/subcategories", a, {
-          parent: "NỮ",
-          name: "Áo thử",
-        });
+        const female = await call(
+          201,
+          "admin/subcategories",
+          a,
+          categoryForm("NỮ", "Áo thử"),
+        );
         const second = {
           ...payload,
           parent: "NỮ",

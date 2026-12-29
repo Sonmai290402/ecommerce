@@ -24,13 +24,13 @@ export default function CategoryFilters({
           setCategory("");
         }}
       >
-        <option value="">Tất cả nhóm</option>
+        <option value="">Tất cả danh mục chính</option>
         <option>NAM</option>
         <option>NỮ</option>
       </select>
       <select
         name="category"
-        aria-label="Danh mục con"
+        aria-label="Danh mục"
         className={field}
         value={category}
         onChange={(e) => setCategory(e.target.value)}
@@ -40,7 +40,6 @@ export default function CategoryFilters({
           .filter((c) => !parent || c.parent === parent)
           .map((c) => (
             <option value={c.id} key={c.id}>
-              {!parent && c.parent + " / "}
               {c.name}
             </option>
           ))}

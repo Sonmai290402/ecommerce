@@ -65,7 +65,7 @@ export function ListingHeader({
                 )}
                 aria-current={(selected ?? "") === slug ? "page" : undefined}
               >
-                {!parent && group ? group + " / " + name : name}
+                {name}
               </Link>
             </Button>
           ),

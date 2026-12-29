@@ -59,24 +59,19 @@ export function HomeSections() {
   const { items, total } = listing.data;
   const preview = isSampleCatalog(items);
   const products = preview ? previewProducts : items;
-  const categories = (
-    preview ? previewCategories : options.data.categories
-  ).map((category) => ({
-    ...category,
-    name:
-      "parent" in category
-        ? category.parent + " / " + category.name
-        : category.name,
-    image:
-      products.find((item) => item.category.slug === category.slug)?.images[0]
-        ?.url ?? previewImage,
-  }));
+  const categories = options.preview
+    ? previewCategories.map((c) => ({ ...c, image: previewImage }))
+    : options.data.categories.map(({ slug, name, imageUrl }) => ({
+        slug,
+        name,
+        image: imageUrl,
+      }));
   const fee = options.data.shippingFeeVnd;
   return (
     <div className={sections}>
       <Categories
         items={categories}
-        onSelect={preview ? setSelection : undefined}
+        onSelect={options.preview ? setSelection : undefined}
       />
       <NewProducts
         products={products}

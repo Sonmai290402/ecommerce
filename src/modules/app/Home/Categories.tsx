@@ -1,3 +1,10 @@
+import {
+  Carousel,
+  CarouselContent,
+  CarouselItem,
+  CarouselNext,
+  CarouselPrevious,
+} from "@/components/ui/carousel";
 import { CategoryCard } from "@/components/CategoryCard";
 import { Skeleton } from "@/components/ui/skeleton";
 
@@ -10,35 +17,47 @@ export function Categories({
   items?: HomeCategory[];
   onSelect?: (category: HomeCategory) => void;
 }) {
+  if (items?.length === 0) return null;
+  const slide = "basis-1/3 pl-3 tablet:basis-1/4 tablet:pl-6 desktop:basis-1/6";
+  const control = "static translate-y-0 tablet:size-9";
   return (
-    <section aria-labelledby="danh-muc">
-      <h2
-        id="danh-muc"
-        className="mb-4 text-2xl font-bold tracking-tight tablet:mb-8 tablet:text-[28px] tablet:leading-9"
-      >
-        Khám phá danh mục
-      </h2>
-      <div className="grid snap-x grid-flow-col auto-cols-[30%] gap-3 overflow-x-auto max-tablet:-mr-4 max-tablet:pr-4 max-tablet:[scrollbar-width:none] tablet:auto-cols-[calc((100%-4.5rem)/4)] tablet:gap-6 desktop:auto-cols-[calc((100%-7.5rem)/6)]">
+    <Carousel aria-labelledby="danh-muc" opts={{ align: "start" }}>
+      <div className="mb-4 flex items-center justify-between gap-2 tablet:mb-8">
+        <h2
+          id="danh-muc"
+          className="text-2xl font-bold tracking-tight tablet:text-[28px] tablet:leading-9"
+        >
+          Khám phá danh mục
+        </h2>
+        {items && (
+          <div className="hidden gap-2 has-[:enabled]:flex">
+            <CarouselPrevious className={control} aria-label="Danh mục trước" />
+            <CarouselNext className={control} aria-label="Danh mục tiếp theo" />
+          </div>
+        )}
+      </div>
+      <CarouselContent className="-ml-3 touch-pan-y tablet:-ml-6">
         {items?.map((c) => (
-          <CategoryCard
-            key={c.slug}
-            name={c.name}
-            image={c.image}
-            href={
-              onSelect
-                ? "#san-pham-moi"
-                : "/products?category=" + encodeURIComponent(c.slug)
-            }
-            onSelect={onSelect ? () => onSelect(c) : undefined}
-          />
+          <CarouselItem key={c.slug} className={slide}>
+            <CategoryCard
+              name={c.name}
+              image={c.image}
+              href={
+                onSelect
+                  ? "#san-pham-moi"
+                  : "/products?category=" + encodeURIComponent(c.slug)
+              }
+              onSelect={onSelect ? () => onSelect(c) : undefined}
+            />
+          </CarouselItem>
         )) ??
           Array.from({ length: 6 }, (_, i) => (
-            <div key={i}>
+            <CarouselItem key={i} className={slide}>
               <Skeleton className="aspect-3/4" />
               <Skeleton className="mx-auto mt-2 h-5 w-1/2 tablet:mt-3 tablet:h-6" />
-            </div>
+            </CarouselItem>
           ))}
-      </div>
-    </section>
+      </CarouselContent>
+    </Carousel>
   );
 }

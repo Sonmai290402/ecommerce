@@ -1,3 +1,4 @@
+import CategoryImage from "./CategoryImage";
 import { toast } from "sonner";
 import { showInvalidField } from "@/components/notifications";
 import { useState, type FormEvent } from "react";
@@ -18,18 +19,17 @@ export default function AddCategory({
     request = useAdminRequest();
   const [busy, setBusy] = useState(false);
   const [name, setName] = useState("");
+  const [version, setVersion] = useState(0);
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     if (busy) return;
+    const data = new FormData(e.currentTarget);
     setBusy(true);
     try {
-      const saved = await request("subcategories", {
-        parent,
-        name: name.trim(),
-      });
+      const saved = await request("categories", data);
       setName("");
-
-      toast.success("Đã thêm " + saved.name + " vào nhóm " + parent + ".");
+      setVersion((v) => v + 1);
+      toast.success("Đã thêm danh mục “" + saved.name + "”.");
       router.refresh();
     } catch (e) {
       toast.error(message(e));
@@ -43,16 +43,17 @@ export default function AddCategory({
       onSubmit={submit}
       className={panel + " space-y-4 p-5"}
     >
-      <h2 className="text-base font-semibold">Thêm danh mục con</h2>
+      <h2 className="text-base font-semibold">Thêm danh mục</h2>
       <fieldset
         disabled={busy}
-        className="grid items-end gap-4 sm:grid-cols-2 xl:grid-cols-[1fr_2fr_auto] [&_label]:grid [&_label]:gap-2"
+        className="grid items-end gap-4 sm:grid-cols-2 xl:grid-cols-[1fr_2fr_auto_auto] [&_label]:grid [&_label]:gap-2"
       >
         <label>
           Danh mục chính *
           <select
             required
             className={field}
+            name="parent"
             value={parent}
             onChange={(e) => onParentChange(e.target.value)}
           >
@@ -61,17 +62,19 @@ export default function AddCategory({
           </select>
         </label>
         <label>
-          Tên danh mục con *
+          Tên danh mục *
           <input
             className={field}
             required
             maxLength={150}
             placeholder="Ví dụ: Áo sơ mi"
+            name="name"
             value={name}
             onChange={(e) => setName(e.target.value)}
           />
         </label>
 
+        <CategoryImage key={version} />
         <Button type="submit" size="form" disabled={!name.trim()}>
           <Plus />
           Thêm danh mục

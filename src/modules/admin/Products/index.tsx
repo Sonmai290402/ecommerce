@@ -39,7 +39,7 @@ export default async function Products({
         <div>
           <h1 className={heading}>Quản lý sản phẩm</h1>
           <p className="mt-1 text-neutral-600">
-            Quản lý danh sách sản phẩm, giá bán, tồn kho và trạng thái hiển thị.
+            Quản lý giá bán, tồn kho và trạng thái sản phẩm.
           </p>
         </div>
         <Button asChild size="form">
@@ -90,7 +90,7 @@ export default async function Products({
         <select
           className={field}
           name="status"
-          aria-label="Trạng thái"
+          aria-label="Trạng thái sản phẩm"
           defaultValue={filters.status}
         >
           <option value="">Tất cả trạng thái</option>
@@ -126,7 +126,7 @@ export default async function Products({
                   "Danh mục",
                   "Giá bán",
                   "Tồn kho",
-                  "Trạng thái",
+                  "Trạng thái sản phẩm",
                   "Thao tác",
                 ].map((t) => (
                   <th key={t} className="last:text-right">
@@ -170,7 +170,7 @@ export default async function Products({
                       </Link>
                     </td>
                     <td className="wrap-anywhere">
-                      {p.category.parent} / {p.category.name}
+                      {p.category.name}
                       {!p.category.isActive && " (ẩn)"}
                     </td>
                     <td className="font-medium max-desktop:text-right">

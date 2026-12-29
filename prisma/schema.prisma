@@ -142,6 +142,8 @@ model ProductCollection {
 }
 
 model Category {
+  imageAssetKey String @map("image_asset_key")
+  imageUrl      String @map("image_url")
   parent       String
   mainCategory MainCategory @relation(fields: [parent], references: [name], onDelete: Restrict, onUpdate: Restrict)
   id           String       @id @default(uuid()) @db.Uuid

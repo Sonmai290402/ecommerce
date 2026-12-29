@@ -13,6 +13,10 @@ export function imageUrl(url: string) {
   if (!path.startsWith("demo/")) return url;
   return "/" + path.replace(/^demo\/(BLK|WHT|WIN)\.svg$/, "demo/$1.webp");
 }
+export function categoryWithImage<T extends { imageUrl: string }>(row: T) {
+  return { ...row, imageUrl: imageUrl(row.imageUrl) };
+}
+
 const allowed = { isActive: true, size: { code: { in: [...SIZES] } } };
 const published = {
   status: "ACTIVE",
@@ -65,6 +69,15 @@ export type Product = ReturnType<typeof serialize>;
 export class CatalogService {
   constructor(private readonly db: PrismaClient) {}
 
+  footerCategories() {
+    return this.db.category.findMany({
+      where: { isActive: true },
+      select: { name: true, slug: true },
+      orderBy: [{ name: "asc" }, { slug: "asc" }],
+      take: 5,
+    });
+  }
+
   async options() {
     const where = {
       variants: { some: { ...allowed, product: published } },
@@ -77,8 +90,8 @@ export class CatalogService {
       }),
       this.db.category.findMany({
         where: { isActive: true },
-        select: { parent: true, name: true, slug: true },
-        orderBy: { name: "asc" },
+        select: { parent: true, name: true, slug: true, imageUrl: true },
+        orderBy: [{ name: "asc" }, { slug: "asc" }],
       }),
       this.db.color.findMany({
         where,
@@ -91,7 +104,12 @@ export class CatalogService {
         orderBy: [{ sortOrder: "asc" }, { code: "asc" }],
       }),
     ]);
-    return { categories, colors, sizes, collections };
+    return {
+      categories: categories.map(categoryWithImage),
+      colors,
+      sizes,
+      collections,
+    };
   }
   async list(page: number, pageSize: number, f: Filters = {}) {
     const where: Prisma.ProductWhereInput = {

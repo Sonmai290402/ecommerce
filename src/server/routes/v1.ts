@@ -73,6 +73,14 @@ async function body(req: NextRequest, upload: boolean | "editor" = false) {
     return invalid("Không đọc được dữ liệu.");
   }
 }
+async function categoryBody(req: NextRequest) {
+  if (req.headers.get("content-type")?.startsWith("multipart/form-data")) {
+    const form = (await body(req, true)) as FormData;
+    if (form.getAll("file").length > 1) invalid("Chỉ chọn một ảnh danh mục.");
+    return Object.fromEntries(form);
+  }
+  return body(req);
+}
 async function dispatch(req: NextRequest, path: string[]) {
   const method = req.method;
   const route = method + " " + path.join("/");
@@ -197,7 +205,10 @@ async function dispatch(req: NextRequest, path: string[]) {
       return json(await admin.categories(pagination(params), actor));
     case "POST admin/subcategories":
     case "POST admin/categories":
-      return json(await admin.saveCategory(actor, await body(req)), 201);
+      return json(
+        await admin.saveCategory(actor, await categoryBody(req)),
+        201,
+      );
     case "GET admin/options":
       return json(await admin.options(actor));
     case "POST admin/colors":
@@ -232,7 +243,10 @@ async function dispatch(req: NextRequest, path: string[]) {
     if (method === "GET" && resource === "products")
       return json(await admin.detail(actor, key));
     if (method === "PATCH") {
-      const data = await body(req);
+      const data =
+        resource === "categories" || resource === "subcategories"
+          ? await categoryBody(req)
+          : await body(req);
       switch (resource) {
         case "collections":
           return json(await admin.saveCollection(actor, data, key));
@@ -274,7 +288,8 @@ export async function handle(
       const hints: Record<string, string> = {
         name: "Vui lòng nhập tên từ 1 đến 160 ký tự.",
         parent: "Vui lòng chọn danh mục chính NAM hoặc NỮ.",
-        categoryId: "Vui lòng chọn danh mục con.",
+        categoryId: "Vui lòng chọn danh mục.",
+        file: "Vui lòng chọn ảnh hợp lệ.",
         password: "Mật khẩu cần từ 10 đến 128 ký tự.",
         email: "Kiểm tra lại địa chỉ email.",
         phone: "Số điện thoại cần từ 9 đến 15 chữ số.",

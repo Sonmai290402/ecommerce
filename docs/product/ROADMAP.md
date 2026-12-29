@@ -40,7 +40,7 @@ Nếu thay đổi quyết định, cập nhật các phần liên quan trong [ng
 ## Mốc 2 · Cho cửa hàng tự nhập hàng
 
 - [x] **F03** — Làm đăng ký, đăng nhập, đăng xuất, hồ sơ, đặt lại mật khẩu qua hộp thư thử nghiệm và quản lý phiên. Cấp tài khoản nhân viên và quản trị viên bằng quy trình riêng. Kiểm tra quyền tại API.
-- [x] **F07** — Làm danh mục, tạo và sửa sản phẩm nháp, nhập giá chung, chất liệu, tải và sắp ảnh theo màu. Chỉ cho công khai khi đủ điều kiện BR01. Thử ẩn và mở bán lại.
+- [x] **F07** — Làm danh mục, tạo và sửa sản phẩm nháp, nhập giá chung, chất liệu, tải và sắp ảnh theo màu. Chỉ cho công khai khi đủ điều kiện BR01. Thử tạm ngừng bán và mở bán lại.
 - [x] **F08** — Tạo SKU theo màu và kích cỡ, điều chỉnh tồn kèm lý do và xem sổ kho. Thử tạo trùng tổ hợp và trừ quá số có thể bán.
 
 **Nghiệm thu** trên dịch vụ thật còn cần SMTP và Cloudinary. Kiểm tra bằng T01, T15, T17 và phần quyền quản trị của T14. Dùng giao diện quản trị để đưa một mẫu áo mới lên cửa hàng mà không cần sửa dữ liệu trực tiếp.

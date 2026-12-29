@@ -1,6 +1,6 @@
 # YOLO · Hồ sơ website bán quần áo
 
-**Bản 0.8 · Đã chốt D01–D23 · Phạm vi hiện tại là nghiệp vụ bán hàng.** Xem [quy trình xây dựng và đưa website vào vận hành](product/ROADMAP.md).
+**Bản 0.8 · Đã chốt D01–D24 · Phạm vi hiện tại là nghiệp vụ bán hàng.** Xem [quy trình xây dựng và đưa website vào vận hành](product/ROADMAP.md).
 
 **Next.js** phục vụ giao diện và API. **NestJS** quản lý dịch vụ trong cùng tiến trình. **Prisma ORM** truy cập PostgreSQL. Đã có schema và migration cho 20 bảng, dữ liệu mẫu, xác thực, phân quyền, quản lý danh mục, sản phẩm, biến thể, tồn kho, tìm kiếm, lọc và giỏ hàng. Xem [hướng dẫn chạy](../README.md).
 
@@ -41,13 +41,15 @@ Chi tiết và tác động của từng lựa chọn nằm tại [mục 1 của
 
 **D19 · Màu, ảnh và cỡ.** Quản trị viên thêm màu bằng bảng chọn hoặc mã HEX. Mỗi màu đang bán có ảnh riêng dùng chung cho các cỡ S, M, L, XL, XXL. Không tạo cỡ khác. Áp dụng cho F07, F08, BR01 và T27.
 
-**D20 · Danh mục và bộ sưu tập.** Hai nhóm cố định NAM và NỮ. Sản phẩm có đúng một danh mục con và có thể thuộc nhiều bộ sưu tập độc lập hoặc không thuộc bộ nào. Xem F01, F07, BR01 và T28.
+**D20 · Danh mục và bộ sưu tập.** Hai danh mục chính cố định NAM và NỮ. Sản phẩm có đúng một danh mục và có thể thuộc nhiều bộ sưu tập độc lập hoặc không thuộc bộ nào. Xem F01, F07, BR01 và T28.
 
-**D21 · Đường dẫn tự động.** Máy chủ tạo đường dẫn khi thêm sản phẩm, danh mục con hoặc bộ sưu tập. Biểu mẫu quản trị không yêu cầu nhập hoặc chỉnh sửa đường dẫn. Xem F07, BR01 và T30.
+**D21 · Đường dẫn tự động.** Máy chủ tạo đường dẫn khi thêm sản phẩm, danh mục hoặc bộ sưu tập. Biểu mẫu quản trị không yêu cầu nhập hoặc chỉnh sửa đường dẫn. Xem F07, BR01 và T30.
 
 **D22 · Hướng dẫn kích cỡ.** Tất cả sản phẩm dùng chung một bảng hướng dẫn. Tạm ẩn bảng trên cửa hàng và bỏ phần nhập số đo khi thêm, sửa sản phẩm. Giữ dữ liệu cũ. Xem F02, F07, BR01 và T26.
 
 **D23 · SKU tự động.** Máy chủ cấp mã kho duy nhất khi tạo biến thể. Biểu mẫu không yêu cầu nhập mã. Xem F07, F08, BR01 và T31.
+
+**D24 · Tên và ảnh danh mục.** NAM và NỮ là hai danh mục chính. Mỗi danh mục có một ảnh bắt buộc. Chỉ hiển thị tên danh mục, không ghép thêm tên danh mục chính. Xem F01, F07, BR01 và T29.
 
 ## Thứ tự đọc
 

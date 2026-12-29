@@ -22,7 +22,7 @@ async function seed() {
       });
       const category = await tx.category.upsert({
         where: { slug: sampleCategory.slug }, update: {},
-        create: sampleCategory,
+        create: { ...sampleCategory, imageAssetKey: "demo/product-preview" },
       });
       for (const { variants, ...data } of samples) {
         // Giữ nguyên giá và sổ kho nếu chạy lại sau khi đã thử đặt hàng.

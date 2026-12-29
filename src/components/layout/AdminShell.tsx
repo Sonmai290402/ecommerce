@@ -29,7 +29,7 @@ import { cn } from "@/lib/utils";
 
 const links = [
   { path: "overview", title: "Tổng quan", icon: LayoutDashboard },
-  { path: "categories", title: "Danh mục con", icon: Folder },
+  { path: "categories", title: "Danh mục", icon: Folder },
   { path: "collections", title: "Bộ sưu tập", icon: Layers },
   { path: "products", title: "Sản phẩm", icon: Shirt },
   { path: "colors", title: "Màu sắc", icon: Palette },

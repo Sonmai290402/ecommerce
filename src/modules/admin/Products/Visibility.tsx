@@ -18,7 +18,7 @@ export default function Visibility({
   const { confirmAction, confirmDialog } = useConfirmAction();
   const router = useRouter();
   const request = useAdminRequest();
-  const label = active ? "Ẩn" : "Hiện";
+  const label = active ? "Tạm ngừng bán" : "Mở bán";
   return (
     <>
       {confirmDialog}
@@ -42,7 +42,9 @@ export default function Visibility({
               { status: active ? "HIDDEN" : "ACTIVE" },
               "PATCH",
             );
-            toast.success(active ? "Đã ẩn sản phẩm." : "Đã hiển thị sản phẩm.");
+            toast.success(
+              active ? "Đã tạm ngừng bán sản phẩm." : "Đã mở bán sản phẩm.",
+            );
             router.refresh();
           } catch (e) {
             toast.error(message(e));

@@ -1,3 +1,7 @@
+import { Suspense } from "react";
+import { connection } from "next/server";
+import { getCatalog } from "@/server/app.module";
+import { Skeleton } from "@/components/ui/skeleton";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import {
@@ -11,13 +15,29 @@ import {
 import { FooterSection } from "./FooterSection";
 import { SocialIcons } from "./SocialIcons";
 
-const categories = [
-  ["Thời trang nam", "nam"],
-  ["Thời trang nữ", "nữ"],
-  ["Áo", "áo"],
-  ["Quần", "quần"],
-  ["Thể thao", "thể thao"],
-];
+async function FooterCategories() {
+  await connection();
+  const categories = process.env.DATABASE_URL
+    ? await getCatalog()
+        .then((catalog) => catalog.footerCategories())
+        .catch(() => [])
+    : [];
+  if (!categories.length) return <Link href="/products">Tất cả sản phẩm</Link>;
+  return (
+    <ul className="space-y-2">
+      {categories.map(({ slug, name }) => (
+        <li key={slug}>
+          <Link
+            className="block w-fit max-laptop:py-1"
+            href={{ pathname: "/products", query: { category: slug } }}
+          >
+            {name}
+          </Link>
+        </li>
+      ))}
+    </ul>
+  );
+}
 
 const help = [
   [
@@ -57,19 +77,12 @@ export function Footer() {
               ngày.
             </p>
           </div>
-          <FooterSection title="Danh mục sản phẩm" defaultOpen>
-            <ul className="space-y-2">
-              {categories.map(([label, q]) => (
-                <li key={label}>
-                  <Link
-                    className="block w-fit max-laptop:py-1"
-                    href={{ pathname: "/products", query: { q } }}
-                  >
-                    {label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
+          <FooterSection title="Danh mục" defaultOpen>
+            <Suspense
+              fallback={<Skeleton className="h-5 w-24 bg-neutral-700" />}
+            >
+              <FooterCategories />
+            </Suspense>
           </FooterSection>
           <FooterSection title="Hỗ trợ khách hàng">
             <ul className="space-y-2">

@@ -3,7 +3,12 @@ import { toast } from "sonner";
 import { showInvalidField, useConfirmAction } from "@/components/notifications";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useLayoutEffect, useState, type ReactNode, type FormEvent } from "react";
+import {
+  useLayoutEffect,
+  useState,
+  type ReactNode,
+  type FormEvent,
+} from "react";
 import { ChevronLeft, Save, LoaderCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { heading, toolbar, panel, field } from "../styles";
@@ -183,7 +188,7 @@ function ProductForm({ item, options }: EditorProps) {
                 </select>
               </label>
               <label>
-                Danh mục con *
+                Danh mục *
                 <select
                   name="categoryId"
                   required
@@ -194,8 +199,8 @@ function ProductForm({ item, options }: EditorProps) {
                 >
                   <option value="">
                     {parent && !subcategories.length
-                      ? "Chưa có danh mục con"
-                      : "Chọn danh mục con"}
+                      ? "Chưa có danh mục"
+                      : "Chọn danh mục"}
                   </option>
                   {subcategories.map((c) => (
                     <option key={c.id} value={c.id}>
@@ -216,7 +221,7 @@ function ProductForm({ item, options }: EditorProps) {
               />
             </label>
             <label>
-              Trạng thái hiển thị
+              Trạng thái sản phẩm
               <select
                 className={field}
                 name="status"
@@ -335,7 +340,7 @@ function ProductForm({ item, options }: EditorProps) {
           </div>
           <Photos colors={selected} photos={photos} change={setPhotos} />
         </Section>
-        <Section title="Biến thể sản phẩm">
+        <Section title="Kích cỡ">
           <Variants
             options={{ ...options, colors: selected }}
             rows={variants}

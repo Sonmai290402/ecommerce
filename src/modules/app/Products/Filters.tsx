@@ -47,7 +47,7 @@ export function Filters({
   const size = query.get("size")?.toUpperCase();
   return (
     <div className="text-sm text-neutral-900">
-      <Group title="Danh mục sản phẩm">
+      <Group title="Danh mục">
         {["NAM", "NỮ"].map((parent) => (
           <div key={parent} className="mb-3">
             <label className="flex cursor-pointer items-center gap-2 py-2 font-semibold">

@@ -23,7 +23,7 @@ Tiếng Việt là ngôn ngữ duy nhất của toàn bộ website, bao gồm c�
 
 ## Kịch bản demo xuyên suốt
 
-1. Quản trị viên tạo áo thun Cotton giá 350.000 đ/chiếc, thêm ảnh từng màu, nhập ba chiếc trắng M và một chiếc đen L. Bật hiển thị sản phẩm.
+1. Quản trị viên tạo áo thun Cotton giá 350.000 đ/chiếc, thêm ảnh từng màu, nhập ba chiếc trắng M và một chiếc đen L. Mở bán sản phẩm.
 2. Khách chọn áo trắng M, thêm hai chiếc vào giỏ rồi đăng nhập. Giỏ vẫn giữ đúng lựa chọn.
 3. Khách điền địa chỉ, xem tiền hàng 700.000 đ, phí giao mẫu 30.000 đ và tổng COD **730.000 đ**.
 4. Sau khi đặt, hệ thống tạo một đơn chờ xác nhận. Kho trắng M còn một chiếc, đen L vẫn còn một.

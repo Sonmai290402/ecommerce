@@ -6,7 +6,7 @@ import { Prisma, type PrismaClient } from "../generated/prisma/client";
 import { authorize, type Account } from "./auth";
 import { fail, invalid, missing } from "./errors";
 import { uploadImage, discardUpload } from "./integrations";
-import { imageUrl } from "./catalog";
+import { categoryWithImage, imageUrl } from "./catalog";
 
 const id = z.uuid();
 const name = z.string().trim().min(1).max(160);
@@ -140,18 +140,20 @@ async function list<T>(
 }
 export class AdminService {
   constructor(private db: PrismaClient) {}
-  categories(page: Page, actor?: Account) {
+  async categories(page: Page, actor?: Account) {
     if (actor) authorize(actor, "ADMIN");
     const where = actor ? {} : { isActive: true };
-    return list(
+    const result = await list(
       page,
       this.db.category.findMany({
+        omit: { imageAssetKey: true },
         where,
         orderBy: [{ name: "asc" }, { id: "asc" }],
         ...range(page),
       }),
       this.db.category.count({ where }),
     );
+    return { ...result, items: result.items.map(categoryWithImage) };
   }
   groups(actor: Account, kind: "categories" | "collections") {
     authorize(actor, "ADMIN");
@@ -160,7 +162,9 @@ export class AdminService {
       include: { _count: { select: { products: true } } },
     } as const;
     return kind === "categories"
-      ? this.db.category.findMany(args)
+      ? this.db.category
+          .findMany(args)
+          .then((rows) => rows.map(categoryWithImage))
       : this.db.collection.findMany(args);
   }
   parents() {
@@ -200,19 +204,42 @@ export class AdminService {
       throw error;
     }
   }
-  saveCategory(actor: Account, body: unknown, key?: string) {
+  async saveCategory(actor: Account, body: unknown, key?: string) {
     authorize(actor, "ADMIN");
-    return key
-      ? this.db.category.update({
-          where: { id: id.parse(key) },
-          data: category.partial().parse(body),
-        })
-      : this.db.$transaction(async (tx) => {
-          const data = category.parse(body);
-          return tx.category.create({
-            data: { ...data, slug: await newSlug(tx, "category", data.name) },
-          });
+    const input = category
+      .partial()
+      .extend({ file: z.instanceof(File).optional() });
+    const { file, ...fields } = input.parse(body);
+    const create = key ? null : category.parse(fields);
+    if (key) id.parse(key);
+    const upload = file ? await uploadImage(file) : null;
+    const cover = upload && {
+      imageAssetKey: upload.assetKey,
+      imageUrl: upload.url,
+    };
+    try {
+      if (!create) {
+        const updated = await this.db.category.update({
+          where: { id: key },
+          data: { ...fields, ...cover },
         });
+        return categoryWithImage(updated);
+      }
+      if (!cover) return invalid("Hãy chọn ảnh danh mục.");
+      const created = await this.db.$transaction(async (tx) => {
+        return tx.category.create({
+          data: {
+            ...create,
+            ...cover,
+            slug: await newSlug(tx, "category", create.name),
+          },
+        });
+      });
+      return categoryWithImage(created);
+    } catch (error) {
+      if (upload) await discardUpload(upload.assetKey).catch(() => {});
+      throw error;
+    }
   }
   async options(actor: Account) {
     authorize(actor, "ADMIN");
@@ -358,7 +385,7 @@ export class AdminService {
         invalid("Hãy bật danh mục trước khi mở bán.");
       if (!active.length)
         invalid(
-          "Cần ít nhất một biến thể đang bán. Hãy ẩn sản phẩm trước khi ngừng bán biến thể cuối.",
+          "Cần ít nhất một biến thể đang bán. Hãy tạm ngừng bán sản phẩm trước khi ngừng bán biến thể cuối.",
         );
       const photos = await tx.productImage.findMany({
         where: { productId },
@@ -413,7 +440,7 @@ export class AdminService {
           });
           if (!match)
             invalid(
-              "Danh mục con không thuộc nhóm đã chọn. Hãy chọn lại danh mục.",
+              "Danh mục không thuộc danh mục chính đã chọn. Hãy chọn lại danh mục.",
             );
           const fields = { ...data, sizeGuide: sizeGuide ?? undefined };
           if (productId && !revision)

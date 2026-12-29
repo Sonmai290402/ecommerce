@@ -35,7 +35,7 @@
 <g class="node" role="button" tabindex="0" data-n="0" style="--c:#315d9f" transform="translate(325,55)"><rect x="-91" y="-30" width="182" height="60" rx="8"/><text y="-4">Tài khoản</text><text class="code" y="16">users</text></g>
 <g class="node" role="button" tabindex="0" data-n="1" style="--c:#315d9f" transform="translate(110,55)"><rect x="-91" y="-30" width="182" height="60" rx="8"/><text y="-4">Phiên đăng nhập</text><text class="code" y="16">sessions</text></g>
 <g class="node" role="button" tabindex="0" data-n="2" style="--c:#315d9f" transform="translate(540,55)"><rect x="-91" y="-30" width="182" height="60" rx="8"/><text y="-4">Đặt lại mật khẩu</text><text class="code" y="16">password_resets</text></g>
-<g class="node" role="button" tabindex="0" data-n="3" style="--c:#007267" transform="translate(970,175)"><rect x="-91" y="-30" width="182" height="60" rx="8"/><text y="-4">Danh mục con</text><text class="code" y="16">categories</text></g>
+<g class="node" role="button" tabindex="0" data-n="3" style="--c:#007267" transform="translate(970,175)"><rect x="-91" y="-30" width="182" height="60" rx="8"/><text y="-4">Danh mục</text><text class="code" y="16">categories</text></g>
 <g class="node" role="button" tabindex="0" data-n="4" style="--c:#007267" transform="translate(970,295)"><rect x="-91" y="-30" width="182" height="60" rx="8"/><text y="-4">Sản phẩm</text><text class="code" y="16">products</text></g>
 <g class="node" role="button" tabindex="0" data-n="5" style="--c:#007267" transform="translate(755,535)"><rect x="-91" y="-30" width="182" height="60" rx="8"/><text y="-4">Màu sắc</text><text class="code" y="16">colors</text></g>
 <g class="node" role="button" tabindex="0" data-n="6" style="--c:#007267" transform="translate(540,535)"><rect x="-91" y="-30" width="182" height="60" rx="8"/><text y="-4">Kích cỡ</text><text class="code" y="16">sizes</text></g>
@@ -53,7 +53,7 @@
 <g class="node" role="button" tabindex="0" data-n="18" style="--c:#007267" transform="translate(1190,175)"><rect x="-91" y="-30" width="182" height="60" rx="8"/><text y="-4">Bộ sưu tập</text><text class="code" y="16">collections</text></g>
 <g class="node" role="button" tabindex="0" data-n="19" style="--c:#007267" transform="translate(1190,295)"><rect x="-91" y="-30" width="182" height="60" rx="8"/><text y="-4">Sản phẩm trong BST</text><text class="code" y="16">product_collections</text></g>
 </svg></div><p>Chọn một bảng để xem chi tiết bên dưới. &nbsp; <b>1</b> đúng một &nbsp; · &nbsp; <b>0..1</b> tối đa một &nbsp; · &nbsp; <b>*</b> không hoặc nhiều &nbsp; · &nbsp; <b>+</b> ít nhất một</p></section>
-<section id="detail"><header><h2 id="title"></h2><select aria-label="Chọn bảng"><option value="0">Tài khoản</option><option value="1">Phiên đăng nhập</option><option value="2">Đặt lại mật khẩu</option><option value="3">Danh mục con</option><option value="4">Sản phẩm</option><option value="5">Màu sắc</option><option value="6">Kích cỡ</option><option value="7">Biến thể</option><option value="8">Ảnh sản phẩm</option><option value="9">Giỏ tài khoản</option><option value="10">Dòng giỏ</option><option value="11">Yêu cầu gộp giỏ</option><option value="12">Đơn hàng</option><option value="13">Dòng đơn</option><option value="14">Nhật ký trạng thái</option><option value="15">Tồn có thể bán</option><option value="16">Sổ kho</option><option value="17">Danh mục chính</option><option value="18">Bộ sưu tập</option><option value="19">Sản phẩm trong BST</option></select></header>
+<section id="detail"><header><h2 id="title"></h2><select aria-label="Chọn bảng"><option value="0">Tài khoản</option><option value="1">Phiên đăng nhập</option><option value="2">Đặt lại mật khẩu</option><option value="3">Danh mục</option><option value="4">Sản phẩm</option><option value="5">Màu sắc</option><option value="6">Kích cỡ</option><option value="7">Biến thể</option><option value="8">Ảnh sản phẩm</option><option value="9">Giỏ tài khoản</option><option value="10">Dòng giỏ</option><option value="11">Yêu cầu gộp giỏ</option><option value="12">Đơn hàng</option><option value="13">Dòng đơn</option><option value="14">Nhật ký trạng thái</option><option value="15">Tồn có thể bán</option><option value="16">Sổ kho</option><option value="17">Danh mục chính</option><option value="18">Bộ sưu tập</option><option value="19">Sản phẩm trong BST</option></select></header>
 <p id="notes"></p><div id="links"></div><div class="scroll"><table><thead><tr><th>Trường</th><th>Kiểu</th><th>Cho trống</th><th>Khóa hoặc mặc định</th><th>Ý nghĩa và kiểm tra</th></tr></thead><tbody></tbody></table></div></section></main>
 <script>
 const tables=[
@@ -244,10 +244,12 @@ const tables=[
  },
  {
   "name": "categories",
-  "title": "Danh mục con",
+  "title": "Danh mục",
   "ref": "F01, F07",
   "fields": [
-{"key":"parent","type":"text","opt":"FK main_categories.name","desc":"Nhóm chính","fk":"main_categories","null":false},
+{"key":"parent","type":"text","opt":"FK main_categories.name","desc":"Danh mục chính","fk":"main_categories","null":false},
+{"key":"image_asset_key","type":"text","opt":"CHECK","desc":"Mã ảnh bắt buộc","fk":null,"null":false},
+{"key":"image_url","type":"text","opt":"CHECK","desc":"Đường dẫn ảnh bắt buộc","fk":null,"null":false},
    {
     "key": "id",
     "type": "uuid",
@@ -313,7 +315,7 @@ const tables=[
     "type": "uuid",
     "null": false,
     "opt": "FK categories.id · RESTRICT",
-    "desc": "Danh mục chính",
+    "desc": "Danh mục",
     "fk": "categories"
    },
    {

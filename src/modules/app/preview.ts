@@ -25,7 +25,7 @@ const colors = {
 export const previewOptions = {
   collections: [],
   categories: previewCategories.flatMap((c) =>
-    ["NAM", "NỮ"].map((parent) => ({ ...c, parent })),
+    ["NAM", "NỮ"].map((parent) => ({ ...c, parent, imageUrl: previewImage })),
   ),
   colors: Object.entries(colors).map(([code, [name, hex]]) => ({
     code,

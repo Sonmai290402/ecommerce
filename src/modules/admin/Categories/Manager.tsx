@@ -3,6 +3,8 @@ import { toast } from "sonner";
 import { showInvalidField, useConfirmAction } from "@/components/notifications";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import Image from "next/image";
+import CategoryImage from "./CategoryImage";
 import AddCategory from "./AddCategory";
 import { Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -12,7 +14,7 @@ import { message, useAdminRequest } from "../request";
 type Row = {
   id: string;
   name: string;
-
+  imageUrl?: string;
   isActive: boolean;
   parent?: string;
   _count: { products: number };
@@ -26,7 +28,7 @@ export default function Manager({
 }) {
   const { confirmAction, confirmDialog } = useConfirmAction();
   const category = kind === "categories";
-  const label = category ? "danh mục con" : "bộ sưu tập";
+  const label = category ? "danh mục" : "bộ sưu tập";
   const [editing, setEditing] = useState<Row | null | undefined>();
   const [busy, setBusy] = useState(false);
   const [parent, setParent] = useState("NAM");
@@ -39,10 +41,12 @@ export default function Manager({
     setBusy(true);
     try {
       await request(
-        (category ? "subcategories" : kind) + (row ? "/" + row.id : ""),
+        kind + (row ? "/" + row.id : ""),
         data,
         row ? "PATCH" : "POST",
       );
+      if (category && data instanceof FormData)
+        setParent(String(data.get("parent")));
       toast.success("Đã lưu " + label + ".");
       setEditing(undefined);
       router.refresh();
@@ -55,19 +59,15 @@ export default function Manager({
   async function remove(row: Row) {
     if (
       !(await confirmAction(
-        "Xóa vĩnh viễn danh mục con “" +
-          row.name +
-          "” thuộc " +
-          row.parent +
-          "?",
+        "Xóa vĩnh viễn danh mục “" + row.name + "”?",
         "Xóa danh mục",
       ))
     )
       return;
     setBusy(true);
     try {
-      await request("subcategories/" + row.id, {}, "DELETE");
-      toast.success("Đã xóa danh mục con “" + row.name + "”.");
+      await request("categories/" + row.id, {}, "DELETE");
+      toast.success("Đã xóa danh mục “" + row.name + "”.");
       router.refresh();
     } catch (e) {
       toast.error(message(e));
@@ -84,7 +84,7 @@ export default function Manager({
           <h1 className={heading}>{"Quản lý " + label}</h1>
           <p className="mt-1 text-neutral-600">
             {category
-              ? "Mỗi danh mục con thuộc một trong hai nhóm NAM và NỮ. Ẩn danh mục sẽ ẩn các sản phẩm bên trong."
+              ? "Ẩn danh mục sẽ ẩn các sản phẩm bên trong."
               : "Gom sản phẩm từ mọi danh mục. Ẩn bộ sưu tập vẫn giữ sản phẩm trên cửa hàng."}
           </p>
         </div>
@@ -127,7 +127,21 @@ export default function Manager({
           <tbody>
             {visible.map((r) => (
               <tr key={r.id}>
-                <td className="font-semibold">{r.name}</td>
+                <td className="font-semibold">
+                  <div className="flex items-center gap-3">
+                    {category && r.imageUrl && (
+                      <Image
+                        src={r.imageUrl}
+                        alt=""
+                        width={42}
+                        height={56}
+                        unoptimized
+                        className="h-14 w-[42px] rounded-md object-cover object-top"
+                      />
+                    )}
+                    {r.name}
+                  </div>
+                </td>
 
                 <td>{r._count.products}</td>
                 <td>
@@ -184,7 +198,7 @@ export default function Manager({
                         title={
                           r._count.products
                             ? "Chỉ xóa được danh mục trống"
-                            : "Xóa danh mục con"
+                            : "Xóa danh mục"
                         }
                         onClick={() => remove(r)}
                       >
@@ -198,10 +212,7 @@ export default function Manager({
           </tbody>
         </table>
         {!visible.length && (
-          <p className="p-10 text-center text-neutral-600">
-            Chưa có {label}
-            {category ? " thuộc nhóm " + parent : ""}.
-          </p>
+          <p className="p-10 text-center text-neutral-600">Chưa có {label}.</p>
         )}
       </section>
       <Dialog
@@ -214,7 +225,7 @@ export default function Manager({
       >
         <DialogContent
           aria-describedby={undefined}
-          className="bg-white font-store text-neutral-900"
+          className="max-h-[90dvh] overflow-y-auto bg-white font-store text-neutral-900"
         >
           <DialogTitle>
             {editing ? "Chỉnh sửa" : "Thêm"} {label}
@@ -224,14 +235,16 @@ export default function Manager({
             className="grid gap-4 text-sm [&_label]:grid [&_label]:gap-2"
             onSubmit={async (e) => {
               e.preventDefault();
-              const data = Object.fromEntries(new FormData(e.currentTarget));
-              await save(data, editing);
-              if (category) setParent(String(data.parent));
+              if (busy) return;
+              const form = new FormData(e.currentTarget);
+              const file = form.get("file");
+              if (file instanceof File && !file.name) form.delete("file");
+              await save(category ? form : Object.fromEntries(form), editing);
             }}
           >
             {category && (
               <label>
-                Danh mục chính
+                Danh mục chính *
                 <select
                   className={field}
                   name="parent"
@@ -243,7 +256,7 @@ export default function Manager({
               </label>
             )}
             <label>
-              Tên {label}
+              Tên {label} *
               <input
                 name="name"
                 required
@@ -252,7 +265,7 @@ export default function Manager({
                 className={field}
               />
             </label>
-
+            {category && <CategoryImage current={editing?.imageUrl} />}
             <div className="flex justify-end gap-2">
               <Button
                 type="button"

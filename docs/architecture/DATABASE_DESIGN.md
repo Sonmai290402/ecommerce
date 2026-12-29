@@ -120,7 +120,7 @@ F03
 - `collections` có id UUID khóa chính, name và slug bắt buộc, slug duy nhất, is_active mặc định đúng.
 - `product_collections` dùng khóa chính ghép (product_id, collection_id), hai khóa ngoại UUID tới products và collections với RESTRICT. Có chỉ mục ngược (collection_id, product_id).
 
-### 3.4. Danh mục con · `categories`
+### 3.4. Danh mục · `categories`
 
 F01, F07
 
@@ -129,9 +129,14 @@ F01, F07
 | `id` | uuid | Không | PK · UUID mới | Định danh bản ghi |
 | `name` | text | Không | — | Tên danh mục |
 | `slug` | text | Không | UNIQUE | Đường dẫn danh mục |
+| `parent` | text | Không | FK main_categories.name | Danh mục chính NAM hoặc NỮ |
+| `image_asset_key` | text | Không | — | Mã ảnh, không được rỗng (D24) |
+| `image_url` | text | Không | — | Đường dẫn ảnh danh mục, không được rỗng |
 | `is_active` | boolean | Không | true | Cho phép hiển thị |
 | `created_at` | timestamptz | Không | now() | Thời điểm tạo |
 | `updated_at` | timestamptz | Không | now() | Lần cập nhật cuối |
+
+D24 · Khi chuyển dữ liệu cũ, lấy ảnh đầu của sản phẩm đang bán mới nhất có ảnh, hoặc dùng `/demo/product-preview.webp` nếu chưa có. Những lần chỉnh sửa sản phẩm sau đó không thay đổi ảnh danh mục.
 
 ### 3.5. Sản phẩm · `products`
 
@@ -140,7 +145,7 @@ F01, F02, F07 · D04
 | Trường | Kiểu | Trống | Khóa hoặc mặc định | Ý nghĩa và kiểm tra |
 |---|---|---|---|---|
 | `id` | uuid | Không | PK · UUID mới | Định danh bản ghi |
-| `category_id` | uuid | Không | FK categories.id · RESTRICT | Danh mục con |
+| `category_id` | uuid | Không | FK categories.id · RESTRICT | Danh mục |
 | `name` | text | Không | — | Tên mẫu quần áo |
 | `slug` | text | Không | UNIQUE | Đường dẫn chi tiết |
 | `description` | text | Có | — | Mô tả |
