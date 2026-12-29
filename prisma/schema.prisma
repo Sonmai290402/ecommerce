@@ -113,32 +113,64 @@ model PasswordReset {
 }
 
 /// Danh mục · F01, F07
+model MainCategory {
+  name     String     @id
+  children Category[]
+
+  @@map("main_categories")
+}
+
+model Collection {
+  id       String              @id @default(uuid()) @db.Uuid
+  name     String
+  slug     String              @unique
+  isActive Boolean             @default(true) @map("is_active")
+  products ProductCollection[]
+
+  @@map("collections")
+}
+
+model ProductCollection {
+  productId    String     @map("product_id") @db.Uuid
+  collectionId String     @map("collection_id") @db.Uuid
+  product      Product    @relation(fields: [productId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  collection   Collection @relation(fields: [collectionId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+
+  @@id([productId, collectionId])
+  @@index([collectionId, productId])
+  @@map("product_collections")
+}
+
 model Category {
-  id        String   @id @default(uuid()) @db.Uuid
-  name      String
-  slug      String   @unique
-  isActive  Boolean  @default(true) @map("is_active")
-  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+  parent       String
+  mainCategory MainCategory @relation(fields: [parent], references: [name], onDelete: Restrict, onUpdate: Restrict)
+  id           String       @id @default(uuid()) @db.Uuid
+  name         String
+  slug         String       @unique
+  isActive     Boolean      @default(true) @map("is_active")
+  createdAt    DateTime     @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt    DateTime     @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
 
   products Product[]
 
+  @@index([parent, isActive])
   @@map("categories")
 }
 
 /// Sản phẩm · F01, F02, F07 · D04
 model Product {
-  id          String        @id @default(uuid()) @db.Uuid
-  categoryId  String        @map("category_id") @db.Uuid
+  collections ProductCollection[]
+  id          String              @id @default(uuid()) @db.Uuid
+  categoryId  String              @map("category_id") @db.Uuid
   name        String
-  slug        String        @unique
+  slug        String              @unique
   description String?
   material    String?
-  sizeGuide   Json?         @map("size_guide") @db.JsonB
-  priceVnd    BigInt        @map("price_vnd")
-  status      ProductStatus @default(DRAFT)
-  createdAt   DateTime      @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt   DateTime      @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+  sizeGuide   Json?               @map("size_guide") @db.JsonB
+  priceVnd    BigInt              @map("price_vnd")
+  status      ProductStatus       @default(DRAFT)
+  createdAt   DateTime            @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt   DateTime            @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
 
   category Category         @relation(fields: [categoryId], references: [id], onDelete: Restrict, onUpdate: Restrict)
   variants ProductVariant[]

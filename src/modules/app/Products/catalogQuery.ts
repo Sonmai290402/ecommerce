@@ -35,6 +35,12 @@ export function activeFilters(query: URLSearchParams, options: Options) {
     const raw = query.get(key);
     if (raw) chips.push({ key, label: prefix + (display ?? raw) });
   }
+  add("parent", "");
+  add(
+    "collection",
+    "Bộ sưu tập: ",
+    options.collections.find((c) => c.slug === query.get("collection"))?.name,
+  );
   add("q", "Từ khóa: ");
   add(
     "category",

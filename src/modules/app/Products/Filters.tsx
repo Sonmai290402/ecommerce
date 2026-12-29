@@ -48,24 +48,69 @@ export function Filters({
   return (
     <div className="text-sm text-neutral-900">
       <Group title="Danh mục sản phẩm">
-        {options.categories.map(({ slug, name }) => (
-          <label
-            key={slug}
-            className="flex min-h-9 cursor-pointer items-center gap-2 hover:text-primary laptop:min-h-7"
-          >
-            <input
-              type="checkbox"
-              name="category"
-              className="size-4 shrink-0 cursor-pointer accent-primary"
-              checked={query.get("category") === slug}
-              onChange={(e) =>
-                change({ category: e.target.checked ? slug : "" })
-              }
-            />
-            {name}
-          </label>
+        {["NAM", "NỮ"].map((parent) => (
+          <div key={parent} className="mb-3">
+            <label className="flex cursor-pointer items-center gap-2 py-2 font-semibold">
+              <input
+                type="checkbox"
+                className="size-4 accent-primary"
+                checked={query.get("parent") === parent}
+                onChange={(e) =>
+                  change({
+                    parent: e.target.checked ? parent : "",
+                    category: "",
+                  })
+                }
+              />
+              {parent}
+            </label>
+            {options.categories
+              .filter((c) => c.parent === parent)
+              .map((c) => (
+                <label
+                  key={c.slug}
+                  className="flex min-h-8 cursor-pointer items-center gap-2 pl-5 hover:text-primary"
+                >
+                  <input
+                    type="checkbox"
+                    className="size-4 accent-primary"
+                    checked={
+                      query.get("category") === c.slug &&
+                      (!query.get("parent") || query.get("parent") === parent)
+                    }
+                    onChange={(e) =>
+                      change({
+                        parent,
+                        category: e.target.checked ? c.slug : "",
+                      })
+                    }
+                  />
+                  {c.name}
+                </label>
+              ))}
+          </div>
         ))}
       </Group>
+      {!!options.collections.length && (
+        <Group title="Bộ sưu tập">
+          {options.collections.map((c) => (
+            <label
+              key={c.slug}
+              className="flex min-h-9 cursor-pointer items-center gap-2 hover:text-primary"
+            >
+              <input
+                type="checkbox"
+                className="size-4 accent-primary"
+                checked={query.get("collection") === c.slug}
+                onChange={(e) =>
+                  change({ collection: e.target.checked ? c.slug : "" })
+                }
+              />
+              {c.name}
+            </label>
+          ))}
+        </Group>
+      )}
       <Group title="Khoảng giá">
         <PriceFilter
           min={/^\d{1,15}$/.test(min) ? min : ""}

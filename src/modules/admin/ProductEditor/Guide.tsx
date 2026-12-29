@@ -39,7 +39,9 @@ export default function Guide({
         số đo vòng.
       </p>
       {!sizes.length ? (
-        <p>Thêm kích cỡ ở phần biến thể bên dưới để nhập số đo.</p>
+        <p>
+          Chưa có dữ liệu kích cỡ. Vui lòng kiểm tra cấu hình cơ sở dữ liệu.
+        </p>
       ) : (
         <div className="overflow-x-auto">
           <table className={table}>

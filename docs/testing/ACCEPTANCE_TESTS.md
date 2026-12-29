@@ -1,6 +1,6 @@
 # Kịch bản nghiệm thu bản bán hàng
 
-**T01–T27 chưa chạy trọn bộ.** Xem phạm vi đã tự động hóa bên dưới. Dùng môi trường riêng và khôi phục dữ liệu mẫu trước mỗi ca độc lập.
+**T01–T30 chưa chạy trọn bộ.** Xem phạm vi đã tự động hóa bên dưới. Dùng môi trường riêng và khôi phục dữ liệu mẫu trước mỗi ca độc lập.
 
 ## Kiểm tra nền tảng mốc 1
 
@@ -47,6 +47,9 @@ Xem [hướng dẫn chạy](../../README.md). `pnpm check` kiểm tra cấu trú
 | T25 | D11, D12, D17 · BR01, BR03 | Tạo hai mẫu cùng danh mục, cùng mã màu và kích cỡ nhưng khác bảng số đo. Khách thêm vào giỏ trước đăng nhập rồi mua sau đăng nhập. Sau khi giao, ngừng bán SKU và khóa tài khoản khách | Giỏ khách vãng lai chỉ có trong trình duyệt. Bảng số đo từng mẫu độc lập. Quản trị viên vẫn tra được thông tin lúc mua, lịch sử đơn và sổ kho |
 | T26 | F07 · BR01 | Quản trị viên tạo mẫu kèm ảnh, số đo và biến thể. Lọc theo danh mục, trạng thái và SKU. Thử bỏ SKU đã lưu, sau đó sửa hợp lệ rồi gửi lại phiên bản cũ | Danh sách trả đúng mẫu. Bỏ SKU bị từ chối và giữ nguyên dữ liệu. Lần sửa hợp lệ thành công, phiên bản cũ trả 409. Các trang quản trị không hiển thị khung cửa hàng |
 | T27 | D19 · F07, F08 · BR01 | Dán #FFF, chọn màu bằng bảng màu, thử mã không hợp lệ. Tạo áo trắng S, M và đen L. Thử thiếu ảnh đen, gán ảnh ngoài bảng màu của áo và thêm cỡ XS | Xem trước cập nhật tức thì. Chỉ có S, M, L, XL, XXL. Hai cỡ trắng chung ảnh, đổi sang đen chỉ thấy ảnh đen. Không chấp nhận dữ liệu sai |
+| T28 | D20 · F01, F07 · BR01 | Gán áo NAM vào hai BST và áo NỮ vào một BST chung. Lọc, ẩn BST rồi bỏ chọn toàn bộ. Thử tạo nhóm khác và dùng tài khoản nhân viên | Lọc đúng giao giữa nhóm và BST. Ẩn BST không làm ẩn áo. Bỏ chọn xóa liên kết, không xóa sản phẩm. Nhóm sai trả 400 và nhân viên bị từ chối |
+| T29 | D20 · F07 · BR01 | Tạo, sửa và xóa danh mục con trống. Thử xóa danh mục có sản phẩm và thử xóa bằng tài khoản nhân viên. Đổi nhóm chính khi sửa sản phẩm, gửi nhóm trống hoặc sai | Xóa trống thành công, danh mục có sản phẩm trả 409, nhân viên nhận 403. Đổi nhóm xóa lựa chọn con cũ. API lưu sản phẩm từ chối thiếu nhóm hoặc sai nhóm với 400 |
+| T30 | D21 · F07 · BR01 | Tạo đồng thời hai sản phẩm tên “Áo thun đen trơn” trong dữ liệu trống. Gửi đường dẫn tự đặt qua API sửa, sau đó chỉ đổi tên | Nhận `ao-thun-den-tron` và `ao-thun-den-tron-2`. Yêu cầu tự đặt đường dẫn trả 400. Đổi tên vẫn giữ liên kết cũ |
 
 ## Cách ghi nhận
 

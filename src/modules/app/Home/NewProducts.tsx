@@ -55,6 +55,19 @@ export function NewProducts({
         >
           Sản phẩm mới
         </h2>
+        {!preview && (
+          <div className="flex gap-4">
+            {["NAM", "NỮ"].map((p) => (
+              <Link
+                key={p}
+                className="font-medium hover:text-primary"
+                href={"/products?parent=" + encodeURIComponent(p)}
+              >
+                {p}
+              </Link>
+            ))}
+          </div>
+        )}
         {preview && (
           <div
             role="group"

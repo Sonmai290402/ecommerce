@@ -1,3 +1,4 @@
+import CategoryFilters from "./CategoryFilters";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import Image from "next/image";
@@ -19,11 +20,13 @@ export default async function Products({
   const query = await searchParams;
   const filters = {
     q: typeof query.q === "string" ? query.q.trim().slice(0, 160) : "",
+    collection: z.uuid().safeParse(query.collection).data ?? "",
+    parent: z.enum(["NAM", "NỮ"]).safeParse(query.parent).data ?? "",
     category: z.uuid().safeParse(query.category).data ?? "",
     status: z.enum(statusLabelKeys).safeParse(query.status).data ?? "",
   };
   const page = { page: pageNo(query.page), pageSize: 5 };
-  const [data, { categories }] = await Promise.all([
+  const [data, { categories, collections }] = await Promise.all([
     admin.products(user, page, filters),
     admin.options(user),
   ]);
@@ -51,7 +54,7 @@ export default async function Products({
         action="/admin/products"
         className={
           panel +
-          " grid items-center gap-3 p-4 sm:grid-cols-2 xl:grid-cols-[2fr_1fr_1fr_auto]"
+          " grid items-center gap-3 p-4 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-[1.6fr_1fr_1fr_1fr_1fr_auto]"
         }
       >
         <div className="relative">
@@ -66,14 +69,19 @@ export default async function Products({
             className={field + " pl-10"}
           />
         </div>
+        <CategoryFilters
+          categories={categories}
+          initialParent={filters.parent}
+          initialCategory={filters.category}
+        />
         <select
           className={field}
-          name="category"
-          aria-label="Danh mục"
-          defaultValue={filters.category}
+          name="collection"
+          aria-label="Bộ sưu tập"
+          defaultValue={filters.collection}
         >
-          <option value="">Tất cả danh mục</option>
-          {categories.map((c) => (
+          <option value="">Tất cả bộ sưu tập</option>
+          {collections.map((c) => (
             <option key={c.id} value={c.id}>
               {c.name}
             </option>
@@ -162,7 +170,7 @@ export default async function Products({
                       </Link>
                     </td>
                     <td className="wrap-anywhere">
-                      {p.category.name}
+                      {p.category.parent} / {p.category.name}
                       {!p.category.isActive && " (ẩn)"}
                     </td>
                     <td className="font-medium max-desktop:text-right">

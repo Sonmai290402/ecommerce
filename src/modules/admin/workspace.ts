@@ -5,7 +5,13 @@ import { getServices } from "@/server/app.module";
 
 const currentUser = cache(requireAccount);
 export type AdminTab =
-  "colors" | "overview" | "products" | "categories" | "inventory" | "orders";
+  | "collections"
+  | "colors"
+  | "overview"
+  | "products"
+  | "categories"
+  | "inventory"
+  | "orders";
 
 export async function requireWorkspace(tab?: AdminTab) {
   const user = await currentUser();

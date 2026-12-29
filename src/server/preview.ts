@@ -40,6 +40,7 @@ export const previewCatalog: Pick<CatalogService, "list" | "find" | "options"> =
     async options() {
       const variants = products.flatMap((p) => p.variants);
       return {
+        collections: [],
         categories: [sampleCategory],
         colors: variants.map((v) => v.color),
         sizes: Array.from(

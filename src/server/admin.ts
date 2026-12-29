@@ -1,3 +1,4 @@
+import { newSlug } from "./slug";
 import { SIZES } from "../lib/sizes";
 import { z } from "zod";
 import { Prisma, type PrismaClient } from "../generated/prisma/client";
@@ -13,22 +14,16 @@ const code = z
   .trim()
   .toUpperCase()
   .regex(/^[A-Z0-9][A-Z0-9._-]{0,63}$/);
-const slug = z
-  .string()
-  .trim()
-  .toLowerCase()
-  .max(160)
-  .regex(/^[a-z0-9]+(-[a-z0-9]+)*$/);
 const sortOrder = z.int().min(0).max(999999);
 const priceVnd = z
   .string()
   .regex(/^[1-9]\d{0,14}$/)
   .transform(BigInt);
-const category = z.strictObject({
+const collection = z.strictObject({
   name,
-  slug,
   isActive: z.boolean().optional(),
 });
+const category = collection.extend({ parent: z.enum(["NAM", "NỮ"]) });
 const option = z.strictObject({ name, code, sortOrder: sortOrder.optional() });
 const measure = z.number().positive().max(999);
 const row = z
@@ -52,7 +47,6 @@ const guide = z.strictObject({
 const product = z.strictObject({
   categoryId: id,
   name,
-  slug,
   priceVnd,
   description: z.string().trim().min(1).max(5000).nullish(),
   material: name.nullish(),
@@ -71,6 +65,11 @@ const variant = z.strictObject({
 });
 const status = z.enum(["ACTIVE", "HIDDEN", "DRAFT"]);
 const editor = product.extend({
+  parent: category.shape.parent,
+  collectionIds: z
+    .array(id)
+    .refine((ids) => new Set(ids).size === ids.length)
+    .optional(),
   id: id.optional(),
   revision: z.iso.datetime().optional(),
   status,
@@ -92,6 +91,7 @@ const adjustment = z.strictObject({
 });
 const byOrder = [{ sortOrder: "asc" }, { id: "asc" }] as const;
 const include = {
+  collections: { select: { collectionId: true } },
   category: true,
   variants: {
     include: { color: true, size: true, inventory: true },
@@ -143,6 +143,53 @@ export class AdminService {
       this.db.category.count({ where }),
     );
   }
+  groups(actor: Account, kind: "categories" | "collections") {
+    authorize(actor, "ADMIN");
+    const args = {
+      orderBy: { name: "asc" },
+      include: { _count: { select: { products: true } } },
+    } as const;
+    return kind === "categories"
+      ? this.db.category.findMany(args)
+      : this.db.collection.findMany(args);
+  }
+  parents() {
+    return this.db.mainCategory.findMany({ orderBy: { name: "asc" } });
+  }
+  saveCollection(actor: Account, body: unknown, key?: string) {
+    authorize(actor, "ADMIN");
+    return key
+      ? this.db.collection.update({
+          where: { id: id.parse(key) },
+          data: collection.partial().parse(body),
+        })
+      : this.db.$transaction(async (tx) => {
+          const data = collection.parse(body);
+          return tx.collection.create({
+            data: { ...data, slug: await newSlug(tx, "collection", data.name) },
+          });
+        });
+  }
+  async deleteCategory(actor: Account, key: string) {
+    authorize(actor, "ADMIN");
+    try {
+      return await this.db.category.delete({
+        where: { id: id.parse(key) },
+        select: { id: true },
+      });
+    } catch (error) {
+      if (
+        error instanceof Prisma.PrismaClientKnownRequestError &&
+        error.code === "P2003"
+      )
+        fail(
+          409,
+          "CATEGORY_IN_USE",
+          "Danh mục đang có sản phẩm. Hãy chuyển sản phẩm sang danh mục khác hoặc ẩn danh mục này.",
+        );
+      throw error;
+    }
+  }
   saveCategory(actor: Account, body: unknown, key?: string) {
     authorize(actor, "ADMIN");
     return key
@@ -150,19 +197,25 @@ export class AdminService {
           where: { id: id.parse(key) },
           data: category.partial().parse(body),
         })
-      : this.db.category.create({ data: category.parse(body) });
+      : this.db.$transaction(async (tx) => {
+          const data = category.parse(body);
+          return tx.category.create({
+            data: { ...data, slug: await newSlug(tx, "category", data.name) },
+          });
+        });
   }
   async options(actor: Account) {
     authorize(actor, "ADMIN");
-    const [categories, colors, sizes] = await Promise.all([
+    const [categories, colors, sizes, collections] = await Promise.all([
       this.db.category.findMany({ orderBy: { name: "asc" } }),
       this.db.color.findMany({ orderBy: [...byOrder] }),
       this.db.size.findMany({
         where: { code: { in: [...SIZES] } },
         orderBy: [...byOrder],
       }),
+      this.db.collection.findMany({ orderBy: { name: "asc" } }),
     ]);
-    return { categories, colors, sizes };
+    return { categories, colors, sizes, collections };
   }
   addColor(actor: Account, body: unknown) {
     authorize(actor, "ADMIN");
@@ -190,11 +243,23 @@ export class AdminService {
   products(
     actor: Account,
     page: Page,
-    filters: { q?: string; category?: string; status?: string } = {},
+    filters: {
+      q?: string;
+      parent?: string;
+      category?: string;
+      collection?: string;
+      status?: string;
+    } = {},
   ) {
     authorize(actor, "ADMIN");
     const q = filters.q?.trim();
     const where: Prisma.ProductWhereInput = {
+      collections: filters.collection
+        ? { some: { collectionId: id.parse(filters.collection) } }
+        : undefined,
+      category: filters.parent
+        ? { parent: category.shape.parent.parse(filters.parent) }
+        : undefined,
       categoryId: filters.category ? id.parse(filters.category) : undefined,
       status: filters.status ? status.parse(filters.status) : undefined,
       OR: q
@@ -239,7 +304,12 @@ export class AdminService {
   }
   create(actor: Account, body: unknown) {
     authorize(actor, "ADMIN");
-    return this.db.product.create({ data: product.parse(body) });
+    return this.db.$transaction(async (tx) => {
+      const data = product.parse(body);
+      return tx.product.create({
+        data: { ...data, slug: await newSlug(tx, "product", data.name) },
+      });
+    });
   }
   // Mọi thay đổi ảnh, SKU và thông tin chung đều khóa cùng một mẫu trước khi kiểm tra BR01.
   private change<T>(
@@ -308,9 +378,11 @@ export class AdminService {
     const {
       id: productId,
       revision,
+      collectionIds,
       images,
       variants,
       sizeGuide,
+      parent,
       ...data
     } = editor.parse(payload);
     if (data.status === "ACTIVE" && !sizeGuide)
@@ -335,6 +407,14 @@ export class AdminService {
       }
       return await this.db.$transaction(
         async (tx) => {
+          const match = await tx.category.findFirst({
+            where: { id: data.categoryId, parent },
+            select: { id: true },
+          });
+          if (!match)
+            invalid(
+              "Danh mục con không thuộc nhóm đã chọn. Hãy chọn lại danh mục.",
+            );
           const fields = { ...data, sizeGuide: sizeGuide ?? Prisma.DbNull };
           if (productId && !revision)
             invalid("Thiếu phiên bản sản phẩm. Hãy tải lại trang.");
@@ -353,8 +433,31 @@ export class AdminService {
                     );
                   throw e;
                 })
-            : await tx.product.create({ data: fields });
+            : await tx.product.create({
+                data: {
+                  ...fields,
+                  slug: await newSlug(tx, "product", fields.name),
+                },
+              });
           const where = { productId: saved.id };
+          if (collectionIds) {
+            const allowed = await tx.collection.count({
+              where: {
+                id: { in: collectionIds },
+                OR: [{ isActive: true }, { products: { some: where } }],
+              },
+            });
+            if (allowed !== collectionIds.length)
+              invalid("Bộ sưu tập không tồn tại hoặc đã ẩn.");
+            await tx.productCollection.deleteMany({ where });
+            if (collectionIds.length)
+              await tx.productCollection.createMany({
+                data: collectionIds.map((collectionId) => ({
+                  ...where,
+                  collectionId,
+                })),
+              });
+          }
           const existing = await tx.productVariant.findMany({ where });
           await this.checkSizes(
             tx,

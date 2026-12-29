@@ -23,7 +23,10 @@ const colors = {
 };
 
 export const previewOptions = {
-  categories: previewCategories,
+  collections: [],
+  categories: previewCategories.flatMap((c) =>
+    ["NAM", "NỮ"].map((parent) => ({ ...c, parent })),
+  ),
   colors: Object.entries(colors).map(([code, [name, hex]]) => ({
     code,
     name,
@@ -49,7 +52,10 @@ function sample(
     name,
     slug: "",
     priceVnd: String(priceVnd),
-    category: previewCategories.find((c) => c.slug === category)!,
+    category: {
+      ...previewCategories.find((c) => c.slug === category)!,
+      parent: audience.toUpperCase(),
+    },
     audience,
     isNew,
     material: null,

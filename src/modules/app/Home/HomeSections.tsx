@@ -63,6 +63,10 @@ export function HomeSections() {
     preview ? previewCategories : options.data.categories
   ).map((category) => ({
     ...category,
+    name:
+      "parent" in category
+        ? category.parent + " / " + category.name
+        : category.name,
     image:
       products.find((item) => item.category.slug === category.slug)?.images[0]
         ?.url ?? previewImage,

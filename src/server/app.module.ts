@@ -9,10 +9,17 @@ import { AuthService } from "./auth";
 import { AdminService } from "./admin";
 import { CartService } from "./cart";
 const DATABASE = Symbol("database");
+const runtime = globalThis as typeof globalThis & {
+  yoloDatabase?: ReturnType<typeof createDatabase>;
+  yoloServices?: ReturnType<typeof bootstrap>;
+};
 
 @Module({
   providers: [
-    { provide: DATABASE, useFactory: () => createDatabase() },
+    {
+      provide: DATABASE,
+      useFactory: () => (runtime.yoloDatabase ??= createDatabase()),
+    },
     {
       provide: CartService,
       inject: [DATABASE],
@@ -54,14 +61,13 @@ async function bootstrap() {
   };
 }
 
-// Next.js có thể đóng gói từng route riêng. Dùng chung context trong một tiến trình.
-const runtime = globalThis as typeof globalThis & {
-  yoloServices?: ReturnType<typeof bootstrap>;
-};
+// Khi Next.js tải lại module, chỉ giữ pool kết nối, không giữ service và schema cũ.
+const services: Pick<typeof runtime, "yoloServices"> =
+  process.env.NODE_ENV === "development" ? {} : runtime;
 
 export function getServices() {
-  return (runtime.yoloServices ??= bootstrap().catch((error) => {
-    delete runtime.yoloServices;
+  return (services.yoloServices ??= bootstrap().catch((error) => {
+    delete services.yoloServices;
     throw error;
   }));
 }

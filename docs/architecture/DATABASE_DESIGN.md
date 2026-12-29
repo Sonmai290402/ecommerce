@@ -2,7 +2,7 @@
 
 **Bản 0.4 · Đã duyệt 7 lựa chọn dữ liệu D11–D17**
 
-PostgreSQL trên Neon · 17 bảng · 21 khóa ngoại · 6 kiểu liệt kê
+PostgreSQL trên Neon · 20 bảng · 24 khóa ngoại · 6 kiểu liệt kê
 
 [Mở sơ đồ tương tác](DATABASE_ERD.html) trong trình duyệt và chọn một bảng để tra trường, khóa và các quan hệ. Bản này đặc tả [D01–D17](../README.md), [F01–F10](../product/FEATURES.md), [BR01–BR08](../product/BUSINESS_RULES.md) và [API dự kiến](API_DESIGN.md).
 
@@ -24,6 +24,9 @@ PostgreSQL trên Neon · 17 bảng · 21 khóa ngoại · 6 kiểu liệt kê
 erDiagram
     users ||--o{ sessions : user_id
     users ||--o{ password_resets : user_id
+    main_categories ||--o{ categories : parent
+    collections ||--o{ product_collections : collection_id
+    products ||--o{ product_collections : product_id
     categories ||--o{ products : category_id
     products ||--o{ product_variants : product_id
     colors ||--o{ product_variants : color_id
@@ -51,7 +54,7 @@ erDiagram
 
 - Mỗi dòng mô tả một trường PostgreSQL. PK là khóa chính, FK là khóa ngoại. Cột “Trống” cho biết có cho phép NULL. Dấu — nghĩa là không có mặc định hay khóa riêng. Cột tùy chọn mặc định NULL. Các giá trị mặc định khác được ghi trực tiếp. UUID do máy chủ tạo khi thêm mới, trừ khóa dùng chung của bảng tồn.
 - FK ghi rõ bảng đích và hành vi ON DELETE. Tất cả dùng ON UPDATE RESTRICT. CASCADE chỉ dùng cho dữ liệu phụ thuộc tạm thời. Với các liên kết khác, RESTRICT chặn xóa bản ghi đang được tham chiếu.
-- Mọi trường text có giá trị phải thỏa `btrim(cột) <> ''`. Chuẩn hóa slug thành chữ thường, mã SKU, màu và cỡ thành chữ hoa trước khi ghi, kiểm tra dạng chuẩn ở DB. Lưu điện thoại dạng chuỗi. Không lưu mật khẩu hay mã phiên gốc.
+- Mọi trường text có giá trị phải thỏa `btrim(cột) <> ''`. Máy chủ sinh slug duy nhất trong từng bảng khi tạo mới theo D21. Chuẩn hóa slug thành chữ thường, mã SKU, màu và cỡ thành chữ hoa trước khi ghi, kiểm tra dạng chuẩn ở DB. Lưu điện thoại dạng chuỗi. Không lưu mật khẩu hay mã phiên gốc.
 - Tiền là số nguyên đồng, qua JSON dùng chuỗi chữ số. Ghi thời điểm bằng timestamptz, hiển thị theo giờ Việt Nam. Dịch vụ gán lại updated_at mỗi khi sửa. Các chỉ mục liệt kê dưới bảng là đề xuất ngoài PK và UNIQUE.
 
 | Kiểu | Giá trị hợp lệ |
@@ -111,7 +114,13 @@ F03
 
 Đánh dấu đã dùng có điều kiện, đổi mật khẩu và thu hồi phiên trong cùng giao dịch. Chỉ mục (user_id, expires_at).
 
-### 3.4. Danh mục · `categories`
+### D20 · Phân nhóm và bộ sưu tập
+
+- `main_categories.name` là khóa chính văn bản, chỉ nhận NAM và NỮ. Migration tạo sẵn hai dòng. `categories.parent` bắt buộc tham chiếu tên này. Danh mục cũ có từ nữ trong tên hoặc đoạn nu trong slug vào NỮ, còn lại tạm vào NAM.
+- `collections` có id UUID khóa chính, name và slug bắt buộc, slug duy nhất, is_active mặc định đúng.
+- `product_collections` dùng khóa chính ghép (product_id, collection_id), hai khóa ngoại UUID tới products và collections với RESTRICT. Có chỉ mục ngược (collection_id, product_id).
+
+### 3.4. Danh mục con · `categories`
 
 F01, F07
 
@@ -131,7 +140,7 @@ F01, F02, F07 · D04
 | Trường | Kiểu | Trống | Khóa hoặc mặc định | Ý nghĩa và kiểm tra |
 |---|---|---|---|---|
 | `id` | uuid | Không | PK · UUID mới | Định danh bản ghi |
-| `category_id` | uuid | Không | FK categories.id · RESTRICT | Danh mục chính |
+| `category_id` | uuid | Không | FK categories.id · RESTRICT | Danh mục con |
 | `name` | text | Không | — | Tên mẫu quần áo |
 | `slug` | text | Không | UNIQUE | Đường dẫn chi tiết |
 | `description` | text | Có | — | Mô tả |

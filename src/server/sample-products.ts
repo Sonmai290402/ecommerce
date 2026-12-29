@@ -1,5 +1,5 @@
 // Nguồn chung cho chế độ xem thử và lệnh nạp dữ liệu vào PostgreSQL.
-export const sampleCategory = { name: "Áo thun", slug: "ao-thun" };
+export const sampleCategory = { parent: "NAM", name: "Áo thun", slug: "ao-thun" };
 
 export const samples = [
   {

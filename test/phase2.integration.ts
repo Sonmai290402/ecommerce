@@ -22,7 +22,11 @@ test("Mốc 2 · API và trang quản trị trên bản dựng Next.js", async (
     const html = await res.text();
     if (path.startsWith("/admin/")) {
       assert.doesNotMatch(html, /Thanh toán khi nhận hàng trên toàn quốc/);
-      if (!path.startsWith("/admin/products") && path !== "/admin/colors")
+      if (
+        ["/admin/orders", "/admin/overview", "/admin/inventory"].includes(
+          path.split("?")[0],
+        )
+      )
         assert.doesNotMatch(html, /<main[^>]*>[\s\S]*?<(?:table|h1)\b/);
     }
     assert.ok(
@@ -116,6 +120,14 @@ test("Mốc 2 · API và trang quản trị trên bản dựng Next.js", async (
     async () => {
       await call(403, "admin/orders", customer);
       await call(200, "admin/orders", staff.cookie);
+      await call(403, "admin/collections", staff.cookie);
+      await call(
+        403,
+        "admin/subcategories/" + randomUUID(),
+        staff.cookie,
+        {},
+        "DELETE",
+      );
       await redirected("/admin", "", "/login");
       await redirected("/admin", a, "/admin/products");
       await redirected("/admin", staff.cookie, "/admin/orders");
@@ -126,6 +138,7 @@ test("Mốc 2 · API và trang quản trị trên bản dựng Next.js", async (
         "products/" + randomUUID(),
         "categories",
         "colors",
+        "collections",
         "inventory",
       ]) {
         await redirected("/admin/" + path, staff.cookie, "/admin/orders");
@@ -199,9 +212,38 @@ test("Mốc 2 · API và trang quản trị trên bản dựng Next.js", async (
       await login(password);
     },
   );
-  const category = await call(201, "admin/categories", a, {
-    name: "Áo thử",
-    slug: "ao-" + tag,
+  await screen("/admin/collections", a, "Quản lý bộ sưu tập");
+  await call(400, "admin/subcategories", a, {
+    name: "Sai",
+    parent: "KHÁC",
+  });
+  const category = await call(201, "admin/subcategories", a, {
+    parent: "NAM",
+    name: "Áo thử " + tag,
+  });
+  await t.test("T29 · Thêm, sửa và xóa danh mục con trống", async () => {
+    const shirt = await call(201, "admin/subcategories", a, {
+      parent: "NAM",
+      name: "Áo thun",
+    });
+    assert.equal(shirt.parent, "NAM");
+    assert.equal(shirt.name, "Áo thun");
+    assert.match(shirt.slug, /^ao-thun(-\d+)?$/);
+    await call(200, "admin/subcategories/" + shirt.id, a, {}, "DELETE");
+    await screen("/admin/categories", a, "Thêm danh mục con");
+    await screen("/admin/products/new", a, "Chọn NAM hoặc NỮ");
+    const row = await call(201, "admin/subcategories", a, {
+      parent: "NỮ",
+      name: "Mẫu",
+    });
+    const path = "admin/subcategories/" + row.id;
+    assert.equal(
+      (await call(200, path, a, { name: "Mẫu sửa", parent: "NAM" }, "PATCH"))
+        .parent,
+      "NAM",
+    );
+    await call(200, path, a, {}, "DELETE");
+    await call(404, path, a, {}, "DELETE");
   });
   const color = await call(201, "admin/colors", a, {
     code: "C" + tag,
@@ -224,13 +266,34 @@ test("Mốc 2 · API và trang quản trị trên bản dựng Next.js", async (
     });
     await call(400, "products?size=XS");
   });
-  const slug = "mau-" + tag;
+
   const product = await call(201, "admin/products", a, {
     categoryId: category.id,
     name: "Áo mới " + tag,
     priceVnd: "350000",
-    slug,
   });
+  const slug = product.slug;
+  assert.equal(slug, "ao-moi-" + tag);
+  await t.test(
+    "T30 · Tự tạo đường dẫn tiếng Việt và xử lý trùng tên",
+    async () => {
+      const data = {
+        name: "Áo thun đen trơn " + tag,
+        priceVnd: "150000",
+        categoryId: category.id,
+      };
+      const base = "ao-thun-den-tron-" + tag;
+      const created = await Promise.all(
+        [0, 1].map(() => call(201, "admin/products", a, data)),
+      );
+      assert.deepEqual(created.map((p) => p.slug).sort(), [base, base + "-2"]);
+      const path = "admin/products/" + created[0].id;
+      await call(400, path, a, { slug: "khong-cho-sua" }, "PATCH");
+      await call(200, path, a, { name: "Đổi tên" }, "PATCH");
+      assert.equal((await call(200, path, a)).slug, created[0].slug);
+    },
+  );
+  await call(409, "admin/subcategories/" + category.id, a, {}, "DELETE");
   const path = "admin/products/" + product.id;
   const variant = { colorId: color.id, sizeId: size.id, sku: "TEST-" + tag };
   const sku = await call(201, path + "/variants", a, variant);
@@ -318,14 +381,14 @@ test("Mốc 2 · API và trang quản trị trên bản dựng Next.js", async (
         "Bảng hướng dẫn kích cỡ",
       );
       await screen("/admin/products/new", a, "Lưu sản phẩm");
-      await screen("/admin/categories", a, "Danh mục");
+      await screen("/admin/categories", a, "Quản lý danh mục con");
     },
   );
-  await t.test("T26 · Lưu sản phẩm, lọc theo SKU và ngăn ghi đè", async () => {
+  await t.test("T26 · Lưu sản phẩm, lọc theo SKU và ngăn ghi đè", async (t) => {
     const payload = {
+      parent: "NAM",
       categoryId: category.id,
       name: "Áo sơ mi " + tag,
-      slug: "so-mi-" + tag,
       priceVnd: "190000",
       status: "ACTIVE",
       sizeGuide: {
@@ -352,6 +415,8 @@ test("Mốc 2 · API và trang quản trị trên bản dựng Next.js", async (
     });
     assert.equal(other.hex, "#FFFFFF");
     for (const invalid of [
+      { parent: "NỮ" },
+      { parent: undefined },
       { images: [{ altText: "Ảnh chung", colorId: null }] },
       { images: [{ altText: "Sai màu", colorId: other.id }] },
       {
@@ -376,12 +441,21 @@ test("Mốc 2 · API và trang quản trị trên bản dựng Next.js", async (
       filtered.items.map((i: { id: string }) => i.id),
       [id],
     );
+    const summer = await call(201, "admin/collections", a, {
+      name: "BST Hè",
+    });
+    const home = await call(201, "admin/collections", a, {
+      name: "BST Mặc ở nhà",
+    });
+    assert.match(summer.slug, /^bst-he(-\d+)?$/);
+    assert.equal(item.slug, "ao-so-mi-" + tag);
     const update = {
       ...payload,
       id,
       revision: item.updatedAt,
       images: [{ ...payload.images[0], id: item.images[0].id }],
       name: "Áo sửa",
+      collectionIds: [summer.id, home.id],
     };
     form.delete("file-0");
     form.set("product", JSON.stringify({ ...update, variants: [] }));
@@ -393,6 +467,57 @@ test("Mốc 2 · API và trang quản trị trên bản dựng Next.js", async (
     form.set("product", JSON.stringify(update));
     await call(200, endpoint, a, form);
     await call(409, endpoint, a, form);
+    await t.test(
+      "T28 · Danh mục con, nhiều bộ sưu tập độc lập và bỏ chọn",
+      async () => {
+        const query = "products?collection=" + summer.slug;
+        assert.equal((await call(200, query + "&parent=NAM")).total, 1);
+        const female = await call(201, "admin/subcategories", a, {
+          parent: "NỮ",
+          name: "Áo thử",
+        });
+        const second = {
+          ...payload,
+          parent: "NỮ",
+          categoryId: female.id,
+          variants: [{ ...payload.variants[0], sku: "NU-" + tag }],
+          collectionIds: [summer.id],
+        };
+        const extra = new FormData();
+        extra.set("product", JSON.stringify(second));
+        extra.set("file-0", new Blob([new Uint8Array(bytes)]), "nu.png");
+        await call(200, endpoint, a, extra);
+        assert.equal((await call(200, query)).total, 2);
+        assert.equal((await call(200, query + "&parent=NỮ")).total, 1);
+        await call(
+          200,
+          "admin/collections/" + summer.id,
+          a,
+          { isActive: false },
+          "PATCH",
+        );
+        assert.equal((await call(200, query)).total, 0);
+        assert.equal(
+          (await call(200, "products?collection=" + home.slug)).total,
+          1,
+        );
+        const saved = await call(200, "admin/products/" + id, a);
+        assert.equal(saved.collections.length, 2);
+        form.set(
+          "product",
+          JSON.stringify({
+            ...update,
+            revision: saved.updatedAt,
+            collectionIds: [],
+          }),
+        );
+        await call(200, endpoint, a, form);
+        assert.equal(
+          (await call(200, "admin/products/" + id, a)).collections.length,
+          0,
+        );
+      },
+    );
   });
   await t.test(
     "T17 · Kiểm tra lý do, cạnh tranh khi trừ kho và đối chiếu sổ",

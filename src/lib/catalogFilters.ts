@@ -16,6 +16,12 @@ const price = z
 export const filters = z
   .object({
     q: z.string().trim().max(120).optional(),
+    parent: z.enum(["NAM", "NỮ"]).optional(),
+    collection: z
+      .string()
+      .max(160)
+      .regex(/^[a-z0-9]+(-[a-z0-9]+)*$/)
+      .optional(),
     category: z
       .string()
       .max(160)
@@ -47,6 +53,8 @@ export function filterPreview(products: Product[], f: Filters) {
   const items = products.filter(
     (p) =>
       (!f.q || normalized(p.name).includes(normalized(f.q))) &&
+      !f.collection &&
+      (!f.parent || f.parent === p.category.parent) &&
       (!f.category || f.category === p.category.slug) &&
       (f.minPrice === undefined || BigInt(p.priceVnd) >= f.minPrice) &&
       (f.maxPrice === undefined || BigInt(p.priceVnd) <= f.maxPrice) &&

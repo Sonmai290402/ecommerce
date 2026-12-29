@@ -29,7 +29,7 @@ const select = {
   material: true,
   description: true,
   sizeGuide: true,
-  category: { select: { name: true, slug: true } },
+  category: { select: { parent: true, name: true, slug: true } },
   images: {
     select: { url: true, altText: true, colorId: true },
     orderBy: [{ sortOrder: "asc" }, { id: "asc" }],
@@ -71,10 +71,15 @@ export class CatalogService {
     const where = {
       variants: { some: { ...allowed, product: published } },
     };
-    const [categories, colors, sizes] = await Promise.all([
-      this.db.category.findMany({
+    const [collections, categories, colors, sizes] = await Promise.all([
+      this.db.collection.findMany({
         where: { isActive: true },
         select: { name: true, slug: true },
+        orderBy: { name: "asc" },
+      }),
+      this.db.category.findMany({
+        where: { isActive: true },
+        select: { parent: true, name: true, slug: true },
         orderBy: { name: "asc" },
       }),
       this.db.color.findMany({
@@ -88,12 +93,15 @@ export class CatalogService {
         orderBy: [{ sortOrder: "asc" }, { code: "asc" }],
       }),
     ]);
-    return { categories, colors, sizes };
+    return { categories, colors, sizes, collections };
   }
   async list(page: number, pageSize: number, f: Filters = {}) {
     const where: Prisma.ProductWhereInput = {
       ...published,
-      category: { isActive: true, slug: f.category },
+      category: { isActive: true, slug: f.category, parent: f.parent },
+      collections: f.collection
+        ? { some: { collection: { slug: f.collection, isActive: true } } }
+        : undefined,
       priceVnd: { gte: f.minPrice, lte: f.maxPrice },
       variants: {
         some: {

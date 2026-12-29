@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useSelectedLayoutSegments } from "next/navigation";
 import {
   Box,
+  Layers,
   Folder,
   LayoutDashboard,
   LogOut,
@@ -28,7 +29,8 @@ import { cn } from "@/lib/utils";
 
 const links = [
   { path: "overview", title: "Tổng quan", icon: LayoutDashboard },
-  { path: "categories", title: "Danh mục", icon: Folder },
+  { path: "categories", title: "Danh mục con", icon: Folder },
+  { path: "collections", title: "Bộ sưu tập", icon: Layers },
   { path: "products", title: "Sản phẩm", icon: Shirt },
   { path: "colors", title: "Màu sắc", icon: Palette },
   { path: "inventory", title: "Quản lý kho", icon: Box },

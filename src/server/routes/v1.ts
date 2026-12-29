@@ -131,6 +131,9 @@ async function dispatch(req: NextRequest, path: string[]) {
       if (user.role !== "CUSTOMER") return json({ internal: true });
       return json({ owner: user.id, cart: await cart.read(user) });
     }
+    case "GET main-categories":
+      return json(await admin.parents());
+    case "GET subcategories":
     case "GET categories":
       return json(await admin.categories(pagination(params)));
     case "POST auth/register":
@@ -183,8 +186,16 @@ async function dispatch(req: NextRequest, path: string[]) {
   authorize(actor, "ADMIN");
   const sku = params.get("sku") || undefined;
   switch (route) {
+    case "GET admin/main-categories":
+      return json(await admin.parents());
+    case "GET admin/collections":
+      return json(await admin.groups(actor, "collections"));
+    case "POST admin/collections":
+      return json(await admin.saveCollection(actor, await body(req)), 201);
+    case "GET admin/subcategories":
     case "GET admin/categories":
       return json(await admin.categories(pagination(params), actor));
+    case "POST admin/subcategories":
     case "POST admin/categories":
       return json(await admin.saveCategory(actor, await body(req)), 201);
     case "GET admin/options":
@@ -213,11 +224,19 @@ async function dispatch(req: NextRequest, path: string[]) {
       return json(await admin.adjust(actor, await body(req)), 201);
   }
   if (path.length === 3) {
+    if (
+      method === "DELETE" &&
+      (resource === "subcategories" || resource === "categories")
+    )
+      return json(await admin.deleteCategory(actor, key));
     if (method === "GET" && resource === "products")
       return json(await admin.detail(actor, key));
     if (method === "PATCH") {
       const data = await body(req);
       switch (resource) {
+        case "collections":
+          return json(await admin.saveCollection(actor, data, key));
+        case "subcategories":
         case "categories":
           return json(await admin.saveCategory(actor, data, key));
         case "products":
@@ -253,10 +272,13 @@ export async function handle(
       const issue = error.issues[0];
       const field = String(issue.path[0]);
       const hints: Record<string, string> = {
+        name: "Vui lòng nhập tên từ 1 đến 160 ký tự.",
+        parent: "Vui lòng chọn danh mục chính NAM hoặc NỮ.",
+        categoryId: "Vui lòng chọn danh mục con.",
         password: "Mật khẩu cần từ 10 đến 128 ký tự.",
         email: "Kiểm tra lại địa chỉ email.",
         phone: "Số điện thoại cần từ 9 đến 15 chữ số.",
-        slug: "Đường dẫn chỉ gồm chữ thường không dấu, chữ số và dấu gạch ngang.",
+
         priceVnd: "Nhập giá nguyên dương bằng đồng.",
         sizeGuide:
           "Kiểm tra số đo dương, mã cỡ không trùng và đủ chiều dài cùng ít nhất một số đo vòng.",
@@ -268,8 +290,10 @@ export async function handle(
         {
           code: "INVALID_INPUT",
           message:
-            hints[field] ??
-            "Dữ liệu không hợp lệ. Kiểm tra lại các trường đã nhập.",
+            issue.code === "unrecognized_keys" && issue.keys.includes("slug")
+              ? "Biểu mẫu đã cũ. Hãy tải lại trang rồi thử lại."
+              : (hints[field] ??
+                "Dữ liệu không hợp lệ. Kiểm tra lại các trường đã nhập."),
         },
         400,
       );
@@ -279,8 +303,7 @@ export async function handle(
       return json(
         {
           code: "DUPLICATE",
-          message:
-            "Email, đường dẫn, mã hoặc tổ hợp màu và kích cỡ đã tồn tại.",
+          message: "Email, mã hoặc tổ hợp màu và kích cỡ đã tồn tại.",
         },
         409,
       );

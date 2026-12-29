@@ -3,7 +3,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { heading, panel, toolbar } from "../styles";
 import type { Options } from "../ProductEditor/model";
-import AddOption from "../ProductEditor/AddOption";
+import AddColor from "./AddColor";
 export default function ColorList({ initial }: { initial: Options["colors"] }) {
   const router = useRouter();
   const [added, setAdded] = useState<Options["colors"]>([]);
@@ -20,9 +20,7 @@ export default function ColorList({ initial }: { initial: Options["colors"] }) {
             Bảng màu dùng chung cho các sản phẩm trong cửa hàng.
           </p>
         </div>
-        <AddOption
-          primary
-          kind="colors"
+        <AddColor
           onAdd={(c) => {
             setAdded([c, ...added]);
             router.refresh();

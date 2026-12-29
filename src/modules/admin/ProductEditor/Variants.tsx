@@ -1,17 +1,17 @@
 import { Button } from "@/components/ui/button";
 import { field, table } from "../styles";
-import { codePattern, type Options, type Variant } from "./model";
+import { codePrefix, codePattern, type Options, type Variant } from "./model";
 
 export default function Variants({
   options,
   rows,
   change,
-  slug,
+  productName,
 }: {
   options: Options;
   rows: Variant[];
   change: (v: Variant[]) => void;
-  slug: string;
+  productName: string;
 }) {
   function patch(i: number, update: Partial<Variant>) {
     change(rows.map((r, j) => (i === j ? { ...r, ...update } : r)));
@@ -54,7 +54,11 @@ export default function Variants({
                         colorId: c.id,
                         sizeId: s.id,
                         isActive: true,
-                        sku: [slug.slice(0, 26), c.code.slice(0, 32), s.code]
+                        sku: [
+                          codePrefix(productName).slice(0, 26),
+                          c.code.slice(0, 32),
+                          s.code,
+                        ]
                           .filter(Boolean)
                           .join("-")
                           .toUpperCase(),

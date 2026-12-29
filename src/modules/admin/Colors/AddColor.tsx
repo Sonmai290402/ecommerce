@@ -1,4 +1,4 @@
-import ColorInput from "../Colors/ColorInput";
+import ColorInput from "./ColorInput";
 import { parseHex } from "@/lib/color";
 import { useState } from "react";
 import { Plus } from "lucide-react";
@@ -11,21 +11,16 @@ import {
 } from "@/components/ui/dialog";
 import { useAdminRequest, message } from "../request";
 import { field } from "../styles";
-import { codePattern, slugify, type Options } from "./model";
-const labels = { categories: "danh mục", colors: "màu sắc" };
-export default function AddOption<K extends keyof typeof labels>({
-  primary = false,
-  kind,
+import { codePattern, codePrefix, type Options } from "../ProductEditor/model";
+export default function AddColor({
   onAdd,
 }: {
-  primary?: boolean;
-  kind: K;
-  onAdd: (value: Options[K][number]) => void;
+  onAdd: (v: Options["colors"][number]) => void;
 }) {
   const [open, setOpen] = useState(false),
     [error, setError] = useState(""),
     [busy, setBusy] = useState(false);
-  const category = kind === "categories";
+
   const request = useAdminRequest();
   return (
     <Dialog
@@ -38,39 +33,34 @@ export default function AddOption<K extends keyof typeof labels>({
       }}
     >
       <DialogTrigger asChild>
-        <Button
-          type="button"
-          size={primary ? "form" : "sm"}
-          variant={primary ? "default" : "link"}
-        >
+        <Button type="button" size="form">
           <Plus />
-          Thêm {labels[kind]}
+          Thêm màu sắc
         </Button>
       </DialogTrigger>
       <DialogContent
         aria-describedby={undefined}
         className="max-h-[92dvh] overflow-y-auto bg-white font-store text-neutral-900"
       >
-        <DialogTitle>Thêm {labels[kind]}</DialogTitle>
+        <DialogTitle>Thêm màu sắc</DialogTitle>
         <form
           className="grid gap-4 text-sm"
           onSubmit={async (e) => {
             e.preventDefault();
             e.stopPropagation();
             const data = Object.fromEntries(new FormData(e.currentTarget));
-            if (!category) {
+            {
               const hex = parseHex(String(data.hex));
               if (!hex) return setError("Mã HEX chưa hợp lệ.");
               data.hex = hex;
               if (!data.code)
                 data.code =
-                  slugify(String(data.name)).slice(0, 32).toUpperCase() ||
-                  hex.slice(1);
+                  codePrefix(String(data.name)).slice(0, 32) || hex.slice(1);
             }
-            if (category && !data.slug) data.slug = slugify(String(data.name));
+
             setBusy(true);
             try {
-              onAdd(await request(kind, data));
+              onAdd(await request("colors", data));
               setOpen(false);
             } catch (err) {
               setError(message(err));
@@ -80,38 +70,26 @@ export default function AddOption<K extends keyof typeof labels>({
           }}
         >
           <label>
-            Tên {labels[kind]}
+            Tên màu sắc
             <input className={field} name="name" required maxLength={160} />
           </label>
-          {category ? (
-            <label>
-              Đường dẫn
-              <input
-                className={field}
-                name="slug"
-                placeholder="Tự tạo theo tên"
-                pattern="[a-z0-9]+(-[a-z0-9]+)*"
-                maxLength={160}
-              />
-            </label>
-          ) : (
-            <label>
-              Mã dùng cho SKU (tự tạo nếu để trống)
-              <input
-                className={field}
-                name="code"
-                pattern={codePattern}
-                placeholder="VD: TRANG"
-              />
-            </label>
-          )}
-          {!category && <ColorInput />}
+
+          <label>
+            Mã dùng cho SKU (tự tạo nếu để trống)
+            <input
+              className={field}
+              name="code"
+              pattern={codePattern}
+              placeholder="VD: TRANG"
+            />
+          </label>
+          <ColorInput />
           {error && (
             <p role="alert" className="text-primary">
               {error}
             </p>
           )}
-          <Button disabled={busy}>Lưu {labels[kind]}</Button>
+          <Button disabled={busy}>Lưu màu sắc</Button>
         </form>
       </DialogContent>
     </Dialog>

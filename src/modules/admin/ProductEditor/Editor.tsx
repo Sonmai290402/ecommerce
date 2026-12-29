@@ -7,15 +7,8 @@ import { Button } from "@/components/ui/button";
 import { heading, toolbar, panel, field } from "../styles";
 import { statusLabel } from "../Products/status";
 import { useAdminRequest, message } from "../request";
-import {
-  slugify,
-  type Product,
-  type Options,
-  type Photo,
-  type Variant,
-} from "./model";
+import { type Product, type Options, type Photo, type Variant } from "./model";
 import Guide, { readGuide } from "./Guide";
-import AddOption from "./AddOption";
 import Photos from "./Photos";
 import Variants from "./Variants";
 
@@ -32,17 +25,18 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
 const list = "/admin/products";
 export default function Editor({
   item,
-  options: initial,
+  options,
 }: {
   item: Product | null;
   options: Options;
 }) {
   const router = useRouter();
   const request = useAdminRequest();
-  const [options, setOptions] = useState(initial);
+  const assigned = new Set(item?.collections.map((c) => c.collectionId));
+  const [parent, setParent] = useState(item?.category.parent ?? "");
+  const subcategories = options.categories.filter((c) => c.parent === parent);
   const [category, setCategory] = useState(item?.categoryId ?? "");
-  const [slug, setSlug] = useState(item?.slug ?? ""),
-    [manual, setManual] = useState(!!item);
+  const [productName, setProductName] = useState(item?.name ?? "");
   const [photos, setPhotos] = useState<Photo[]>(item?.images ?? []);
   const [variants, setVariants] = useState<Variant[]>(
     () =>
@@ -98,8 +92,10 @@ export default function Editor({
           id: item?.id,
           revision: item?.updatedAt.toISOString(),
           name,
-          slug,
+
+          parent,
           categoryId: category,
+          collectionIds: data.getAll("collectionIds"),
           priceVnd: value("priceVnd"),
           material: value("material") || null,
           description: value("description") || null,
@@ -185,40 +181,50 @@ export default function Editor({
                 maxLength={160}
                 name="name"
                 defaultValue={item?.name}
-                onChange={(e) => {
-                  if (!manual) setSlug(slugify(e.target.value));
-                }}
+                onChange={(e) => setProductName(e.target.value)}
               />
             </label>
-            <div>
-              <div className="flex items-center justify-between">
-                <label htmlFor="category">Danh mục *</label>
-                <AddOption
-                  kind="categories"
-                  onAdd={(c) => {
-                    setOptions({
-                      ...options,
-                      categories: [...options.categories, c],
-                    });
-                    setCategory(c.id);
+            <div className="grid gap-3 sm:grid-cols-2">
+              <label>
+                Danh mục chính *
+                <select
+                  name="parent"
+                  required
+                  className={field}
+                  value={parent}
+                  onChange={(e) => {
+                    setParent(e.target.value);
+                    setCategory("");
                   }}
-                />
-              </div>
-              <select
-                id="category"
-                required
-                className={field}
-                value={category}
-                onChange={(e) => setCategory(e.target.value)}
-              >
-                <option value="">Chọn danh mục</option>
-                {options.categories.map((c) => (
-                  <option key={c.id} value={c.id}>
-                    {c.name}
-                    {!c.isActive && " (ẩn)"}
+                >
+                  <option value="">Chọn NAM hoặc NỮ</option>
+                  <option>NAM</option>
+                  <option>NỮ</option>
+                </select>
+              </label>
+              <label>
+                Danh mục con *
+                <select
+                  name="categoryId"
+                  required
+                  disabled={!parent}
+                  className={field}
+                  value={category}
+                  onChange={(e) => setCategory(e.target.value)}
+                >
+                  <option value="">
+                    {parent && !subcategories.length
+                      ? "Chưa có danh mục con"
+                      : "Chọn danh mục con"}
                   </option>
-                ))}
-              </select>
+                  {subcategories.map((c) => (
+                    <option key={c.id} value={c.id}>
+                      {c.name}
+                      {!c.isActive && " (ẩn)"}
+                    </option>
+                  ))}
+                </select>
+              </label>
             </div>
             <label>
               Chất liệu
@@ -243,20 +249,7 @@ export default function Editor({
                 ))}
               </select>
             </label>
-            <label>
-              Đường dẫn *
-              <input
-                className={field}
-                value={slug}
-                required
-                pattern="[a-z0-9]+(-[a-z0-9]+)*"
-                maxLength={160}
-                onChange={(e) => {
-                  setManual(true);
-                  setSlug(e.target.value);
-                }}
-              />
-            </label>
+
             <label>
               Giá bán (đ) *
               <input
@@ -279,18 +272,36 @@ export default function Editor({
             </label>
           </div>
         </Section>
+        <Section title="Bộ sưu tập">
+          <p className="mb-4 text-neutral-600">
+            Có thể chọn nhiều bộ sưu tập hoặc để trống.
+          </p>
+          <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+            {options.collections.map((c) => (
+              <label
+                key={c.id}
+                className="flex items-center gap-3 rounded-lg border border-line p-3 has-checked:border-primary has-checked:bg-red-50 has-disabled:text-neutral-400"
+              >
+                <input
+                  className="size-4 accent-primary"
+                  type="checkbox"
+                  name="collectionIds"
+                  value={c.id}
+                  defaultChecked={assigned.has(c.id)}
+                  disabled={!c.isActive && !assigned.has(c.id)}
+                />
+                {c.name}
+                {!c.isActive && " (ẩn)"}
+              </label>
+            ))}
+            {!options.collections.length && <p>Chưa có bộ sưu tập.</p>}
+          </div>
+        </Section>
         <Section title="Màu sắc và hình ảnh">
           <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
             <p>
               Chọn màu sản phẩm. Ảnh của mỗi màu dùng chung cho mọi kích cỡ.
             </p>
-            <AddOption
-              kind="colors"
-              onAdd={(c) => {
-                setOptions({ ...options, colors: [...options.colors, c] });
-                choose([...chosen, c.id]);
-              }}
-            />
           </div>
           <div className="mb-5 flex flex-wrap gap-2">
             {options.colors.map((c) => {
@@ -344,7 +355,7 @@ export default function Editor({
             options={{ ...options, colors: selected }}
             rows={variants}
             change={setVariants}
-            slug={slug}
+            productName={productName}
           />
         </Section>
         <Section title="Bảng hướng dẫn kích cỡ">

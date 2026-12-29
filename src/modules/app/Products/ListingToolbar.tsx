@@ -15,13 +15,21 @@ export function ListingHeader({
   total,
 }: Props & { total?: number }) {
   const selected = query.get("category");
-  const category = options.categories.find((c) => c.slug === selected);
+  const parent = query.get("parent");
+  const categories = options.categories.filter(
+    (c) => !parent || c.parent === parent,
+  );
+  const category = categories.find((c) => c.slug === selected);
+  const title =
+    category?.name ??
+    options.collections.find((c) => c.slug === query.get("collection"))?.name ??
+    parent;
   return (
     <>
-      <ProductBreadcrumb category={category?.name} />
+      <ProductBreadcrumb category={title ?? undefined} />
       <div className="mb-4 flex flex-wrap items-baseline gap-x-3 gap-y-1 laptop:mb-5">
         <h1 className="text-2xl leading-tight font-bold tracking-tight laptop:text-[32px]">
-          {category?.name ?? "Tất cả sản phẩm"}
+          {title ?? "Tất cả sản phẩm"}
         </h1>
         <div
           aria-live="polite"
@@ -38,21 +46,26 @@ export function ListingHeader({
         aria-label="Chọn nhanh danh mục"
         className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-4 max-laptop:[scrollbar-width:none] laptop:mx-0 laptop:flex-wrap laptop:border-b laptop:border-line laptop:px-0 laptop:pb-6"
       >
-        {[{ name: "Tất cả", slug: "" }, ...options.categories].map(
-          ({ slug, name }) => (
+        {[{ name: "Tất cả", slug: "", parent: "" }, ...categories].map(
+          ({ slug, name, parent: group }) => (
             <Button
               asChild
-              key={slug}
+              key={group + slug}
               size="auto"
               variant="plain"
               className="min-h-10 rounded-lg bg-surface px-3 text-[13px] hover:text-primary aria-[current=page]:bg-primary aria-[current=page]:text-white laptop:min-h-11 laptop:px-4 laptop:text-sm"
             >
               <Link
                 scroll={false}
-                href={href(updated(query, { category: slug }))}
+                href={href(
+                  updated(query, {
+                    category: slug,
+                    parent: group || parent || "",
+                  }),
+                )}
                 aria-current={(selected ?? "") === slug ? "page" : undefined}
               >
-                {name}
+                {!parent && group ? group + " / " + name : name}
               </Link>
             </Button>
           ),

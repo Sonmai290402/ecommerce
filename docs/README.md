@@ -1,8 +1,8 @@
 # YOLO · Hồ sơ website bán quần áo
 
-**Bản 0.6 · Đã chốt D01–D19 · Phạm vi hiện tại là nghiệp vụ bán hàng.** Xem [quy trình xây dựng và đưa website vào vận hành](product/ROADMAP.md).
+**Bản 0.8 · Đã chốt D01–D21 · Phạm vi hiện tại là nghiệp vụ bán hàng.** Xem [quy trình xây dựng và đưa website vào vận hành](product/ROADMAP.md).
 
-**Next.js** phục vụ giao diện và API. **NestJS** quản lý dịch vụ trong cùng tiến trình. **Prisma ORM** truy cập PostgreSQL. Đã có schema và migration cho 17 bảng, dữ liệu mẫu, xác thực, phân quyền, quản lý danh mục, sản phẩm, biến thể, tồn kho, tìm kiếm, lọc và giỏ hàng. Xem [hướng dẫn chạy](../README.md).
+**Next.js** phục vụ giao diện và API. **NestJS** quản lý dịch vụ trong cùng tiến trình. **Prisma ORM** truy cập PostgreSQL. Đã có schema và migration cho 20 bảng, dữ liệu mẫu, xác thực, phân quyền, quản lý danh mục, sản phẩm, biến thể, tồn kho, tìm kiếm, lọc và giỏ hàng. Xem [hướng dẫn chạy](../README.md).
 
 **Ngôn ngữ đã chốt.** Toàn bộ website chỉ dùng tiếng Việt, bao gồm cửa hàng, khu vực tài khoản và trang quản trị. Xem [phạm vi ngôn ngữ](product/PRD.md).
 
@@ -40,6 +40,10 @@ Chi tiết và tác động của từng lựa chọn nằm tại [mục 1 của
 **D18 · Một ứng dụng duy nhất.** pnpm workspace chỉ có package gốc. Các API nằm trong Next.js App Router và sử dụng dịch vụ NestJS bên trong máy chủ Next.js. Xem [kiến trúc](architecture/SYSTEM_ARCHITECTURE.md).
 
 **D19 · Màu, ảnh và cỡ.** Quản trị viên thêm màu bằng bảng chọn hoặc mã HEX. Mỗi màu đang bán có ảnh riêng dùng chung cho các cỡ S, M, L, XL, XXL. Không tạo cỡ khác. Áp dụng cho F07, F08, BR01 và T27.
+
+**D20 · Danh mục và bộ sưu tập.** Hai nhóm cố định NAM và NỮ. Sản phẩm có đúng một danh mục con và có thể thuộc nhiều bộ sưu tập độc lập hoặc không thuộc bộ nào. Xem F01, F07, BR01 và T28.
+
+**D21 · Đường dẫn tự động.** Máy chủ tạo đường dẫn khi thêm sản phẩm, danh mục con hoặc bộ sưu tập. Biểu mẫu quản trị không yêu cầu nhập hoặc chỉnh sửa đường dẫn. Xem F07, BR01 và T30.
 
 ## Thứ tự đọc
 
