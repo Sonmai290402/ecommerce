@@ -1,3 +1,4 @@
+import { toast } from "sonner";
 import { useState } from "react";
 import { Input } from "@/components/ui/input";
 import { price } from "@/lib/format";
@@ -35,7 +36,13 @@ export function PriceFilter({
     else setPending({ ...values, ...changes });
   };
   function commit() {
-    if (!pending || invalid) return;
+    if (invalid) {
+      toast.error("Giá tối đa phải lớn hơn hoặc bằng giá tối thiểu.", {
+        id: "price-range",
+      });
+      return;
+    }
+    if (!pending) return;
     change(pending);
     setPending(null);
   }
@@ -96,11 +103,6 @@ export function PriceFilter({
           </label>
         ))}
       </div>
-      {invalid && (
-        <p role="alert" className="mt-2 text-xs text-primary">
-          Giá tối đa phải lớn hơn hoặc bằng giá tối thiểu.
-        </p>
-      )}
     </>
   );
 }

@@ -1,3 +1,5 @@
+import { toast } from "sonner";
+import { showInvalidField } from "@/components/notifications";
 import ColorInput from "./ColorInput";
 import { parseHex } from "@/lib/color";
 import { useState } from "react";
@@ -11,14 +13,13 @@ import {
 } from "@/components/ui/dialog";
 import { useAdminRequest, message } from "../request";
 import { field } from "../styles";
-import { codePattern, codePrefix, type Options } from "../ProductEditor/model";
+import { codePrefix, type Options } from "../ProductEditor/model";
 export default function AddColor({
   onAdd,
 }: {
   onAdd: (v: Options["colors"][number]) => void;
 }) {
   const [open, setOpen] = useState(false),
-    [error, setError] = useState(""),
     [busy, setBusy] = useState(false);
 
   const request = useAdminRequest();
@@ -28,7 +29,6 @@ export default function AddColor({
       onOpenChange={(v) => {
         if (!busy) {
           setOpen(v);
-          setError("");
         }
       }}
     >
@@ -44,6 +44,7 @@ export default function AddColor({
       >
         <DialogTitle>Thêm màu sắc</DialogTitle>
         <form
+          onInvalid={showInvalidField}
           className="grid gap-4 text-sm"
           onSubmit={async (e) => {
             e.preventDefault();
@@ -51,19 +52,19 @@ export default function AddColor({
             const data = Object.fromEntries(new FormData(e.currentTarget));
             {
               const hex = parseHex(String(data.hex));
-              if (!hex) return setError("Mã HEX chưa hợp lệ.");
+              if (!hex) return toast.error("Mã HEX chưa hợp lệ.");
               data.hex = hex;
-              if (!data.code)
-                data.code =
-                  codePrefix(String(data.name)).slice(0, 32) || hex.slice(1);
+              data.code =
+                codePrefix(String(data.name)).slice(0, 32) || hex.slice(1);
             }
 
             setBusy(true);
             try {
               onAdd(await request("colors", data));
+              toast.success("Đã thêm màu sắc.");
               setOpen(false);
             } catch (err) {
-              setError(message(err));
+              toast.error(message(err));
             } finally {
               setBusy(false);
             }
@@ -74,21 +75,8 @@ export default function AddColor({
             <input className={field} name="name" required maxLength={160} />
           </label>
 
-          <label>
-            Mã dùng cho SKU (tự tạo nếu để trống)
-            <input
-              className={field}
-              name="code"
-              pattern={codePattern}
-              placeholder="VD: TRANG"
-            />
-          </label>
           <ColorInput />
-          {error && (
-            <p role="alert" className="text-primary">
-              {error}
-            </p>
-          )}
+
           <Button disabled={busy}>Lưu màu sắc</Button>
         </form>
       </DialogContent>

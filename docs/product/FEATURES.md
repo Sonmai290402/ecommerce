@@ -7,7 +7,7 @@
 | Mã | Chức năng | Kết quả mong đợi |
 |---|---|---|
 | F01 | Trang chủ và danh mục | Khách đi từ danh mục đến sản phẩm đang bán, tìm theo tên, lọc nhóm NAM hoặc NỮ, danh mục con, bộ sưu tập, màu, size, khoảng giá, tình trạng còn hàng và sắp xếp giá |
-| F02 | Chi tiết sản phẩm | Chọn màu đổi bộ ảnh. Chọn size cập nhật tồn và nút mua, giữ nguyên giá sản phẩm. Có chất liệu, mô tả, bảng size và chính sách |
+| F02 | Chi tiết sản phẩm | Chọn màu đổi bộ ảnh. Chọn size cập nhật tồn và nút mua, giữ nguyên giá sản phẩm. Có chất liệu, mô tả và chính sách |
 | F03 | Tài khoản | Đăng ký, đăng nhập email/mật khẩu, đăng xuất, xem và sửa tên, số điện thoại. Có luồng đặt lại mật khẩu qua email |
 | F04 | Giỏ hàng | Thêm, đổi số lượng và xóa theo SKU. Gộp giỏ khi đăng nhập, báo mặt hàng đã ẩn, hết hàng hoặc đổi giá |
 | F05 | Đặt hàng | Nhập người nhận, điện thoại, địa chỉ, ghi chú. Xem từng dòng hàng, phí giao và tổng tiền trước khi xác nhận COD |
@@ -17,8 +17,8 @@
 
 | Mã | Chức năng | Kết quả mong đợi |
 |---|---|---|
-| F07 | Danh mục và sản phẩm | Tạo, sửa, ẩn danh mục con, bộ sưu tập và sản phẩm. Xóa danh mục con trống. Máy chủ tự tạo đường dẫn khi thêm sản phẩm, danh mục con và bộ sưu tập. Khi lưu sản phẩm, bắt buộc chọn NAM hoặc NỮ rồi chọn một danh mục con thuộc nhóm đó. Có thể chọn nhiều bộ sưu tập. Thêm màu bằng bảng chọn hoặc mã HEX có xem trước. Quản lý giá chung, mô tả, bảng số đo, ảnh và thứ tự ảnh riêng từng màu |
-| F08 | Biến thể và tồn | Tạo SKU theo màu và cỡ S, M, L, XL, XXL. Nhập hoặc điều chỉnh số lượng có lý do, xem lịch sử theo SKU |
+| F07 | Danh mục và sản phẩm | Tạo, sửa, ẩn danh mục con, bộ sưu tập và sản phẩm. Xóa danh mục con trống. Máy chủ tự tạo đường dẫn khi thêm sản phẩm, danh mục con và bộ sưu tập. Khi lưu sản phẩm, bắt buộc chọn NAM hoặc NỮ rồi chọn một danh mục con thuộc nhóm đó. Có thể chọn nhiều bộ sưu tập. Thêm màu bằng bảng chọn hoặc mã HEX có xem trước. Quản lý giá chung, mô tả, ảnh và thứ tự ảnh riêng từng màu |
+| F08 | Biến thể và tồn | Máy chủ tự cấp SKU cho từng tổ hợp sản phẩm, màu và cỡ S, M, L, XL, XXL. Nhập hoặc điều chỉnh số lượng có lý do, xem lịch sử theo SKU |
 | F09 | Xử lý đơn | Tìm mã đơn, lọc theo ngày và trạng thái, xem người nhận, xác nhận, giao hàng, ghi nhận COD hoặc hàng hoàn |
 | F10 | Tổng quan | Xem số đơn chờ xử lý, SKU hết hàng và tổng tiền COD đã thu trong khoảng ngày |
 

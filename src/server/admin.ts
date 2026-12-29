@@ -1,3 +1,4 @@
+import { randomBytes } from "node:crypto";
 import { newSlug } from "./slug";
 import { SIZES } from "../lib/sizes";
 import { z } from "zod";
@@ -58,11 +59,20 @@ const image = z.strictObject({
   sortOrder,
 });
 const variant = z.strictObject({
-  sku: code,
   colorId: id,
   sizeId: id,
   isActive: z.boolean().optional(),
 });
+function createVariant(
+  tx: Prisma.TransactionClient,
+  productId: string,
+  data: z.infer<typeof variant>,
+) {
+  const sku = "YOLO-" + randomBytes(10).toString("hex").toUpperCase();
+  return tx.productVariant.create({
+    data: { ...data, productId, sku, inventory: { create: {} } },
+  });
+}
 const status = z.enum(["ACTIVE", "HIDDEN", "DRAFT"]);
 const editor = product.extend({
   parent: category.shape.parent,
@@ -73,7 +83,7 @@ const editor = product.extend({
   id: id.optional(),
   revision: z.iso.datetime().optional(),
   status,
-  sizeGuide: guide.nullable(),
+  sizeGuide: guide.nullish(),
   variants: z.array(variant.extend({ isActive: z.boolean() })),
   images: z.array(
     image.omit({ sortOrder: true }).extend({ id: id.optional() }),
@@ -333,12 +343,12 @@ export class AdminService {
   ) {
     const current = await tx.product.findUniqueOrThrow({
       where: { id: productId },
-      select: { status: true, categoryId: true, sizeGuide: true },
+      select: { status: true, categoryId: true },
     });
     if (current.status === "ACTIVE") {
       const active = await tx.productVariant.findMany({
         where: { productId, isActive: true },
-        select: { colorId: true, size: { select: { code: true } } },
+        select: { colorId: true },
       });
       if (
         !(await tx.category.count({
@@ -356,14 +366,6 @@ export class AdminService {
       });
       if (active.some((v) => !photos.some((p) => p.colorId === v.colorId)))
         invalid("Mỗi màu đang bán cần ít nhất một ảnh riêng.");
-      const parsed = guide.safeParse(current.sizeGuide);
-      if (
-        !parsed.success ||
-        active.some(
-          (v) => !parsed.data.rows.some((r) => r.size === v.size.code),
-        )
-      )
-        invalid("Cần bảng số đo cho từng kích cỡ đang bán.");
     }
   }
 
@@ -385,8 +387,6 @@ export class AdminService {
       parent,
       ...data
     } = editor.parse(payload);
-    if (data.status === "ACTIVE" && !sizeGuide)
-      invalid("Cần bảng số đo trước khi mở bán.");
     const colors = new Set(variants.map((v) => v.colorId));
     if (!colors.size) invalid("Hãy chọn màu và kích cỡ sản phẩm.");
     if (images.some((p) => !colors.has(p.colorId)))
@@ -415,7 +415,7 @@ export class AdminService {
             invalid(
               "Danh mục con không thuộc nhóm đã chọn. Hãy chọn lại danh mục.",
             );
-          const fields = { ...data, sizeGuide: sizeGuide ?? Prisma.DbNull };
+          const fields = { ...data, sizeGuide: sizeGuide ?? undefined };
           if (productId && !revision)
             invalid("Thiếu phiên bản sản phẩm. Hãy tải lại trang.");
           const saved = productId
@@ -480,17 +480,12 @@ export class AdminService {
               (r) => r.colorId === v.colorId && r.sizeId === v.sizeId,
             );
             if (row) {
-              if (row.sku !== v.sku)
-                invalid("Không thể thay đổi mã SKU đã tạo.");
               if (row.isActive !== v.isActive)
                 await tx.productVariant.update({
                   where: { id: row.id },
                   data: { isActive: v.isActive },
                 });
-            } else
-              await tx.productVariant.create({
-                data: { ...where, ...v, inventory: { create: {} } },
-              });
+            } else await createVariant(tx, where.productId, v);
           }
           if (existing.some((v) => !seen.has(v.colorId + ":" + v.sizeId)))
             invalid("Hãy ngừng bán thay vì xóa biến thể đã lưu.");
@@ -536,10 +531,6 @@ export class AdminService {
       .extend({ status: status.optional() })
       .parse(body);
     return this.change(key, async (tx) => {
-      if (data.status === "ACTIVE" && !data.sizeGuide) {
-        const old = await tx.product.findUniqueOrThrow({ where: { id: key } });
-        if (!old.sizeGuide) invalid("Hãy lưu bảng số đo trước khi mở bán.");
-      }
       return tx.product.update({ where: { id: key }, data });
     });
   }
@@ -548,9 +539,7 @@ export class AdminService {
     const data = variant.parse(body);
     return this.change(productId, async (tx) => {
       await this.checkSizes(tx, [data.sizeId]);
-      return tx.productVariant.create({
-        data: { ...data, productId, inventory: { create: {} } },
-      });
+      return createVariant(tx, productId, data);
     });
   }
   async toggle(actor: Account, key: string, body: unknown) {

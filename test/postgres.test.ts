@@ -24,7 +24,7 @@ test("Danh mục mẫu, sổ kho và các ràng buộc PostgreSQL", { skip: !url
     assert.equal((await catalog.find("ao-thun-gan"))?.variants[0].availableQty, 0);
     assert.equal(await catalog.find("khong-ton-tai"), null);
     assert.doesNotThrow(() => JSON.stringify(item));
-    const white = item.variants.find((v) => v.sku === "AT001-WHT-M")!;
+    const white = item.variants.find((v) => v.color.code === "WHT" && v.size.code === "M")!;
     assert.equal(white.availableQty, 3);
     const movements = await db.inventoryMovement.findMany({ where: { variantId: white.id } });
     assert.deepEqual(movements.map((m) => m.delta), [3]);
@@ -58,7 +58,7 @@ test("Danh mục mẫu, sổ kho và các ràng buộc PostgreSQL", { skip: !url
       VALUES ($1,$2,$3,'AT001-WHT-M','Áo thun Cotton','Trắng','M',350000,1)`, [line, order, white.id]);
     const movement = `INSERT INTO inventory_movements(id,variant_id,order_item_id,actor_id,delta,kind)
       VALUES ($1,$2,$3,$4,1,$5)`;
-    const black = item.variants.find((v) => v.sku === "AT001-BLK-L")!;
+    const black = item.variants.find((v) => v.color.code === "BLK" && v.size.code === "L")!;
     await reject("UPDATE order_items SET restocked_qty=2 WHERE id=$1", [line]);
     // PostgreSQL phân loại lỗi RESTRICT riêng ở một số phiên bản.
     await reject("DELETE FROM product_variants WHERE id=$1", [white.id], /^(23001|23503)$/);

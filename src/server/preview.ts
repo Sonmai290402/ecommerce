@@ -11,7 +11,6 @@ const products: Product[] = samples.map(({ variants, ...data }, index) => {
   const id = previewId(index + 1);
   const choices = variants.map((variant, i) => ({
     id: previewId((index + 1) * 100 + i),
-    sku: variant.sku,
     color: {
       id: previewId(1000 + i + index * 100),
       code: variant.color,

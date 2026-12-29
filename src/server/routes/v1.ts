@@ -282,7 +282,6 @@ export async function handle(
         priceVnd: "Nhập giá nguyên dương bằng đồng.",
         sizeGuide:
           "Kiểm tra số đo dương, mã cỡ không trùng và đủ chiều dài cùng ít nhất một số đo vòng.",
-        sku: "Kiểm tra mã SKU. Chỉ dùng chữ không dấu, số, dấu chấm, gạch dưới hoặc gạch ngang.",
         reason: "Nhập lý do thay đổi tồn kho.",
         delta: "Nhập số nguyên khác 0.",
       };

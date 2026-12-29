@@ -5,10 +5,10 @@ Các quy tắc dưới đây áp dụng theo [D01–D07 và D11–D17](../README
 ## BR01 · Sản phẩm và biến thể
 
 - D21 · Tự tạo đường dẫn từ tên sản phẩm, danh mục con và bộ sưu tập khi tạo mới. Chuyển chữ thường, bỏ dấu tiếng Việt, thay cụm ký tự phân cách bằng dấu gạch ngang. Nếu trùng trong cùng loại, thêm `-2`, `-3`… Giữ nguyên đường dẫn khi đổi tên để liên kết cũ vẫn hoạt động.
-- Mỗi sản phẩm thuộc một danh mục con của NAM hoặc NỮ. Có thể chọn từ 0 đến nhiều bộ sưu tập, độc lập với danh mục. Ẩn bộ sưu tập giữ nguyên các liên kết và không làm ẩn sản phẩm. Ẩn danh mục con ẩn tất cả sản phẩm thuộc danh mục đó. ADMIN chỉ được xóa danh mục con trống, kể cả khi mọi sản phẩm liên kết đều đang ẩn hoặc ở dạng nháp thì vẫn phải giữ danh mục. Các mẫu dùng chung danh sách màu và kích cỡ, nhưng mỗi mẫu có bảng số đo riêng.
+- Mỗi sản phẩm thuộc một danh mục con của NAM hoặc NỮ. Có thể chọn từ 0 đến nhiều bộ sưu tập, độc lập với danh mục. Ẩn bộ sưu tập giữ nguyên các liên kết và không làm ẩn sản phẩm. Ẩn danh mục con ẩn tất cả sản phẩm thuộc danh mục đó. ADMIN chỉ được xóa danh mục con trống, kể cả khi mọi sản phẩm liên kết đều đang ẩn hoặc ở dạng nháp thì vẫn phải giữ danh mục. Các mẫu dùng chung danh sách màu và kích cỡ. Theo D22, tạm ẩn hướng dẫn kích cỡ dùng chung. Tạo, sửa và mở bán không yêu cầu số đo.
 - Sản phẩm là mẫu thiết kế. SKU là mã hàng có thể bán, tương ứng với đúng một tổ hợp sản phẩm, màu, size. Chỉ chọn S, M, L, XL, XXL. SKU cũ ngoài danh sách được giữ để tra cứu.
-- Mã SKU duy nhất. Không tái sử dụng mã đã bán cho màu hoặc size khác. Giá được lưu một lần trên sản phẩm, dùng chung cho mọi màu và kích cỡ và phải lớn hơn 0 khi mở bán.
-- Chỉ công khai khi danh mục và sản phẩm đang hiển thị, mỗi màu đang bán có ít nhất một ảnh riêng dùng chung cho mọi cỡ của màu đó, có bảng số đo và ít nhất một SKU đang bán. Khi hết toàn bộ tồn, giữ trang chi tiết với nhãn “Hết hàng”.
+- Máy chủ tự cấp SKU duy nhất cho mỗi biến thể mới. Đổi tên sản phẩm hay đổi trạng thái bán vẫn giữ SKU cũ. Không tái sử dụng mã đã bán cho màu hoặc size khác. Giá được lưu một lần trên sản phẩm, dùng chung cho mọi màu và kích cỡ và phải lớn hơn 0 khi mở bán.
+- Chỉ công khai khi danh mục và sản phẩm đang hiển thị, mỗi màu đang bán có ít nhất một ảnh riêng dùng chung cho mọi cỡ của màu đó và ít nhất một SKU đang bán. Khi hết toàn bộ tồn, giữ trang chi tiết với nhãn “Hết hàng”.
 - Ẩn sản phẩm sẽ ngăn thêm vào giỏ và đặt mới. Đơn cũ vẫn hiển thị nội dung tại thời điểm mua.
 
 ## BR02 · Lọc sản phẩm

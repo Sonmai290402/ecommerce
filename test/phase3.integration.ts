@@ -7,8 +7,13 @@ import type { Product } from "../src/server/catalog";
 test("Mốc 3 · Tìm kiếm, biến thể và giỏ hàng", async (t) => {
   const { call, request, getCookie, api, origin, db } = await startStore(t);
   const product: Product = await call(200, "products/ao-thun-cotton");
-  const white = product.variants.find((v) => v.sku === "AT001-WHT-M")!;
-  const black = product.variants.find((v) => v.sku === "AT001-BLK-L")!;
+  const white = product.variants.find(
+    (v) => v.color.code === "WHT" && v.size.code === "M",
+  )!;
+  const black = product.variants.find(
+    (v) => v.color.code === "BLK" && v.size.code === "L",
+  )!;
+  assert.ok(product.variants.every((v) => !("sku" in v)));
   const variantId = white.id;
   const path = "cart/items/" + variantId;
   const line = { variantId, quantity: 1, seenPriceVnd: product.priceVnd };

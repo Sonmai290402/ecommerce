@@ -1,4 +1,6 @@
 "use client";
+import { toast } from "sonner";
+import { showInvalidField, useConfirmAction } from "@/components/notifications";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import AddCategory from "./AddCategory";
@@ -22,53 +24,53 @@ export default function Manager({
   rows: Row[];
   kind: "categories" | "collections";
 }) {
+  const { confirmAction, confirmDialog } = useConfirmAction();
   const category = kind === "categories";
   const label = category ? "danh mục con" : "bộ sưu tập";
   const [editing, setEditing] = useState<Row | null | undefined>();
-  const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [parent, setParent] = useState("NAM");
   const request = useAdminRequest(),
     router = useRouter();
   function open(row: Row | null) {
     setEditing(row);
-    setError("");
   }
   async function save(data: object, row?: Row | null) {
     setBusy(true);
-    setError("");
     try {
       await request(
         (category ? "subcategories" : kind) + (row ? "/" + row.id : ""),
         data,
         row ? "PATCH" : "POST",
       );
+      toast.success("Đã lưu " + label + ".");
       setEditing(undefined);
       router.refresh();
     } catch (e) {
-      setError(message(e));
+      toast.error(message(e));
     } finally {
       setBusy(false);
     }
   }
   async function remove(row: Row) {
     if (
-      !window.confirm(
+      !(await confirmAction(
         "Xóa vĩnh viễn danh mục con “" +
           row.name +
           "” thuộc " +
           row.parent +
           "?",
-      )
+        "Xóa danh mục",
+      ))
     )
       return;
     setBusy(true);
-    setError("");
     try {
       await request("subcategories/" + row.id, {}, "DELETE");
+      toast.success("Đã xóa danh mục con “" + row.name + "”.");
       router.refresh();
     } catch (e) {
-      setError(message(e));
+      toast.error(message(e));
     } finally {
       setBusy(false);
     }
@@ -76,6 +78,7 @@ export default function Manager({
   const visible = rows.filter((r) => !category || r.parent === parent);
   return (
     <div className="space-y-6">
+      {confirmDialog}
       <div className={toolbar}>
         <div>
           <h1 className={heading}>{"Quản lý " + label}</h1>
@@ -107,11 +110,7 @@ export default function Manager({
           ))}
         </div>
       )}
-      {editing === undefined && error && (
-        <p role="alert" className="text-primary">
-          {error}
-        </p>
-      )}
+
       <section className={panel + " overflow-x-auto"}>
         <table className={table}>
           <thead>
@@ -157,10 +156,10 @@ export default function Manager({
                       variant="outline"
                       size="sm"
                       disabled={busy}
-                      onClick={() => {
+                      onClick={async () => {
                         if (
                           !r.isActive ||
-                          confirm(
+                          (await confirmAction(
                             "Ẩn " +
                               label +
                               " “" +
@@ -168,7 +167,8 @@ export default function Manager({
                               "”" +
                               (category ? " và các sản phẩm bên trong" : "") +
                               "?",
-                          )
+                            "Ẩn " + label,
+                          ))
                         )
                           void save({ isActive: !r.isActive }, r);
                       }}
@@ -209,7 +209,6 @@ export default function Manager({
         onOpenChange={(v) => {
           if (!v && !busy) {
             setEditing(undefined);
-            setError("");
           }
         }}
       >
@@ -221,6 +220,7 @@ export default function Manager({
             {editing ? "Chỉnh sửa" : "Thêm"} {label}
           </DialogTitle>
           <form
+            onInvalid={showInvalidField}
             className="grid gap-4 text-sm [&_label]:grid [&_label]:gap-2"
             onSubmit={async (e) => {
               e.preventDefault();
@@ -253,11 +253,6 @@ export default function Manager({
               />
             </label>
 
-            {error && (
-              <p role="alert" className="text-primary">
-                {error}
-              </p>
-            )}
             <div className="flex justify-end gap-2">
               <Button
                 type="button"
@@ -265,7 +260,6 @@ export default function Manager({
                 variant="outline"
                 onClick={() => {
                   setEditing(undefined);
-                  setError("");
                 }}
               >
                 Hủy

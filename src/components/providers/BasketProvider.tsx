@@ -1,4 +1,5 @@
 "use client";
+import { toast } from "sonner";
 import {
   createContext,
   useContext,
@@ -164,17 +165,19 @@ export function BasketProvider({ children }: { children: ReactNode }) {
         current.current = next;
         setState(next);
         setError("");
+        if (remove) toast.success("Đã xóa sản phẩm khỏi giỏ hàng.");
         return true;
       } catch (e) {
         if (!input) {
           current.current = { owner: null };
           setState(current.current);
         }
-        setError(
+        const reason =
           e instanceof CartError
             ? e.message
-            : "Chưa thể đồng bộ giỏ. Kiểm tra kết nối và quyền lưu trữ của trình duyệt.",
-        );
+            : "Chưa thể đồng bộ giỏ. Kiểm tra kết nối và quyền lưu trữ của trình duyệt.";
+        setError(reason);
+        toast.error(reason, { id: "cart-error" });
         return false;
       } finally {
         setBusy(false);

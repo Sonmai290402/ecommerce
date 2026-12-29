@@ -25,14 +25,14 @@ Các thông số dưới đây lấy từ bản xuất quy chuẩn giao diện c
 |---|---|
 | `/` | Điểm vào danh mục, ảnh đại diện và sản phẩm đang bán. Ô tìm kiếm dễ thấy |
 | `/products` | Lưới sản phẩm, tổng kết quả, lọc và sắp xếp. Giữ điều kiện trong URL khi quay lại |
-| `/products/[slug]` | Album ảnh, tên, giá, màu, size, bảng size, chất liệu, chính sách và nút thêm giỏ |
+| `/products/[slug]` | Album ảnh, tên, giá, màu, size, chất liệu, chính sách và nút thêm giỏ |
 | `/cart` | Ảnh đúng màu, tên, size, số lượng, giá, xóa, tạm tính và bước tiếp theo |
 | `/login`, `/register`, `/forgot-password`, `/reset-password` | Đăng nhập, đăng ký và đặt lại mật khẩu. Quay về giỏ sau khi đăng nhập từ bước mua |
 | `/checkout` | Người nhận, địa chỉ, ghi chú, chi tiết tiền và nút “Đặt hàng COD” |
 | `/account`, `/account/orders`, `/account/orders/[code]` | Hồ sơ, lịch sử, chi tiết, trạng thái giao và điều kiện hủy. Sau đặt hàng mở chi tiết kèm xác nhận |
 | `/policies/shipping`, `/policies/returns` | Chính sách và thông tin liên hệ đã được cửa hàng duyệt |
 | `/admin` | Đơn cần xử lý, SKU hết hàng và tổng COD đã thu |
-| `/admin/categories`, `/admin/products`, `/admin/products/new`, `/admin/products/[id]` | Quản lý danh mục, thông tin mẫu áo, ảnh theo màu, bảng size và ma trận biến thể |
+| `/admin/categories`, `/admin/products`, `/admin/products/new`, `/admin/products/[id]` | Quản lý danh mục, thông tin mẫu áo, ảnh theo màu và ma trận biến thể |
 | `/admin/inventory` | Tìm SKU, xem số có thể bán, điều chỉnh có lý do và xem lịch sử |
 | `/admin/orders`, `/admin/orders/[code]` | Lọc, xem chi tiết, thao tác hợp lệ theo trạng thái và ghi số hàng hoàn thực nhận |
 
@@ -44,7 +44,7 @@ Hiển thị giá chung ngay cả khi chưa chọn biến thể. Đổi màu ho�
 
 | Tình huống | Phản hồi giao diện |
 |---|---|
-| Chưa chọn đủ màu và size | Cho xem bảng size, ghi rõ lựa chọn còn thiếu trước khi thêm giỏ |
+| Chưa chọn đủ màu và size | Ghi rõ lựa chọn còn thiếu trước khi thêm giỏ |
 | Đổi màu khiến size cũ không tồn tại | Xóa lựa chọn size, cập nhật ảnh, mời chọn lại. Không tự đổi sang size gần nhất |
 | Biến thể có nhưng hết | Giữ tên size, đánh dấu hết hàng và vô hiệu hóa mua |
 | Giỏ có sản phẩm đổi giá | Hiện giá cũ, giá mới và tổng mới để người mua xác nhận lại |
@@ -56,7 +56,7 @@ Hiển thị giá chung ngay cả khi chưa chọn biến thể. Đổi màu ho�
 - Trạng thái lỗi hoặc hết hàng luôn có chữ đi kèm. Đảm bảo người dùng phân biệt được lựa chọn khi không nhận biết màu sắc.
 - Ảnh thẻ sản phẩm tỷ lệ 4:5, giữ thứ tự khung ảnh khi tải. Mỗi ảnh có mô tả nội dung và màu. Miếng chọn màu kèm tên, trạng thái chọn nhìn thấy được bằng bàn phím.
 - Dùng font hỗ trợ đầy đủ dấu tiếng Việt. Đề xuất chữ nội dung 16 px, khoảng cách theo bội số 4 px, nút thao tác chính cao tối thiểu 44 px.
-- Hiển thị tiền theo dạng 350.000 đ, không có phần thập phân. Ghi rõ đơn vị cm trên bảng size và phân biệt số đo cơ thể với số đo quần áo.
+- Hiển thị tiền theo dạng 350.000 đ, không có phần thập phân. Tạm ẩn hướng dẫn kích cỡ dùng chung (D22).
 - Ưu tiên hai cột sản phẩm trên điện thoại và bốn cột trên màn hình rộng khi đủ chỗ. Kiểm tra tên dài, ảnh lỗi, bàn phím mở và nút đặt hàng ở chiều rộng 360 px.
 
 ## Trang quản trị

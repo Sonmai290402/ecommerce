@@ -11,7 +11,7 @@ PostgreSQL trên Neon · 20 bảng · 24 khóa ngoại · 6 kiểu liệt kê
 | Phạm vi | Quyết định | Tác động |
 |---|---|---|
 | D11 · Tài khoản | Một vai trò trên mỗi tài khoản. Khách vãng lai chỉ lưu giỏ trong trình duyệt trên thiết bị | Không cần bảng phân quyền nhiều vai trò. Nhân viên xử lý đơn theo BR08 |
-| D12 · Danh mục | Một sản phẩm thuộc một danh mục. Màu và kích cỡ dùng chung. Bảng số đo riêng từng mẫu lưu JSONB | Nếu cần một mẫu xuất hiện trong nhiều danh mục, thay khóa danh mục bằng bảng nối |
+| D12 · Danh mục | Một sản phẩm thuộc một danh mục. Màu và kích cỡ dùng chung. D22 giữ JSONB cũ nếu có | Nếu cần một mẫu xuất hiện trong nhiều danh mục, thay khóa danh mục bằng bảng nối |
 | D13 · Giá và tồn | Giá đặt tại sản phẩm. SKU xác định màu và kích cỡ. Mỗi SKU có một số dư và một sổ biến động | Thay giá một lần cho mọi SKU. Số lượng vẫn độc lập |
 | D14 · Phí giao | Cấu hình cố định ở máy chủ, mẫu 30.000 đ. Ghi phí thực tế vào đơn | Đổi phí qua cấu hình. Chưa có màn hình chỉnh phí hay bảng cấu hình |
 | D15 · Đơn COD | Lưu một địa chỉ dạng văn bản, thông tin người nhận và bản sao từng mặt hàng. Một lần ghi nhận thu đủ khi giao thành công | Đơn cũ độc lập với hồ sơ và bảng giá. Chưa cần bảng thanh toán hoặc sổ địa chỉ |
@@ -54,7 +54,7 @@ erDiagram
 
 - Mỗi dòng mô tả một trường PostgreSQL. PK là khóa chính, FK là khóa ngoại. Cột “Trống” cho biết có cho phép NULL. Dấu — nghĩa là không có mặc định hay khóa riêng. Cột tùy chọn mặc định NULL. Các giá trị mặc định khác được ghi trực tiếp. UUID do máy chủ tạo khi thêm mới, trừ khóa dùng chung của bảng tồn.
 - FK ghi rõ bảng đích và hành vi ON DELETE. Tất cả dùng ON UPDATE RESTRICT. CASCADE chỉ dùng cho dữ liệu phụ thuộc tạm thời. Với các liên kết khác, RESTRICT chặn xóa bản ghi đang được tham chiếu.
-- Mọi trường text có giá trị phải thỏa `btrim(cột) <> ''`. Máy chủ sinh slug duy nhất trong từng bảng khi tạo mới theo D21. Chuẩn hóa slug thành chữ thường, mã SKU, màu và cỡ thành chữ hoa trước khi ghi, kiểm tra dạng chuẩn ở DB. Lưu điện thoại dạng chuỗi. Không lưu mật khẩu hay mã phiên gốc.
+- Mọi trường text có giá trị phải thỏa `btrim(cột) <> ''`. Theo D23, máy chủ tự cấp `product_variants.sku` khi tạo biến thể và giữ nguyên mã khi sửa. Máy chủ sinh slug duy nhất trong từng bảng khi tạo mới theo D21. Chuẩn hóa slug thành chữ thường, mã SKU, màu và cỡ thành chữ hoa trước khi ghi, kiểm tra dạng chuẩn ở DB. Lưu điện thoại dạng chuỗi. Không lưu mật khẩu hay mã phiên gốc.
 - Tiền là số nguyên đồng, qua JSON dùng chuỗi chữ số. Ghi thời điểm bằng timestamptz, hiển thị theo giờ Việt Nam. Dịch vụ gán lại updated_at mỗi khi sửa. Các chỉ mục liệt kê dưới bảng là đề xuất ngoài PK và UNIQUE.
 
 | Kiểu | Giá trị hợp lệ |
@@ -147,11 +147,11 @@ F01, F02, F07 · D04
 | `material` | text | Có | — | Chất liệu |
 | `size_guide` | jsonb | Có | — | CHECK jsonb_typeof(size_guide) = 'object' khi có |
 | `price_vnd` | bigint | Không | — | CHECK price_vnd > 0, giá duy nhất cho mọi SKU |
-| `status` | product_status | Không | DRAFT | CHECK status <> 'ACTIVE' OR size_guide IS NOT NULL |
+| `status` | product_status | Không | DRAFT | Không yêu cầu số đo khi mở bán (D22) |
 | `created_at` | timestamptz | Không | now() | Thời điểm tạo |
 | `updated_at` | timestamptz | Không | now() | Lần cập nhật cuối |
 
-Chỉ mục (category_id, status, price_vnd, id). Mẫu nháp vẫn cần giá. Khi mở bán, kiểm tra danh mục, ảnh, bảng kích cỡ và SKU đang bán theo BR01.
+Chỉ mục (category_id, status, price_vnd, id). Mẫu nháp vẫn cần giá. Khi mở bán, kiểm tra danh mục, ảnh và SKU đang bán theo BR01.
 
 ### 3.6. Màu sắc · `colors`
 
@@ -354,7 +354,7 @@ F08, F09 · BR05
 
 UNIQUE (order_item_id, kind) với NULL mặc định phân biệt, cho phép nhiều dòng thủ công. Chỉ mục (variant_id, created_at DESC, id). Chỉ ghi thêm. Xem khóa ghép và điều kiện dấu ở phần 4.
 
-Ví dụ cho `products.size_guide` theo số đo áo. API kiểm tra đơn vị, tên kích cỡ, số đo dương và sự tương ứng với các cỡ đang bán khi công khai.
+D22 giữ `products.size_guide` để tương thích dữ liệu cũ. Ví dụ dữ liệu đã lưu trước khi chuyển sang hướng dẫn dùng chung.
 
 ```json
 {"unit":"cm","basis":"garment","rows":[{"size":"M","chest":100,"length":68},{"size":"L","chest":104,"length":70}]}

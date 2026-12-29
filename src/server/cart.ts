@@ -28,7 +28,6 @@ const updateBody = z.strictObject({ quantity, seenPriceVnd: money.optional() });
 export type CartInput = z.infer<typeof line>;
 const selection = {
   id: true,
-  sku: true,
   isActive: true,
   color: { select: { id: true, name: true } },
   size: { select: { name: true, code: true } },
@@ -63,7 +62,6 @@ function describe(v: Variant) {
   return {
     name: p.name,
     slug: p.slug,
-    sku: v.sku,
     color: v.color.name,
     size: v.size.name,
     url: photo ? imageUrl(photo.url) : null,
@@ -94,7 +92,6 @@ function present(
       ...row,
       name: data?.name ?? "Sản phẩm ngừng bán",
       slug: data?.slug ?? "",
-      sku: data?.sku ?? "",
       url: data?.url ?? null,
       color: data?.color ?? "",
       size: data?.size ?? "",
@@ -127,7 +124,6 @@ export function sampleCart(input: unknown, products: Product[]) {
       details.set(v.id, {
         name: p.name,
         slug: p.slug,
-        sku: v.sku,
         color: v.color.name,
         size: v.size.name,
         url: p.images.find((i) => i.colorId === v.color.id)?.url ?? null,

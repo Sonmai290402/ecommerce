@@ -1,6 +1,6 @@
 # YOLO · Hồ sơ website bán quần áo
 
-**Bản 0.8 · Đã chốt D01–D21 · Phạm vi hiện tại là nghiệp vụ bán hàng.** Xem [quy trình xây dựng và đưa website vào vận hành](product/ROADMAP.md).
+**Bản 0.8 · Đã chốt D01–D23 · Phạm vi hiện tại là nghiệp vụ bán hàng.** Xem [quy trình xây dựng và đưa website vào vận hành](product/ROADMAP.md).
 
 **Next.js** phục vụ giao diện và API. **NestJS** quản lý dịch vụ trong cùng tiến trình. **Prisma ORM** truy cập PostgreSQL. Đã có schema và migration cho 20 bảng, dữ liệu mẫu, xác thực, phân quyền, quản lý danh mục, sản phẩm, biến thể, tồn kho, tìm kiếm, lọc và giỏ hàng. Xem [hướng dẫn chạy](../README.md).
 
@@ -28,7 +28,7 @@ Chi tiết và tác động của từng lựa chọn nằm tại [mục 1 của
 | Mã | Quyết định | Liên quan |
 |---|---|---|
 | D11 | Một vai trò cho mỗi tài khoản. Giỏ khách vãng lai chỉ lưu trong trình duyệt trên thiết bị | D02, D03 |
-| D12 | Mỗi sản phẩm thuộc một danh mục, dùng chung danh sách màu và kích cỡ, có bảng số đo JSONB riêng | F02, F07 |
+| D12 | Mỗi sản phẩm thuộc một danh mục, dùng chung danh sách màu và kích cỡ | F02, F07 |
 | D13 | Giá chung theo sản phẩm. Mỗi SKU theo màu và kích cỡ có một số dư và sổ biến động riêng | D01, D04 |
 | D14 | Phí giao cố định cấu hình ở máy chủ, mẫu 30.000 đ mỗi đơn | D05 |
 | D15 | Chỉ thu COD, đủ tiền một lần khi giao thành công. Đơn lưu người nhận, một địa chỉ văn bản và bản sao từng mặt hàng | D05, D06 |
@@ -44,6 +44,10 @@ Chi tiết và tác động của từng lựa chọn nằm tại [mục 1 của
 **D20 · Danh mục và bộ sưu tập.** Hai nhóm cố định NAM và NỮ. Sản phẩm có đúng một danh mục con và có thể thuộc nhiều bộ sưu tập độc lập hoặc không thuộc bộ nào. Xem F01, F07, BR01 và T28.
 
 **D21 · Đường dẫn tự động.** Máy chủ tạo đường dẫn khi thêm sản phẩm, danh mục con hoặc bộ sưu tập. Biểu mẫu quản trị không yêu cầu nhập hoặc chỉnh sửa đường dẫn. Xem F07, BR01 và T30.
+
+**D22 · Hướng dẫn kích cỡ.** Tất cả sản phẩm dùng chung một bảng hướng dẫn. Tạm ẩn bảng trên cửa hàng và bỏ phần nhập số đo khi thêm, sửa sản phẩm. Giữ dữ liệu cũ. Xem F02, F07, BR01 và T26.
+
+**D23 · SKU tự động.** Máy chủ cấp mã kho duy nhất khi tạo biến thể. Biểu mẫu không yêu cầu nhập mã. Xem F07, F08, BR01 và T31.
 
 ## Thứ tự đọc
 

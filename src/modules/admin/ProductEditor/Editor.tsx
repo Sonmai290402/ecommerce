@@ -1,14 +1,15 @@
 "use client";
+import { toast } from "sonner";
+import { showInvalidField, useConfirmAction } from "@/components/notifications";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState, type ReactNode, type FormEvent } from "react";
+import { useLayoutEffect, useState, type ReactNode, type FormEvent } from "react";
 import { ChevronLeft, Save, LoaderCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { heading, toolbar, panel, field } from "../styles";
 import { statusLabel } from "../Products/status";
 import { useAdminRequest, message } from "../request";
 import { type Product, type Options, type Photo, type Variant } from "./model";
-import Guide, { readGuide } from "./Guide";
 import Photos from "./Photos";
 import Variants from "./Variants";
 
@@ -23,27 +24,34 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
   );
 }
 const list = "/admin/products";
-export default function Editor({
-  item,
-  options,
-}: {
+type EditorProps = {
   item: Product | null;
   options: Options;
-}) {
+};
+
+export default function Editor(props: EditorProps) {
+  // Next.js giữ trang đã ẩn. Khởi tạo lại cả trường HTML và trạng thái React khi quay lại.
+  const [visit, setVisit] = useState(0);
+  useLayoutEffect(() => {
+    return () => setVisit((previous) => previous + 1);
+  }, []);
+  return <ProductForm key={visit} {...props} />;
+}
+
+function ProductForm({ item, options }: EditorProps) {
+  const { confirmAction, confirmDialog } = useConfirmAction();
   const router = useRouter();
   const request = useAdminRequest();
   const assigned = new Set(item?.collections.map((c) => c.collectionId));
   const [parent, setParent] = useState(item?.category.parent ?? "");
   const subcategories = options.categories.filter((c) => c.parent === parent);
   const [category, setCategory] = useState(item?.categoryId ?? "");
-  const [productName, setProductName] = useState(item?.name ?? "");
   const [photos, setPhotos] = useState<Photo[]>(item?.images ?? []);
   const [variants, setVariants] = useState<Variant[]>(
     () =>
       item?.variants.map((v) => ({
         colorId: v.colorId,
         sizeId: v.sizeId,
-        sku: v.sku,
         isActive: v.isActive,
         stock: v.inventory?.availableQty ?? 0,
       })) ?? [],
@@ -57,8 +65,7 @@ export default function Editor({
     ),
   );
   const selected = options.colors.filter((c) => chosen.includes(c.id));
-  const [busy, setBusy] = useState(false),
-    [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     if (busy) return;
@@ -66,7 +73,6 @@ export default function Editor({
     const value = (k: string) => String(data.get(k) ?? "").trim();
     const name = value("name");
     setBusy(true);
-    setError("");
     try {
       if (!selected.length) throw new Error("Hãy chọn màu sản phẩm.");
       if (photos.some((p) => !p.colorId))
@@ -81,10 +87,6 @@ export default function Editor({
         )
           throw new Error("Hãy thêm ảnh cho màu " + c.name + ".");
       }
-      if (new Set(variants.map((v) => v.sku)).size !== variants.length)
-        throw new Error(
-          "Mã SKU bị trùng. Hãy nhập mã riêng cho từng biến thể.",
-        );
       const body = new FormData();
       body.set(
         "product",
@@ -92,7 +94,6 @@ export default function Editor({
           id: item?.id,
           revision: item?.updatedAt.toISOString(),
           name,
-
           parent,
           categoryId: category,
           collectionIds: data.getAll("collectionIds"),
@@ -100,9 +101,7 @@ export default function Editor({
           material: value("material") || null,
           description: value("description") || null,
           status: value("status"),
-          sizeGuide: readGuide(data, options.sizes),
-          variants: variants.map(({ sku, colorId, sizeId, isActive }) => ({
-            sku,
+          variants: variants.map(({ colorId, sizeId, isActive }) => ({
             colorId,
             sizeId,
             isActive,
@@ -114,27 +113,17 @@ export default function Editor({
         }),
       );
       await request("products/save", body);
+      toast.success(item ? "Đã cập nhật sản phẩm." : "Đã thêm sản phẩm.");
       router.replace(list);
       router.refresh();
     } catch (err) {
-      setError(message(err));
+      toast.error(message(err));
       setBusy(false);
     }
   }
   return (
-    <form
-      onSubmit={submit}
-      aria-busy={busy}
-      onInvalid={(e) => {
-        const input = e.target as HTMLInputElement;
-        input.setCustomValidity(
-          input.validity.valueMissing
-            ? "Vui lòng điền trường này."
-            : "Vui lòng kiểm tra định dạng và giá trị.",
-        );
-        setTimeout(() => input.setCustomValidity(""), 0);
-      }}
-    >
+    <form onSubmit={submit} aria-busy={busy} onInvalid={showInvalidField}>
+      {confirmDialog}
       <fieldset disabled={busy} className="min-w-0 space-y-6">
         <div className={toolbar}>
           <div className="flex items-start gap-3">
@@ -148,8 +137,7 @@ export default function Editor({
                 {item ? "Chỉnh sửa sản phẩm" : "Thêm sản phẩm"}
               </h1>
               <p className="mt-1 text-neutral-600">
-                Cập nhật thông tin, hình ảnh theo màu, bảng kích cỡ và tổ hợp
-                biến thể SKU.
+                Cập nhật thông tin, hình ảnh theo màu và các biến thể.
               </p>
             </div>
           </div>
@@ -163,14 +151,7 @@ export default function Editor({
             </Button>
           </div>
         </div>
-        {error && (
-          <p
-            role="alert"
-            className="sticky top-16 z-10 rounded-lg border border-red-200 bg-red-50 p-4 text-primary"
-          >
-            {error}
-          </p>
-        )}
+
         <Section title="Thông tin cơ bản">
           <div className="grid gap-x-6 gap-y-4 font-medium md:grid-cols-2 [&_label]:grid [&_label]:content-end [&_label]:gap-2">
             <label>
@@ -181,7 +162,6 @@ export default function Editor({
                 maxLength={160}
                 name="name"
                 defaultValue={item?.name}
-                onChange={(e) => setProductName(e.target.value)}
               />
             </label>
             <div className="grid gap-3 sm:grid-cols-2">
@@ -317,25 +297,30 @@ export default function Editor({
                   aria-pressed={checked}
                   disabled={locked}
                   className="aria-pressed:border-primary aria-pressed:bg-red-50 aria-pressed:text-primary disabled:opacity-100"
-                  onClick={() => {
+                  onClick={async () => {
                     if (checked) {
                       if (
                         (photos.some((p) => p.colorId === c.id) ||
                           variants.some((v) => v.colorId === c.id)) &&
-                        !confirm(
+                        !(await confirmAction(
                           "Bỏ màu " +
                             c.name +
                             " cùng các ảnh và biến thể chưa lưu?",
-                        )
+                          "Bỏ màu",
+                        ))
                       )
                         return;
-                      setPhotos(photos.filter((p) => p.colorId !== c.id));
-                      setVariants(variants.filter((v) => v.colorId !== c.id));
+                      setPhotos((prev) =>
+                        prev.filter((p) => p.colorId !== c.id),
+                      );
+                      setVariants((prev) =>
+                        prev.filter((v) => v.colorId !== c.id),
+                      );
                     }
-                    choose(
+                    choose((prev) =>
                       checked
-                        ? chosen.filter((id) => id !== c.id)
-                        : [...chosen, c.id],
+                        ? prev.filter((id) => id !== c.id)
+                        : [...prev, c.id],
                     );
                   }}
                 >
@@ -355,11 +340,7 @@ export default function Editor({
             options={{ ...options, colors: selected }}
             rows={variants}
             change={setVariants}
-            productName={productName}
           />
-        </Section>
-        <Section title="Bảng hướng dẫn kích cỡ">
-          <Guide sizes={options.sizes} guide={item?.sizeGuide ?? null} />
         </Section>
       </fieldset>
     </form>

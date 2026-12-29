@@ -1,4 +1,4 @@
-import { Banknote, Headset, Ruler, Truck } from "lucide-react";
+import { Banknote, Headset, Truck } from "lucide-react";
 
 const services = [
   {
@@ -10,11 +10,6 @@ const services = [
     icon: Banknote,
     title: "Thanh toán khi nhận hàng",
     text: "Thanh toán trực tiếp khi nhận đơn hàng.",
-  },
-  {
-    icon: Ruler,
-    title: "Hướng dẫn chọn kích cỡ",
-    text: "Đối chiếu số đo với bảng kích cỡ từng mẫu.",
   },
   {
     icon: Headset,
@@ -29,11 +24,11 @@ export function StoreServices() {
       aria-label="Dịch vụ của YOLO"
       className="mx-[calc(50%-50cqw)] mt-8 -mb-11 bg-surface py-8 tablet:-mb-18 laptop:mt-18 desktop:py-14"
     >
-      <ul className="mx-auto grid w-[calc(100%-2rem)] max-w-[1232px] grid-cols-2 gap-x-3 gap-y-7 tablet:gap-6 desktop:grid-cols-4">
+      <ul className="mx-auto grid w-[calc(100%-2rem)] max-w-[1232px] grid-cols-1 gap-6 tablet:grid-cols-3">
         {services.map(({ icon: Icon, title, text }) => (
           <li
             key={title}
-            className="flex flex-col gap-1.5 tablet:flex-row tablet:gap-4"
+            className="flex gap-4"
           >
             <Icon className="size-6 tablet:size-7" aria-hidden="true" />
             <div>

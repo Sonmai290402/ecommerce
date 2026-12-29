@@ -10,7 +10,7 @@ export type Photo = {
 };
 export type Variant = Pick<
   Product["variants"][number],
-  "sku" | "colorId" | "sizeId" | "isActive"
+  "colorId" | "sizeId" | "isActive"
 > & { stock?: number };
 export function codePrefix(text: string) {
   return text
@@ -21,4 +21,3 @@ export function codePrefix(text: string) {
     .replace(/[^A-Z0-9]+/g, "-")
     .replace(/^-|-$/g, "");
 }
-export const codePattern = "[a-zA-Z0-9][a-zA-Z0-9._\\-]{0,63}";

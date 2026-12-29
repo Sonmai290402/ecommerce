@@ -1,14 +1,9 @@
+import { toast } from "sonner";
+import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import { useState } from "react";
-import {
-  Check,
-  ShoppingBag,
-  Ruler,
-  Truck,
-  RotateCcw,
-  ArrowRight,
-} from "lucide-react";
+import { ShoppingBag, Truck, RotateCcw, ArrowRight } from "lucide-react";
 import type { Product } from "@/server/catalog";
 import { useBasket } from "@/components/providers/BasketProvider";
 import { Photo } from "@/components/Photo";
@@ -16,61 +11,10 @@ import { Quantity } from "@/components/Quantity";
 import { price } from "@/lib/format";
 import { Swatches } from "@/components/product/Swatches";
 import { initialColor, images } from "@/components/product/variants";
-import { shopHeading, warning, saved } from "../storefront";
+import { shopHeading, warning } from "../storefront";
 
 const summary =
   "flex min-h-7.5 cursor-pointer items-center gap-3 font-medium after:ml-auto after:text-[20px] after:content-['+'] group-open:mb-3.5 group-open:after:content-['−']";
-
-function Guide({ item }: { item: Product }) {
-  const rows = (
-    item.sizeGuide as { rows?: Record<string, string | number>[] } | null
-  )?.rows;
-  const fields = [
-    ["size", "Cỡ"],
-    ["chest", "Vòng ngực"],
-    ["waist", "Vòng eo"],
-    ["hips", "Vòng mông"],
-    ["length", "Dài"],
-  ].filter(([key]) => rows?.some((row) => row[key]));
-  return rows?.length ? (
-    <details className="group border-t border-line py-4">
-      <summary className={summary}>
-        <Ruler size={19} />
-        Bảng số đo thành phẩm (cm)
-      </summary>
-      <div className="min-w-0 overflow-x-auto">
-        <table className="w-full text-left text-[14px]">
-          <thead>
-            <tr>
-              {fields.map(([key, label]) => (
-                <th
-                  className="min-w-[54px] border-b border-[#eee] bg-[#f7f7f7] px-2.5 py-3 text-[13px]"
-                  key={key}
-                >
-                  {label}
-                </th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {rows.map((row) => (
-              <tr key={row.size}>
-                {fields.map(([key]) => (
-                  <td
-                    className="min-w-[54px] border-b border-[#eee] px-2.5 py-3"
-                    key={key}
-                  >
-                    {row[key] ?? "—"}
-                  </td>
-                ))}
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-    </details>
-  ) : null;
-}
 
 export function ProductView({
   item,
@@ -94,8 +38,7 @@ export function ProductView({
   const [size, setSize] = useState(initial?.size.code ?? "");
   const [quantity, setQuantity] = useState(1);
   const [slide, setSlide] = useState(0);
-  const [added, setAdded] = useState(false);
-  const [note, setNote] = useState("");
+  const router = useRouter();
   const { change, busy, cart, internal, error, refresh } = useBasket();
   const variants = item.variants.filter((v) => v.color.code === color);
   const chosen = variants.find((v) => v.size.code === size);
@@ -107,8 +50,6 @@ export function ProductView({
   const sold = variants.every((v) => !v.availableQty);
   function reset() {
     setQuantity(1);
-    setAdded(false);
-    setNote("");
   }
   function switchColor(next: string) {
     if (next === color) return;
@@ -123,11 +64,11 @@ export function ProductView({
   async function add() {
     if (preview) return;
     if (!chosen) {
-      setNote("Hãy chọn kích cỡ trước khi thêm vào giỏ.");
+      toast.warning("Hãy chọn kích cỡ trước khi thêm vào giỏ.");
       return;
     }
     if (inBag + quantity > max) {
-      setNote(
+      toast.warning(
         "Trong giỏ đã có " + inBag + " chiếc. Kho hiện còn " + max + " chiếc.",
       );
       return;
@@ -140,8 +81,10 @@ export function ProductView({
         item.priceVnd,
     });
     if (ok) {
-      setAdded(true);
-      setNote("");
+      toast.success("Đã thêm vào giỏ hàng.", {
+        action: { label: "Xem giỏ hàng", onClick: () => router.push("/cart") },
+      });
+
       setQuantity(1);
     }
   }
@@ -250,7 +193,7 @@ export function ProductView({
               {sold || (chosen && !max)
                 ? "Hết hàng"
                 : chosen
-                  ? "Còn " + max + " chiếc · " + chosen.sku
+                  ? "Còn " + max + " chiếc"
                   : "Chọn kích cỡ để xem số lượng còn lại."}
             </p>
             {internal ? (
@@ -264,8 +207,6 @@ export function ProductView({
                   disabled={!max || busy}
                   update={(n) => {
                     setQuantity(n);
-                    setNote("");
-                    setAdded(false);
                   }}
                 />
                 <Button
@@ -293,20 +234,6 @@ export function ProductView({
                 </Button>
               </div>
             )}
-            {note && (
-              <p className="my-3 text-[14px] text-[#9d172a]" role="alert">
-                {note}
-              </p>
-            )}
-            {added && (
-              <p className={saved} role="status">
-                <Check size={17} />
-                Đã thêm vào giỏ{" "}
-                <Link className="font-semibold text-primary" href="/cart">
-                  Xem giỏ hàng →
-                </Link>
-              </p>
-            )}
             {quick ? (
               <Button
                 asChild
@@ -325,7 +252,6 @@ export function ProductView({
                     <b>Chất liệu</b> · {item.material}
                   </p>
                 )}
-                <Guide item={item} />
                 <details className="group border-t border-line py-4">
                   <summary className={summary}>
                     <Truck size={19} />

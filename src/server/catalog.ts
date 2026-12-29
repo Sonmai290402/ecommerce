@@ -28,7 +28,6 @@ const select = {
   priceVnd: true,
   material: true,
   description: true,
-  sizeGuide: true,
   category: { select: { parent: true, name: true, slug: true } },
   images: {
     select: { url: true, altText: true, colorId: true },
@@ -39,7 +38,6 @@ const select = {
     orderBy: [{ size: { sortOrder: "asc" } }, { sku: "asc" }],
     select: {
       id: true,
-      sku: true,
       color: { select: { id: true, code: true, name: true, hex: true } },
       size: { select: { code: true, name: true } },
       inventory: { select: { availableQty: true } },

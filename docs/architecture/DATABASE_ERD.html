@@ -369,7 +369,7 @@ const tables=[
     "type": "product_status",
     "null": false,
     "opt": "DRAFT",
-    "desc": "CHECK status <> 'ACTIVE' OR size_guide IS NOT NULL",
+    "desc": "Không yêu cầu số đo khi mở bán (D22)",
     "fk": null
    },
    {
@@ -387,7 +387,7 @@ const tables=[
     "fk": null
    }
   ],
-  "extra": "Chỉ mục (category_id, status, price_vnd, id). Mẫu nháp vẫn cần giá. Khi mở bán, kiểm tra danh mục, ảnh, bảng kích cỡ và SKU đang bán theo BR01."
+  "extra": "Chỉ mục (category_id, status, price_vnd, id). Mẫu nháp vẫn cần giá. Khi mở bán, kiểm tra danh mục, ảnh và SKU đang bán theo BR01."
  },
  {
   "name": "colors",

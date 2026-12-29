@@ -1,3 +1,4 @@
+import { toast } from "sonner";
 import { useState, useEffect, useRef } from "react";
 import Image from "next/image";
 import { ArrowLeft, ArrowRight, UploadCloud, X } from "lucide-react";
@@ -13,8 +14,7 @@ export default function Photos({
   photos: Photo[];
   change: (p: Photo[]) => void;
 }) {
-  const [picked, setColor] = useState<string | null>(null),
-    [error, setError] = useState("");
+  const [picked, setColor] = useState<string | null>(null);
   const picker = useRef<HTMLInputElement>(null);
   const [urls] = useState(() => new Set<string>());
   useEffect(
@@ -41,7 +41,7 @@ export default function Photos({
           f.size > 5242880,
       )
     )
-      return setError("Chọn ảnh JPG, PNG hoặc WebP tối đa 5 MB mỗi ảnh.");
+      return toast.error("Chọn ảnh JPG, PNG hoặc WebP tối đa 5 MB mỗi ảnh.");
     if (
       [...photos.map((p) => p.file), ...batch].reduce(
         (n, f) => n + (f?.size ?? 0),
@@ -49,8 +49,7 @@ export default function Photos({
       ) >
       25 * 1024 * 1024
     )
-      return setError("Tổng ảnh mới tối đa 25 MB mỗi lần lưu.");
-    setError("");
+      return toast.error("Tổng ảnh mới tối đa 25 MB mỗi lần lưu.");
     change([
       ...photos,
       ...batch.map((file) => {
@@ -119,11 +118,7 @@ export default function Photos({
       ) : (
         <p>Chọn màu cho từng ảnh cũ hoặc gỡ ảnh khỏi sản phẩm.</p>
       )}
-      {error && (
-        <p role="alert" className="text-primary">
-          {error}
-        </p>
-      )}
+
       <div className="grid grid-cols-2 gap-4 md:grid-cols-4 xl:grid-cols-6">
         {visible.map((i, position) => {
           const p = photos[i];
@@ -188,7 +183,6 @@ export default function Photos({
                   className="text-primary"
                   onClick={() => {
                     change(photos.filter((o) => o !== p));
-                    setError("");
                   }}
                 >
                   <X />

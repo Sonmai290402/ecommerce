@@ -23,9 +23,9 @@ Có thể làm bản mẫu giao diện trong lúc chuẩn bị môi trường. K
 
 - [x] Chốt [D01–D10](../README.md). Một cửa hàng, một kho, giá chung theo sản phẩm và tồn theo mã biến thể (SKU). Khách đăng nhập trước khi đặt và trả tiền khi nhận hàng (COD). Nhân viên vận hành đơn, quản trị viên nhập hàng và đối soát kho cùng COD.
 - [x] Duyệt [7 lựa chọn dữ liệu D11–D17](../architecture/DATABASE_DESIGN.md) trước khi viết Prisma schema.
-- [ ] Với D08, dùng [quy chuẩn YOLO](../design/DESIGN_SYSTEM.md) để dựng bản mẫu có thể bấm qua trang chủ → danh sách → chi tiết → giỏ → đăng nhập → đặt hàng → xác nhận. Thử trước ở 390 px, sau đó ở 360 px và 1440 px. Kiểm tra xem người mua có tìm thấy bảng kích cỡ, nhận ra hàng hết và biết tổng tiền trước khi đặt.
+- [ ] Với D08, dùng [quy chuẩn YOLO](../design/DESIGN_SYSTEM.md) để dựng bản mẫu có thể bấm qua trang chủ → danh sách → chi tiết → giỏ → đăng nhập → đặt hàng → xác nhận. Thử trước ở 390 px, sau đó ở 360 px và 1440 px. Kiểm tra xem người mua có nhận ra hàng hết và biết tổng tiền trước khi đặt.
 - [ ] Đối chiếu các màn hình Stitch với sơ đồ P0. Ghi rõ phần giữ lại, phần cần sửa và phần cần bổ sung, nhất là khôi phục mật khẩu, lịch sử đơn, nhập kho và nhận hàng hoàn. Thử cả trạng thái đang tải, rỗng, lỗi và mất kết nối.
-- [ ] Chuẩn bị ảnh có quyền sử dụng, bảng kích cỡ, giá theo sản phẩm, chính sách giao hàng, đổi trả và liên hệ. Chuẩn bị Cloudinary theo D09 và dữ liệu demo theo D10. Dùng dữ liệu giả trong khi chờ nội dung thật.
+- [ ] Chuẩn bị ảnh có quyền sử dụng, giá theo sản phẩm, chính sách giao hàng, đổi trả và liên hệ. Chuẩn bị Cloudinary theo D09 và dữ liệu demo theo D10. Dùng dữ liệu giả trong khi chờ nội dung thật.
 
 Nếu thay đổi quyết định, cập nhật các phần liên quan trong [nghiệp vụ](BUSINESS_RULES.md), [dữ liệu](../architecture/DATABASE_DESIGN.md), [API](../architecture/API_DESIGN.md) và [nghiệm thu](../testing/ACCEPTANCE_TESTS.md) trước khi triển khai phần chịu ảnh hưởng.
 
@@ -40,7 +40,7 @@ Nếu thay đổi quyết định, cập nhật các phần liên quan trong [ng
 ## Mốc 2 · Cho cửa hàng tự nhập hàng
 
 - [x] **F03** — Làm đăng ký, đăng nhập, đăng xuất, hồ sơ, đặt lại mật khẩu qua hộp thư thử nghiệm và quản lý phiên. Cấp tài khoản nhân viên và quản trị viên bằng quy trình riêng. Kiểm tra quyền tại API.
-- [x] **F07** — Làm danh mục, tạo và sửa sản phẩm nháp, nhập giá chung, chất liệu, bảng kích cỡ, tải và sắp ảnh theo màu. Chỉ cho công khai khi đủ điều kiện BR01. Thử ẩn và mở bán lại.
+- [x] **F07** — Làm danh mục, tạo và sửa sản phẩm nháp, nhập giá chung, chất liệu, tải và sắp ảnh theo màu. Chỉ cho công khai khi đủ điều kiện BR01. Thử ẩn và mở bán lại.
 - [x] **F08** — Tạo SKU theo màu và kích cỡ, điều chỉnh tồn kèm lý do và xem sổ kho. Thử tạo trùng tổ hợp và trừ quá số có thể bán.
 
 **Nghiệm thu** trên dịch vụ thật còn cần SMTP và Cloudinary. Kiểm tra bằng T01, T15, T17 và phần quyền quản trị của T14. Dùng giao diện quản trị để đưa một mẫu áo mới lên cửa hàng mà không cần sửa dữ liệu trực tiếp.
@@ -48,7 +48,7 @@ Nếu thay đổi quyết định, cập nhật các phần liên quan trong [ng
 ## Mốc 3 · Cho khách tìm hàng và giữ giỏ
 
 - [x] **F01** — Dựng trang chủ, danh mục, tìm kiếm, sắp xếp và lọc theo BR02. Lưu bộ lọc trong URL. Với mẫu chỉ có trắng M và đen L, lọc trắng L phải cho kết quả rỗng.
-- [x] **F02** — Hiển thị giá chung, cập nhật ảnh và tồn theo biến thể. Đổi màu phải bỏ kích cỡ cũ nếu không còn phù hợp. Cho xem bảng kích cỡ và chính sách giao hàng, đổi trả.
+- [x] **F02** — Hiển thị giá chung, cập nhật ảnh và tồn theo biến thể. Đổi màu phải bỏ kích cỡ cũ nếu không còn phù hợp. Cho xem chính sách giao hàng, đổi trả.
 - [x] **F04** — Làm giỏ khách trên thiết bị và giỏ tài khoản trên máy chủ. Cho sửa số lượng, xóa và gộp giỏ đúng một lần theo BR03. Báo rõ dòng đổi giá, bị ẩn hoặc vượt tồn. Đưa khách về giỏ sau đăng nhập.
 
 **Nghiệm thu** bằng T02–T04 và T21. Khách chọn đúng hai áo trắng M sau khi gộp giỏ, kho vẫn còn ba chiếc. Đăng xuất không để lộ giỏ tài khoản trên thiết bị.

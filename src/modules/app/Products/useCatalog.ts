@@ -1,3 +1,4 @@
+import { toast } from "sonner";
 import { useEffect, useState } from "react";
 import type { CatalogService } from "@/server/catalog";
 
@@ -27,7 +28,11 @@ export function useCatalog<T>(url: string | null) {
         const data = await response.json();
         if (signal.aborted) return;
         if (!response.ok) {
-          set({ url, error: data.message ?? "Không thể tải sản phẩm." });
+          {
+            const error = data.message ?? "Không thể tải sản phẩm.";
+            toast.error(error, { id: "catalog-error" });
+            set({ url, error });
+          }
           return;
         }
         set({
@@ -36,8 +41,11 @@ export function useCatalog<T>(url: string | null) {
           preview: response.headers.get("X-Catalog-Source") === "preview",
         });
       } catch {
-        if (!signal.aborted)
-          set({ url, error: "Chưa thể tải dữ liệu. Hãy kiểm tra kết nối." });
+        if (!signal.aborted) {
+          const error = "Chưa thể tải dữ liệu. Hãy kiểm tra kết nối.";
+          toast.error(error, { id: "catalog-error" });
+          set({ url, error });
+        }
       }
     }
     void request(url);

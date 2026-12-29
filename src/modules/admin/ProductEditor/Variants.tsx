@@ -1,17 +1,15 @@
 import { Button } from "@/components/ui/button";
-import { field, table } from "../styles";
-import { codePrefix, codePattern, type Options, type Variant } from "./model";
+import { table } from "../styles";
+import { type Options, type Variant } from "./model";
 
 export default function Variants({
   options,
   rows,
   change,
-  productName,
 }: {
   options: Options;
   rows: Variant[];
   change: (v: Variant[]) => void;
-  productName: string;
 }) {
   function patch(i: number, update: Partial<Variant>) {
     change(rows.map((r, j) => (i === j ? { ...r, ...update } : r)));
@@ -54,14 +52,6 @@ export default function Variants({
                         colorId: c.id,
                         sizeId: s.id,
                         isActive: true,
-                        sku: [
-                          codePrefix(productName).slice(0, 26),
-                          c.code.slice(0, 32),
-                          s.code,
-                        ]
-                          .filter(Boolean)
-                          .join("-")
-                          .toUpperCase(),
                       },
                     ]);
                 }}
@@ -77,14 +67,7 @@ export default function Variants({
           <table className={table}>
             <thead>
               <tr>
-                {[
-                  "Màu sắc",
-                  "Kích cỡ",
-                  "Mã SKU",
-                  "Tồn kho",
-                  "Đang bán",
-                  "",
-                ].map((h) => (
+                {["Màu sắc", "Kích cỡ", "Tồn kho", "Đang bán", ""].map((h) => (
                   <th key={h}>{h}</th>
                 ))}
               </tr>
@@ -101,25 +84,12 @@ export default function Variants({
                   <tr key={v.colorId + v.sizeId}>
                     <td>{color}</td>
                     <td>{size}</td>
-                    <td>
-                      <input
-                        className={field + " min-w-52 read-only:bg-neutral-50"}
-                        aria-label={"Mã SKU " + color + " " + size}
-                        required
-                        pattern={codePattern}
-                        readOnly={v.stock !== undefined}
-                        value={v.sku}
-                        onChange={(e) =>
-                          patch(i, { sku: e.target.value.toUpperCase() })
-                        }
-                      />
-                    </td>
                     <td>{v.stock ?? 0}</td>
                     <td>
                       <input
                         type="checkbox"
                         className="size-4 accent-primary"
-                        aria-label={"Đang bán " + v.sku}
+                        aria-label={"Đang bán " + color + " " + size}
                         checked={v.isActive}
                         onChange={(e) =>
                           patch(i, { isActive: e.target.checked })

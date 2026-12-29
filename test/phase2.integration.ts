@@ -20,6 +20,10 @@ test("Mốc 2 · API và trang quản trị trên bản dựng Next.js", async (
   ) {
     const res = await fetch(origin + path, { headers: { cookie } });
     const html = await res.text();
+    assert.doesNotMatch(
+      html,
+      /Mã SKU|Bảng hướng dẫn kích cỡ|Hướng dẫn chọn kích cỡ|Bảng số đo thành phẩm/,
+    );
     if (path.startsWith("/admin/")) {
       assert.doesNotMatch(html, /Thanh toán khi nhận hàng trên toàn quốc/);
       if (
@@ -295,7 +299,8 @@ test("Mốc 2 · API và trang quản trị trên bản dựng Next.js", async (
   );
   await call(409, "admin/subcategories/" + category.id, a, {}, "DELETE");
   const path = "admin/products/" + product.id;
-  const variant = { colorId: color.id, sizeId: size.id, sku: "TEST-" + tag };
+  const variant = { colorId: color.id, sizeId: size.id };
+  await call(400, path + "/variants", a, { ...variant, sku: tag });
   const sku = await call(201, path + "/variants", a, variant);
   const edit = (data: unknown, status = 200) =>
     call(status, path, a, data, "PATCH");
@@ -304,23 +309,15 @@ test("Mốc 2 · API và trang quản trị trên bản dựng Next.js", async (
     async () => {
       await call(404, "products/" + slug);
       await edit({ status: "ACTIVE" }, 400);
-      await call(409, path + "/variants", a, { ...variant, sku: tag });
+      await call(409, path + "/variants", a, variant);
       await call(400, path + "/variants", a, { ...variant, priceVnd: "1" });
 
       const second = await call(201, path + "/variants", a, {
         ...variant,
         sizeId: otherSize.id,
-        sku: "SECOND-" + tag,
       });
-      const rows = [size, otherSize].map((s) => ({
-        size: s.code,
-        chest: 90,
-        length: 60,
-      }));
-      await edit({
-        sizeGuide: { unit: "cm", basis: "garment", rows },
-        priceVnd: "420000",
-      });
+      assert.notEqual(second.sku, sku.sku);
+      await edit({ priceVnd: "420000" });
       await edit({ status: "ACTIVE" }, 400);
       const form = new FormData();
       form.set("colorId", color.id);
@@ -375,11 +372,7 @@ test("Mốc 2 · API và trang quản trị trên bản dựng Next.js", async (
         );
         await call(isActive ? 200 : 404, "products/" + slug);
       }
-      await screen(
-        "/admin/products/" + product.id,
-        a,
-        "Bảng hướng dẫn kích cỡ",
-      );
+      await screen("/admin/products/" + product.id, a, "Lưu sản phẩm");
       await screen("/admin/products/new", a, "Lưu sản phẩm");
       await screen("/admin/categories", a, "Quản lý danh mục con");
     },
@@ -391,12 +384,7 @@ test("Mốc 2 · API và trang quản trị trên bản dựng Next.js", async (
       name: "Áo sơ mi " + tag,
       priceVnd: "190000",
       status: "ACTIVE",
-      sizeGuide: {
-        unit: "cm",
-        basis: "garment",
-        rows: [{ size: size.code, length: 60, chest: 90 }],
-      },
-      variants: [{ ...variant, sku: "SAVE-" + tag, isActive: true }],
+      variants: [{ ...variant, isActive: true }],
       images: [{ altText: "Áo", colorId: color.id }],
     };
     const form = new FormData();
@@ -417,12 +405,13 @@ test("Mốc 2 · API và trang quản trị trên bản dựng Next.js", async (
     for (const invalid of [
       { parent: "NỮ" },
       { parent: undefined },
+      { variants: [{ ...payload.variants[0], sku: tag }] },
       { images: [{ altText: "Ảnh chung", colorId: null }] },
       { images: [{ altText: "Sai màu", colorId: other.id }] },
       {
         variants: [
           ...payload.variants,
-          { ...payload.variants[0], colorId: other.id, sku: "OTHER-" + tag },
+          { ...payload.variants[0], colorId: other.id },
         ],
       },
     ]) {
@@ -432,9 +421,14 @@ test("Mốc 2 · API và trang quản trị trên bản dựng Next.js", async (
     form.set("product", JSON.stringify(payload));
     const { id } = await call(200, endpoint, a, form);
     const item = await call(200, "admin/products/" + id, a);
+    const generated = item.variants[0].sku;
+    assert.match(generated, /^YOLO-[A-F0-9]{20}$/);
     const filtered = await call(
       200,
-      "admin/products?category=" + category.id + "&status=ACTIVE&q=save-" + tag,
+      "admin/products?category=" +
+        category.id +
+        "&status=ACTIVE&q=" +
+        generated,
       a,
     );
     assert.deepEqual(
@@ -480,7 +474,6 @@ test("Mốc 2 · API và trang quản trị trên bản dựng Next.js", async (
           ...payload,
           parent: "NỮ",
           categoryId: female.id,
-          variants: [{ ...payload.variants[0], sku: "NU-" + tag }],
           collectionIds: [summer.id],
         };
         const extra = new FormData();
@@ -503,6 +496,7 @@ test("Mốc 2 · API và trang quản trị trên bản dựng Next.js", async (
         );
         const saved = await call(200, "admin/products/" + id, a);
         assert.equal(saved.collections.length, 2);
+        assert.equal(saved.variants[0].sku, generated);
         form.set(
           "product",
           JSON.stringify({

@@ -1,4 +1,6 @@
 "use client";
+import { toast } from "sonner";
+import { useConfirmAction } from "@/components/notifications";
 import { Button } from "@/components/ui/button";
 import { useState, useTransition, type ReactNode, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
@@ -7,28 +9,12 @@ import { fieldControl, fieldLabel } from "./styles";
 
 function fields(form: FormData) {
   const data: Record<string, unknown> = {};
-  const sizes = new Map<string, Record<string, string | number>>();
   for (const [key, val] of form) {
     const value = String(val);
-    if (key.startsWith("measure/")) {
-      if (!value) continue;
-      const [, size, field] = key.split("/");
-      const row = sizes.get(size) ?? { size };
-      row[field] = Number(value);
-      sizes.set(size, row);
-    } else if (["sortOrder", "delta"].includes(key)) data[key] = Number(value);
+    if (["sortOrder", "delta"].includes(key)) data[key] = Number(value);
     else if (key === "isActive") data[key] = value === "true";
     else data[key] = value || null;
   }
-  if (
-    sizes.size ||
-    Array.from(form.keys()).some((key) => key.startsWith("measure/"))
-  )
-    data.sizeGuide = {
-      unit: "cm",
-      basis: "garment",
-      rows: Array.from(sizes.values()),
-    };
   return data;
 }
 type Props = {
@@ -53,10 +39,9 @@ export function Form({
   className = "grid",
   stock,
 }: Props) {
+  const { confirmAction, confirmDialog } = useConfirmAction();
   const [busy, setBusy] = useState(false);
   const [updating, start] = useTransition();
-  const [error, setError] = useState("");
-  const [notice, setNotice] = useState("");
   const router = useRouter();
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -76,27 +61,24 @@ export function Form({
         (form.get("kind") === "RECEIPT" && delta < 0) ||
         !String(form.get("reason") ?? "").trim()
       ) {
-        setNotice("");
-        setError(
+        toast.error(
           "Cần lý do và số nguyên khác 0. Khi nhập hàng, số lượng phải dương.",
         );
         return;
       }
       if (
-        !window.confirm(
+        !(await confirmAction(
           "Xác nhận " +
             (delta > 0 ? "tăng " : "giảm ") +
             Math.abs(delta) +
             " chiếc cho mã " +
             stock +
             "?",
-        )
+        ))
       )
         return;
     }
     setBusy(true);
-    setError("");
-    setNotice("");
     try {
       const res = await fetch("/api/v1/" + path, {
         method: patch ? "PATCH" : "POST",
@@ -112,7 +94,7 @@ export function Form({
           location.replace("/login");
           return;
         }
-        setError(data.message || "Không thể lưu dữ liệu.");
+        toast.error(data.message || "Không thể lưu dữ liệu.");
         return;
       }
       if (path === "auth/login") {
@@ -144,7 +126,7 @@ export function Form({
         return;
       }
       if (clear) el.reset();
-      setNotice(
+      toast.success(
         data.message ??
           (stock
             ? "Đã ghi sổ. Tồn mới " + data.availableQty + " chiếc."
@@ -152,7 +134,7 @@ export function Form({
       );
       if (path !== "auth/forgot-password") start(() => router.refresh());
     } catch {
-      setError(
+      toast.error(
         "Không nhận được phản hồi. Kiểm tra lại dữ liệu trước khi thử lại.",
       );
     } finally {
@@ -165,11 +147,8 @@ export function Form({
       className={`min-w-0 gap-3.5 ${className}`}
       noValidate
       method="post"
-      onChange={() => {
-        setError("");
-        setNotice("");
-      }}
     >
+      {confirmDialog}
       {children}
       <Button
         variant={quiet ? "outline" : "default"}
@@ -179,16 +158,6 @@ export function Form({
       >
         {busy || updating ? "Đang xử lý…" : label}
       </Button>
-      {error && (
-        <p className="basis-full text-[14px] text-primary" role="alert">
-          {error}
-        </p>
-      )}
-      {notice && (
-        <p className="basis-full text-[14px] text-[#14543a]" role="status">
-          {notice}
-        </p>
-      )}
     </form>
   );
 }

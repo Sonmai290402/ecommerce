@@ -17,10 +17,4 @@ export const samples = [
       { sku: "AT002-WIN-M", color: "WIN", name: "Đỏ rượu", hex: "#922D42", size: "M", qty: 0 },
     ],
   },
-].map((product) => ({
-  ...product,
-  sizeGuide: {
-    unit: "cm", basis: "garment",
-    rows: product.variants.map(({ size }, i) => ({ size, chest: 100 + i * 4, length: 68 + i * 2 })),
-  },
-}));
+];

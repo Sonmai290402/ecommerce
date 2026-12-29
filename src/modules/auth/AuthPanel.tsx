@@ -1,3 +1,4 @@
+import { SuccessNotice } from "@/components/notifications";
 import Link from "next/link";
 import { Form } from "@/components/forms/Form";
 import { Field } from "@/components/forms/Fields";
@@ -25,11 +26,7 @@ export function AuthPanel({
   return (
     <section className={accountPanel}>
       <h1 className={accountHeading}>{titles[mode]}</h1>
-      {notice && (
-        <p className="text-[14px] text-[#14543a]" role="status">
-          {notice}
-        </p>
-      )}
+      {notice && <SuccessNotice text={notice} />}
       {forgot && (
         <p className="text-[14px] text-[#606060]">
           Nhập email đã đăng ký để nhận liên kết đặt lại mật khẩu. Liên kết có

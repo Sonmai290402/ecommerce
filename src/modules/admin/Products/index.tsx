@@ -62,7 +62,7 @@ export default async function Products({
           <input
             type="search"
             aria-label="Tìm sản phẩm"
-            placeholder="Tìm theo tên sản phẩm hoặc SKU..."
+            placeholder="Tìm theo tên sản phẩm..."
             name="q"
             defaultValue={filters.q}
             maxLength={160}

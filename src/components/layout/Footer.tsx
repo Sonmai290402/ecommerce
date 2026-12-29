@@ -25,10 +25,6 @@ const help = [
     "Chọn sản phẩm, màu sắc và kích cỡ, sau đó thêm vào giỏ. Kiểm tra số lượng và tổng tiền trong giỏ trước khi đăng nhập để đặt hàng.",
   ],
   [
-    "Hướng dẫn chọn kích cỡ",
-    "Chọn một bộ đồ vừa vặn, trải phẳng và đo theo các vị trí trong bảng kích cỡ của sản phẩm. So sánh số đo cùng đơn vị để chọn cỡ phù hợp.",
-  ],
-  [
     "Chính sách giao hàng",
     "YOLO giao hàng toàn quốc. Phí giao hàng được hiển thị trong giỏ hàng. Bạn thanh toán cho người giao hàng khi nhận đơn.",
   ],

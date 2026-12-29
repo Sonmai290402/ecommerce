@@ -1,3 +1,5 @@
+import { toast } from "sonner";
+import { showInvalidField } from "@/components/notifications";
 import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { Plus } from "lucide-react";
@@ -14,16 +16,12 @@ export default function AddCategory({
 }) {
   const router = useRouter(),
     request = useAdminRequest();
-  const [busy, setBusy] = useState(false),
-    [error, setError] = useState(""),
-    [notice, setNotice] = useState("");
+  const [busy, setBusy] = useState(false);
   const [name, setName] = useState("");
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     if (busy) return;
     setBusy(true);
-    setError("");
-    setNotice("");
     try {
       const saved = await request("subcategories", {
         parent,
@@ -31,16 +29,20 @@ export default function AddCategory({
       });
       setName("");
 
-      setNotice("Đã thêm " + saved.name + " vào nhóm " + parent + ".");
+      toast.success("Đã thêm " + saved.name + " vào nhóm " + parent + ".");
       router.refresh();
     } catch (e) {
-      setError(message(e));
+      toast.error(message(e));
     } finally {
       setBusy(false);
     }
   }
   return (
-    <form onSubmit={submit} className={panel + " space-y-4 p-5"}>
+    <form
+      onInvalid={showInvalidField}
+      onSubmit={submit}
+      className={panel + " space-y-4 p-5"}
+    >
       <h2 className="text-base font-semibold">Thêm danh mục con</h2>
       <fieldset
         disabled={busy}
@@ -75,16 +77,6 @@ export default function AddCategory({
           Thêm danh mục
         </Button>
       </fieldset>
-      {error && (
-        <p role="alert" className="text-primary">
-          {error}
-        </p>
-      )}
-      {notice && (
-        <p role="status" className="text-emerald-800">
-          {notice}
-        </p>
-      )}
     </form>
   );
 }

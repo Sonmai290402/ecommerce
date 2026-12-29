@@ -21,7 +21,7 @@ flowchart LR
 | Module NestJS đề xuất | Dữ liệu và thao tác phụ trách |
 |---|---|
 | Auth, Users | Xác thực, phiên đăng nhập, quyền và hồ sơ. Lấy người mua từ phiên đã xác minh |
-| Catalog, Media | Danh mục, sản phẩm, bảng size, ảnh, giá chung của sản phẩm và SKU. Kiểm tra điều kiện công khai |
+| Catalog, Media | Danh mục, sản phẩm, ảnh, giá chung của sản phẩm và SKU. Kiểm tra điều kiện công khai |
 | Inventory | Điều chỉnh tồn, kiểm tra số lượng và ghi sổ kho. Nhận cùng giao dịch Prisma với Orders khi bán hoặc hoàn |
 | Cart | Giỏ tài khoản và gộp giỏ khách. Không cam kết giữ tồn |
 | Orders | Báo giá, tạo đơn, kiểm tra quyền theo BR08, chuyển trạng thái theo BR06, ghi nhận thu COD và điều phối hoàn kho |

@@ -60,7 +60,6 @@ function sample(
     isNew,
     material: null,
     description: null,
-    sizeGuide: null,
     images: palette.map((colorId) => ({
       url: previewImage,
       colorId,
@@ -69,7 +68,6 @@ function sample(
     variants: palette.flatMap((code) =>
       sizes.map((size) => ({
         id: [id, code, size].join("-"),
-        sku: "",
         color: {
           id: code,
           code,

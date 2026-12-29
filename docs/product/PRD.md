@@ -16,7 +16,7 @@ Tiếng Việt là ngôn ngữ duy nhất của toàn bộ website, bao gồm c�
 
 | Người dùng | Tình huống | Kết quả có thể kiểm tra |
 |---|---|---|
-| Khách vãng lai | Muốn mua áo trắng size M với ngân sách 400.000 đ | Lọc đúng tổ hợp, xem ảnh màu trắng, hướng dẫn chọn size và giá chung của mẫu áo |
+| Khách vãng lai | Muốn mua áo trắng size M với ngân sách 400.000 đ | Lọc đúng tổ hợp, xem ảnh màu trắng và giá chung của mẫu áo |
 | Khách có tài khoản | Muốn mua hai áo và theo dõi giao hàng | Xem trước phí giao, xác nhận một lần, nhận mã đơn và xem lịch sử trạng thái của mình |
 | Nhân viên | Xử lý đơn khách vừa đặt | Xác nhận, giao và ghi thu COD, không được sửa sản phẩm |
 | Quản trị viên | Muốn biết sau đơn trên còn bán được bao nhiêu áo | Xem số lượng theo SKU, lịch sử thay đổi, giờ và người thực hiện |
