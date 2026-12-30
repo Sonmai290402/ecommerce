@@ -33,7 +33,7 @@ export function ListingHeader({
         </h1>
         <div
           aria-live="polite"
-          className="text-xs text-neutral-600 laptop:text-sm"
+          className="text-xs text-muted-foreground laptop:text-sm"
         >
           {total === undefined ? (
             <Skeleton className="h-4 w-20" />
@@ -44,7 +44,7 @@ export function ListingHeader({
       </div>
       <nav
         aria-label="Chọn nhanh danh mục"
-        className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-4 max-laptop:[scrollbar-width:none] laptop:mx-0 laptop:flex-wrap laptop:border-b laptop:border-line laptop:px-0 laptop:pb-6"
+        className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-4 max-laptop:[scrollbar-width:none] laptop:mx-0 laptop:flex-wrap laptop:border-b laptop:border-border laptop:px-0 laptop:pb-6"
       >
         {[{ name: "Tất cả", slug: "", parent: "" }, ...categories].map(
           ({ slug, name, parent: group }) => (
@@ -53,7 +53,7 @@ export function ListingHeader({
               key={group + slug}
               size="auto"
               variant="plain"
-              className="min-h-10 rounded-lg bg-surface px-3 text-[13px] hover:text-primary aria-[current=page]:bg-primary aria-[current=page]:text-white laptop:min-h-11 laptop:px-4 laptop:text-sm"
+              className="min-h-10 rounded-lg bg-muted px-3 text-[13px] hover:text-primary aria-[current=page]:bg-primary aria-[current=page]:text-primary-foreground laptop:min-h-11 laptop:px-4 laptop:text-sm"
             >
               <Link
                 scroll={false}
@@ -93,7 +93,7 @@ export function ListingToolbar({ options, query }: Props) {
               key={key}
               variant="plain"
               size="auto"
-              className="max-w-full gap-2 rounded bg-surface px-3 py-1.5 text-[13px] font-normal hover:text-primary"
+              className="max-w-full gap-2 rounded bg-muted px-3 py-1.5 text-[13px] font-normal hover:text-primary"
             >
               <Link
                 aria-label={"Bỏ lọc " + label}
@@ -101,7 +101,7 @@ export function ListingToolbar({ options, query }: Props) {
                 href={href(updated(query, { [key]: "" }))}
               >
                 <span className="truncate">{label}</span>
-                <X className="size-3.5 text-neutral-500" />
+                <X className="size-3.5 text-muted-foreground" />
               </Link>
             </Button>
           ))}
@@ -118,10 +118,10 @@ export function ListingToolbar({ options, query }: Props) {
         </div>
       )}
       <label className="flex min-w-0 shrink-0 items-center gap-2 text-sm laptop:ml-auto">
-        <span className="hidden text-neutral-600 laptop:block">Sắp xếp:</span>
+        <span className="hidden text-muted-foreground laptop:block">Sắp xếp:</span>
         <span className="relative w-full laptop:w-36">
           <select
-            className="h-11 w-full cursor-pointer appearance-none rounded-lg border border-line bg-white pr-8 pl-3 font-medium"
+            className="h-11 w-full cursor-pointer appearance-none rounded-lg border border-border bg-background pr-8 pl-3 font-medium"
             aria-label="Sắp xếp sản phẩm"
             value={query.get("sort") || "newest"}
             onChange={(e) => applyChanges({ sort: e.target.value })}
@@ -131,7 +131,7 @@ export function ListingToolbar({ options, query }: Props) {
             <option value="price_desc">Giá giảm dần</option>
           </select>
           <ChevronDown
-            className="pointer-events-none absolute top-3.5 right-3 size-4 text-neutral-600"
+            className="pointer-events-none absolute top-3.5 right-3 size-4 text-muted-foreground"
             aria-hidden="true"
           />
         </span>

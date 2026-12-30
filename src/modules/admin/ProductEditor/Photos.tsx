@@ -27,7 +27,7 @@ export default function Photos({
   const color = tabs.find((c) => c.id === picked)?.id ?? tabs[0]?.id;
   if (!tabs.length)
     return (
-      <p className="rounded-lg border border-dashed border-line p-6 text-center text-neutral-500">
+      <p className="rounded-lg border border-dashed border-border p-6 text-center text-muted-foreground">
         Chọn màu để tải ảnh lên.
       </p>
     );
@@ -76,7 +76,7 @@ export default function Photos({
             key={t.id}
             variant="outline"
             aria-pressed={color === t.id}
-            className="rounded-full aria-pressed:border-primary aria-pressed:bg-red-50 aria-pressed:text-primary"
+            className="rounded-full aria-pressed:border-primary aria-pressed:bg-primary-soft aria-pressed:text-primary"
             onClick={() => setColor(t.id)}
           >
             {t.name} ({photos.filter((p) => (p.colorId ?? "") === t.id).length})
@@ -100,7 +100,7 @@ export default function Photos({
             type="button"
             variant="outline"
             size="auto"
-            className="w-full flex-col border-dashed bg-neutral-50 px-3 py-6 whitespace-normal"
+            className="w-full flex-col border-dashed bg-subtle px-3 py-6 whitespace-normal"
             onDragOver={(e) => e.preventDefault()}
             onDrop={(e) => {
               e.preventDefault();
@@ -110,7 +110,7 @@ export default function Photos({
           >
             <UploadCloud className="size-6 text-primary" />
             Kéo thả hoặc chọn ảnh · {tabs.find((t) => t.id === color)?.name}
-            <span className="text-xs font-normal text-neutral-600">
+            <span className="text-xs font-normal text-muted-foreground">
               JPG, PNG, WebP · Tối đa 5 MB mỗi ảnh
             </span>
           </Button>
@@ -126,7 +126,7 @@ export default function Photos({
             change(photos.map((o) => (o === p ? { ...o, ...values } : o)));
           return (
             <div key={p.id ?? p.url} className="min-w-0 space-y-2">
-              <div className="relative aspect-4/5 overflow-hidden rounded-lg bg-neutral-100">
+              <div className="relative aspect-4/5 overflow-hidden rounded-lg bg-muted">
                 <Image
                   unoptimized
                   fill
@@ -135,7 +135,7 @@ export default function Photos({
                   className="object-cover"
                 />
                 {position === 0 && color && (
-                  <span className="absolute top-2 left-2 rounded bg-primary px-2 py-1 text-xs text-white">
+                  <span className="absolute top-2 left-2 rounded bg-primary px-2 py-1 text-xs text-primary-foreground">
                     Ảnh chính của màu
                   </span>
                 )}

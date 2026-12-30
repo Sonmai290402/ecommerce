@@ -15,7 +15,7 @@ export function CategoryCard({ name, image, href, onSelect }: Props) {
       onClick={onSelect}
       className="group block min-w-0 snap-start text-center text-sm font-medium hover:text-primary tablet:text-base"
     >
-      <div className="aspect-3/4 overflow-hidden rounded-lg bg-surface">
+      <div className="aspect-3/4 overflow-hidden rounded-lg bg-muted">
         <Image
           src={image}
           alt=""

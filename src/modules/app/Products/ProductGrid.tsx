@@ -43,7 +43,7 @@ export function ProductGrid({ items, fee, preview, requestedColor }: Props) {
         })}
       </div>
       <dialog
-        className="fixed m-auto max-h-[90dvh] w-[min(520px,100%_-_24px)] overflow-auto overscroll-contain rounded-[14px] bg-white p-6 text-neutral-900 backdrop:bg-[#14141480] laptop:w-[min(820px,100%_-_32px)] laptop:p-9"
+        className="fixed m-auto max-h-[90dvh] w-[min(520px,100%_-_24px)] overflow-auto overscroll-contain rounded-[14px] bg-background p-6 text-foreground backdrop:bg-overlay/50 laptop:w-[min(820px,100%_-_32px)] laptop:p-9"
         aria-label={
           selected ? "Chọn biến thể " + selected.item.name : "Chọn biến thể"
         }
@@ -54,7 +54,7 @@ export function ProductGrid({ items, fee, preview, requestedColor }: Props) {
           variant="plain"
           size="icon"
           type="button"
-          className="absolute top-1.5 right-2.5 inline-flex min-h-11 min-w-9 items-center justify-center bg-white hover:text-primary"
+          className="absolute top-1.5 right-2.5 inline-flex min-h-11 min-w-9 items-center justify-center bg-background hover:text-primary"
           aria-label="Đóng"
           onClick={() => dialog.current?.close()}
         >

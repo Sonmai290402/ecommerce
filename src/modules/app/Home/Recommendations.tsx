@@ -17,7 +17,7 @@ export function Recommendations({
 }) {
   const [count, setCount] = useState(4);
   const more =
-    "mx-auto mt-6 flex min-h-11 w-full items-center justify-center rounded-lg border border-primary px-8 text-sm font-medium text-primary hover:bg-primary hover:text-white tablet:mt-8 tablet:w-fit tablet:text-[15px]";
+    "mx-auto mt-6 flex min-h-11 w-full items-center justify-center rounded-lg border border-primary px-8 text-sm font-medium text-primary hover:bg-primary hover:text-primary-foreground tablet:mt-8 tablet:w-fit tablet:text-[15px]";
   if (!products.length) return null;
   return (
     <section

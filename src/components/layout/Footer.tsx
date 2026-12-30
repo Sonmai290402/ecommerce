@@ -60,13 +60,13 @@ const help = [
 
 export function Footer() {
   return (
-    <footer className="bg-neutral-900 font-store text-sm leading-5 text-neutral-300 [&_a]:transition-colors [&_a:hover]:text-white">
+    <footer className="bg-inverse font-store text-sm leading-5 text-inverse-foreground/80 [&_a]:transition-colors [&_a:hover]:text-inverse-foreground">
       <div className="mx-auto w-[calc(100%-2rem)] max-w-[1232px] py-8 laptop:py-14">
         <div className="grid laptop:grid-cols-4 laptop:gap-8">
           <div className="max-laptop:pb-6">
             <Link
               href="/"
-              className="inline-block text-2xl leading-tight font-extrabold tracking-tight text-white laptop:text-[32px]"
+              className="inline-block text-2xl leading-tight font-extrabold tracking-tight text-inverse-foreground laptop:text-[32px]"
             >
               YOLO
             </Link>
@@ -79,7 +79,7 @@ export function Footer() {
           </div>
           <FooterSection title="Danh mục" defaultOpen>
             <Suspense
-              fallback={<Skeleton className="h-5 w-24 bg-neutral-700" />}
+              fallback={<Skeleton className="h-5 w-24 bg-inverse-foreground/20" />}
             >
               <FooterCategories />
             </Suspense>
@@ -94,7 +94,7 @@ export function Footer() {
                         type="button"
                         variant="plain"
                         size="auto"
-                        className="block text-left font-normal whitespace-normal hover:text-white max-laptop:py-1"
+                        className="block text-left font-normal whitespace-normal hover:text-inverse-foreground max-laptop:py-1"
                       >
                         {title}
                       </Button>
@@ -127,7 +127,7 @@ export function Footer() {
             </div>
           </FooterSection>
         </div>
-        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-white/10 pt-6 text-xs laptop:mt-12 laptop:text-sm">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-inverse-foreground/10 pt-6 text-xs laptop:mt-12 laptop:text-sm">
           <p>© 2026 YOLO. Bảo lưu mọi quyền.</p>
           <span className="max-laptop:hidden">Thời trang cơ bản Việt Nam</span>
           <div className="laptop:hidden">

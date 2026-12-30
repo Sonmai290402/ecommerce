@@ -17,8 +17,8 @@ export function FooterSection({
   const id = useId();
 
   return (
-    <section className="max-laptop:border-t max-laptop:border-white/15">
-      <h2 className="font-semibold text-white laptop:mb-3 laptop:text-base">
+    <section className="max-laptop:border-t max-laptop:border-inverse-foreground/15">
+      <h2 className="font-semibold text-inverse-foreground laptop:mb-3 laptop:text-base">
         <span className="hidden laptop:inline">{title}</span>
         <Button
           type="button"

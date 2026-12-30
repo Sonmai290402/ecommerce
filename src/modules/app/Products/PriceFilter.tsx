@@ -70,7 +70,7 @@ export function PriceFilter({
         {(["minPrice", "maxPrice"] as const).map((key) => (
           <label
             key={key}
-            className="grid min-w-0 gap-1 text-[13px] text-neutral-600"
+            className="grid min-w-0 gap-1 text-[13px] text-muted-foreground"
           >
             {key === "minPrice" ? "Từ" : "Đến"}
             <Input
@@ -98,7 +98,7 @@ export function PriceFilter({
                 if (e.key === "Enter") e.currentTarget.blur();
                 if (e.key === "Escape" && !draft) setPending(null);
               }}
-              className="h-10 rounded border-line bg-white px-2 text-sm text-neutral-900 shadow-none laptop:h-9 laptop:text-[13px] dark:bg-white"
+              className="h-10 rounded border-border bg-background px-2 text-sm text-foreground shadow-none laptop:h-9 laptop:text-[13px]"
             />
           </label>
         ))}

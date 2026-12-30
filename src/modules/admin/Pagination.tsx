@@ -14,7 +14,7 @@ export default function Pagination({
   const url = (n: number) =>
     "?" + new URLSearchParams({ ...filters, page: String(n) });
   return (
-    <div className="flex flex-wrap items-center justify-between gap-3 p-4 text-neutral-600">
+    <div className="flex flex-wrap items-center justify-between gap-3 p-4 text-muted-foreground">
       <span>
         Hiển thị {total ? (page - 1) * pageSize + 1 : 0}–
         {Math.min(page * pageSize, total)} trên tổng {total} sản phẩm

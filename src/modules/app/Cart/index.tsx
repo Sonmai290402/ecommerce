@@ -90,9 +90,9 @@ export default function Cart() {
               return (
                 <article
                   key={variantId}
-                  className="grid grid-cols-[88px_minmax(0,1fr)] gap-3.5 border-t border-line py-4 tablet:grid-cols-[140px_1fr] tablet:gap-6 tablet:py-6"
+                  className="grid grid-cols-[88px_minmax(0,1fr)] gap-3.5 border-t border-border py-4 tablet:grid-cols-[140px_1fr] tablet:gap-6 tablet:py-6"
                 >
-                  <div className="aspect-4/5 w-full overflow-hidden rounded-[10px] bg-surface">
+                  <div className="aspect-4/5 w-full overflow-hidden rounded-[10px] bg-muted">
                     <Photo url={row.url} alt={name} />
                   </div>
                   <div className="min-w-0">
@@ -124,14 +124,14 @@ export default function Cart() {
                       </Button>
                     </div>
                     {row.color && (
-                      <p className="mb-3 text-[14px] text-[#606060]">
+                      <p className="mb-3 text-[14px] text-muted-foreground">
                         {row.color} · Cỡ {row.size}
                       </p>
                     )}
                     {row.active && (
                       <div>
                         {row.priceChanged && (
-                          <del className="text-[#737373]">
+                          <del className="text-muted-foreground">
                             {price(row.seenPriceVnd)}
                           </del>
                         )}{" "}
@@ -139,12 +139,12 @@ export default function Cart() {
                       </div>
                     )}
                     {!row.active && (
-                      <p className="my-3 text-[14px] text-[#9d172a]">
+                      <p className="my-3 text-[14px] text-destructive">
                         Đã ngừng bán. Hãy xóa khỏi giỏ.
                       </p>
                     )}
                     {row.overStock && (
-                      <p className="my-3 text-[14px] text-[#9d172a]">
+                      <p className="my-3 text-[14px] text-destructive">
                         {row.availableQty
                           ? "Chỉ còn " +
                             row.availableQty +
@@ -153,7 +153,7 @@ export default function Cart() {
                       </p>
                     )}
                     {row.priceChanged && (
-                      <div className="my-3 text-[14px] text-[#9d172a]">
+                      <div className="my-3 text-[14px] text-destructive">
                         Giá sản phẩm đã thay đổi.{" "}
                         <Button
                           variant="action"
@@ -195,7 +195,7 @@ export default function Cart() {
               <Link href="/products">← Tiếp tục mua sắm</Link>
             </Button>
           </section>
-          <aside className="rounded-xl bg-surface p-5 tablet:p-7">
+          <aside className="rounded-xl bg-muted p-5 tablet:p-7">
             <h2 className="mb-5 text-[21px] font-semibold tracking-[-0.03em]">
               Tóm tắt giỏ hàng
             </h2>
@@ -207,11 +207,11 @@ export default function Cart() {
               <span>Phí giao dự kiến</span>
               {price(cart.shippingVnd)}
             </p>
-            <p className="my-3.5 flex justify-between gap-2 border-t border-[#ddd] pt-4.5 text-[17px]">
+            <p className="my-3.5 flex justify-between gap-2 border-t border-border pt-4.5 text-[17px]">
               <b>Tổng dự kiến</b>
               <b>{price(cart.totalVnd)}</b>
             </p>
-            <small className="text-[14px] text-[#666]">
+            <small className="text-[14px] text-muted-foreground">
               Thanh toán khi nhận hàng. Giỏ hàng chưa giữ chỗ trong kho.
             </small>
             {!cart.ready && (
@@ -226,7 +226,7 @@ export default function Cart() {
                     Đăng nhập để lưu giỏ <ArrowRight size={18} />
                   </Link>
                 </Button>
-                <small className="text-[14px] text-[#666]">
+                <small className="text-[14px] text-muted-foreground">
                   Giỏ hiện chỉ được lưu trên thiết bị này.
                 </small>
               </>

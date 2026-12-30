@@ -11,7 +11,7 @@ export const emptyState =
   "flex flex-col items-center gap-5 px-3 py-20 text-center";
 
 export const warning =
-  "my-3 rounded-lg bg-[#fff1f2] p-3.5 text-[14px] text-[#9d172a]";
+  "my-3 rounded-lg bg-destructive-soft p-3.5 text-[14px] text-destructive";
 
 export const saved =
-  "mt-3 inline-flex min-h-11 flex-wrap items-center justify-center gap-[9px] text-[14px] text-[#175737]";
+  "mt-3 inline-flex min-h-11 flex-wrap items-center justify-center gap-[9px] text-[14px] text-success-foreground";

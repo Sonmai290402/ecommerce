@@ -38,7 +38,7 @@ export default async function Products({
       <div className={toolbar}>
         <div>
           <h1 className={heading}>Quản lý sản phẩm</h1>
-          <p className="mt-1 text-neutral-600">
+          <p className="mt-1 text-muted-foreground">
             Quản lý giá bán, tồn kho và trạng thái sản phẩm.
           </p>
         </div>
@@ -58,7 +58,7 @@ export default async function Products({
         }
       >
         <div className="relative">
-          <Search className="absolute top-3 left-3 size-5 text-neutral-500" />
+          <Search className="absolute top-3 left-3 size-5 text-muted-foreground" />
           <input
             type="search"
             aria-label="Tìm sản phẩm"
@@ -160,7 +160,7 @@ export default async function Products({
                             alt={img.altText}
                           />
                         ) : (
-                          <span className="grid h-15 w-12 place-items-center rounded-md bg-neutral-100 text-neutral-400">
+                          <span className="grid h-15 w-12 place-items-center rounded-md bg-muted text-muted-foreground/70">
                             <ImageIcon />
                           </span>
                         )}
@@ -188,10 +188,10 @@ export default async function Products({
                         className={
                           "rounded-full px-2.5 py-1 text-xs font-medium " +
                           (active
-                            ? "bg-emerald-50 text-emerald-800"
+                            ? "bg-success text-success-foreground"
                             : p.status === "DRAFT"
-                              ? "bg-amber-50 text-amber-800"
-                              : "bg-neutral-100 text-neutral-600")
+                              ? "bg-warning text-warning-foreground"
+                              : "bg-muted text-muted-foreground")
                         }
                       >
                         {statusLabel[p.status]}
@@ -212,7 +212,7 @@ export default async function Products({
           </table>
         </div>
         {!data.total && (
-          <p className="p-12 text-center text-neutral-600">
+          <p className="p-12 text-center text-muted-foreground">
             {filtered
               ? "Không tìm thấy sản phẩm phù hợp."
               : "Chưa có sản phẩm."}

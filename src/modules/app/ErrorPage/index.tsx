@@ -7,7 +7,7 @@ export default function ErrorPage({ reset }: { reset: () => void }) {
   return (
     <section className={accountPanel}>
       <h1 className={accountHeading}>Chưa thể tải trang</h1>
-      <p className="text-[14px] text-[#606060]">
+      <p className="text-[14px] text-muted-foreground">
         Vui lòng kiểm tra kết nối rồi thử lại.
       </p>
       <Button

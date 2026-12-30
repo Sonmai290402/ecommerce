@@ -20,7 +20,7 @@ export function ListingPagination({
   function link(n: number) {
     return href(updated(query, { page: n === 1 ? "" : String(n) }));
   }
-  const base = "size-9 border-line max-[360px]:size-7 laptop:size-11";
+  const base = "size-9 border-border max-[360px]:size-7 laptop:size-11";
   return (
     <nav
       className="mt-8 flex items-center justify-center gap-1 laptop:mt-12 laptop:gap-2"
@@ -46,7 +46,7 @@ export function ListingPagination({
       {numbers.map((n, i) => (
         <span className="contents" key={n}>
           {n > numbers[i - 1] + 1 && (
-            <span aria-hidden="true" className="text-neutral-500">
+            <span aria-hidden="true" className="text-muted-foreground">
               …
             </span>
           )}

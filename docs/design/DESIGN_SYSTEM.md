@@ -8,11 +8,17 @@ Các thông số dưới đây lấy từ bản xuất quy chuẩn giao diện c
 
 | Thành phần | Cách áp dụng đề xuất |
 |---|---|
-| Nhận diện | Nền trắng, vùng ảnh xám nhạt `#F5F5F5`, chữ `#171717`, viền `#E5E5E5`. Dùng đỏ `#A6192E` cho nút chính, lựa chọn và số lượng trong giỏ. Dùng Be Vietnam Pro cho chữ tiếng Việt. |
+| Nhận diện | Dùng `bg-background` cho nền trang, `bg-muted` cho vùng ảnh, `text-foreground` cho nội dung, `text-muted-foreground` cho chữ phụ và `border-border` cho đường phân cách. Nút chính và số lượng trong giỏ dùng `bg-primary text-primary-foreground`. Dùng Be Vietnam Pro cho chữ tiếng Việt. |
 | Trang chủ | Đặt tìm kiếm và giỏ ở đầu trang. Từ ảnh chủ đạo, danh mục và sản phẩm mới, khách đi thẳng tới danh sách đã lọc hoặc chi tiết. Chỉ hiển thị liên kết có đích đến và nội dung đã duyệt. |
 | Lưới sản phẩm | Ở 390 px, thử hai cột với lề 16 px và khoảng cách 12 px. Ở 1440 px, giới hạn nội dung ở 1280 px. Cho tên dài xuống dòng, giữ giá và trạng thái còn hàng dễ đọc. |
 | Chọn nhanh | Nút thêm nhanh trên thẻ sản phẩm mở bảng chọn màu và kích cỡ bằng chuột, thao tác chạm hoặc bàn phím. Khi chưa xác định đủ màu và kích cỡ, dẫn tới bước chọn biến thể. Có thể làm thao tác nhanh sau khi luồng mua từ trang chi tiết đã ổn định. |
 | Quản trị | Dùng chung kiểu chữ, màu và biểu mẫu. Ưu tiên tìm theo mã, so sánh số lượng, đọc trạng thái và xác nhận thao tác ảnh hưởng tới kho. |
+
+## Màu trong Tailwind
+
+- Khai báo màu dùng chung tại [globals.css](../../src/app/globals.css) và ánh xạ qua `@theme inline`. Chọn class theo vai trò, tránh viết mã HEX hay màu đánh số trong component. Màu biến thể sản phẩm và giá trị từ bộ chọn màu vẫn lấy từ dữ liệu.
+- Dùng `border-input` cho ô nhập, `bg-primary-soft text-primary` cho lựa chọn đang bật và `text-accent` cho liên kết cần nhấn mạnh.
+- Dùng `bg-success text-success-foreground` cho trạng thái đang bán, `bg-warning text-warning-foreground` cho bản nháp và `text-destructive` cho thông báo lỗi.
 
 ## Ngôn ngữ hiển thị đã chốt
 

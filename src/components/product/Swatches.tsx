@@ -27,7 +27,7 @@ export function Swatches({
         <Button
           variant="plain"
           size="auto"
-          className={`rounded-full border border-transparent ${compact ? "size-5 p-px aria-pressed:border-neutral-800 tablet:mr-1 tablet:size-5.5 tablet:p-0.5" : "size-10 p-1 aria-pressed:border-primary"}`}
+          className={`rounded-full border border-transparent ${compact ? "size-5 p-px aria-pressed:border-foreground tablet:mr-1 tablet:size-5.5 tablet:p-0.5" : "size-10 p-1 aria-pressed:border-primary"}`}
           key={c.id}
           type="button"
           title={c.name}
@@ -36,8 +36,8 @@ export function Swatches({
           onClick={() => choose(c.code)}
         >
           <span
-            className="grid size-full place-items-center rounded-full border border-[#0002] bg-(--swatch) text-[11px]"
-            style={{ "--swatch": c.hex ?? "#eee" } as CSSProperties}
+            className="grid size-full place-items-center rounded-full border border-foreground/15 bg-(--swatch) text-[11px]"
+            style={{ "--swatch": c.hex ?? "var(--muted)" } as CSSProperties}
           >
             {!c.hex && c.name.slice(0, 1)}
           </span>

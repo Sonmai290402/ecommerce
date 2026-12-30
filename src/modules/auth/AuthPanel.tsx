@@ -28,7 +28,7 @@ export function AuthPanel({
       <h1 className={accountHeading}>{titles[mode]}</h1>
       {notice && <SuccessNotice text={notice} />}
       {forgot && (
-        <p className="text-[14px] text-[#606060]">
+        <p className="text-[14px] text-muted-foreground">
           Nhập email đã đăng ký để nhận liên kết đặt lại mật khẩu. Liên kết có
           hiệu lực trong 15 phút.
         </p>

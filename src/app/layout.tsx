@@ -14,8 +14,8 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="vi">
-      <body className="flex min-h-dvh flex-col leading-[1.55] dark:bg-white dark:text-neutral-900 **:focus-visible:outline-2 **:focus-visible:outline-offset-3 **:focus-visible:outline-primary">
+    <html lang="vi" className="light">
+      <body className="flex min-h-dvh flex-col leading-[1.55] **:focus-visible:outline-2 **:focus-visible:outline-offset-3 **:focus-visible:outline-primary">
         {children}
         <Toaster
           position="top-right"

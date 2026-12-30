@@ -9,7 +9,7 @@ export function Header() {
   const { cart, internal } = useBasket();
   const count = cart?.items.reduce((n, i) => n + i.quantity, 0) ?? 0;
   return (
-    <header className="border-b border-line font-store [&_svg]:shrink-0 [&_svg]:stroke-[1.65]">
+    <header className="border-b border-border font-store [&_svg]:shrink-0 [&_svg]:stroke-[1.65]">
       <nav
         className="mx-auto w-[calc(100%-2rem)] max-w-7xl flex min-h-21 items-center gap-x-4 gap-y-1 text-[14px] font-medium max-tablet:flex-wrap max-tablet:pt-1.5 max-tablet:pb-3 laptop:gap-5 desktop:gap-8"
         aria-label="Điều hướng chính"
@@ -33,7 +33,7 @@ export function Header() {
           Hàng mới
         </Link>
         <form
-          className="ml-auto flex max-w-[330px] flex-1 items-center rounded-lg border border-line focus-within:outline-2 focus-within:outline-primary max-tablet:order-5 max-tablet:max-w-none max-tablet:shrink-0 max-tablet:basis-full"
+          className="ml-auto flex max-w-[330px] flex-1 items-center rounded-lg border border-border focus-within:outline-2 focus-within:outline-primary max-tablet:order-5 max-tablet:max-w-none max-tablet:shrink-0 max-tablet:basis-full"
           action="/products"
           role="search"
         >
@@ -41,13 +41,13 @@ export function Header() {
             variant="plain"
             size="icon-lg"
             type="submit"
-            className="size-11 text-[#424242]"
+            className="size-11 text-foreground"
             aria-label="Tìm kiếm"
           >
             <Search className="size-5" />
           </Button>
           <input
-            className="min-h-11 w-full min-w-0 rounded-[7px] bg-white pr-3 font-normal leading-[1.4] outline-none! max-tablet:text-[16px]"
+            className="min-h-11 w-full min-w-0 rounded-[7px] bg-background pr-3 font-normal leading-[1.4] outline-none! max-tablet:text-[16px]"
             type="search"
             name="q"
             placeholder="Tìm kiếm sản phẩm"
@@ -78,7 +78,7 @@ export function Header() {
           >
             <ShoppingBag />
             <span className="max-desktop:hidden">Giỏ hàng</span>
-            <b className="grid h-[21px] min-w-[21px] place-items-center rounded-full bg-primary px-1 text-[12px] text-white">
+            <b className="grid h-[21px] min-w-[21px] place-items-center rounded-full bg-primary px-1 text-[12px] text-primary-foreground">
               {count}
             </b>
           </Link>

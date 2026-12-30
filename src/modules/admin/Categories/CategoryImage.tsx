@@ -13,7 +13,7 @@ export default function CategoryImage({ current }: { current?: string }) {
   const src = preview ?? current;
   return (
     <div className="flex items-center gap-4">
-      <div className="flex h-24 w-18 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-line bg-surface">
+      <div className="flex h-24 w-18 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-border bg-muted">
         {src ? (
           <Image
             src={src}
@@ -24,7 +24,7 @@ export default function CategoryImage({ current }: { current?: string }) {
             className="size-full object-cover object-top"
           />
         ) : (
-          <ImagePlus aria-hidden="true" className="text-neutral-400" />
+          <ImagePlus aria-hidden="true" className="text-muted-foreground/70" />
         )}
       </div>
       <div className="grid justify-items-start gap-1.5">
@@ -77,7 +77,7 @@ export default function CategoryImage({ current }: { current?: string }) {
             </Button>
           )}
         </div>
-        <p className="text-xs text-neutral-600">
+        <p className="text-xs text-muted-foreground">
           JPG, PNG hoặc WebP, tối đa 5 MB. Nên dùng ảnh dọc 3:4.
         </p>
       </div>

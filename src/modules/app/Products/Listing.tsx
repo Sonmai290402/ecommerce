@@ -39,7 +39,7 @@ export function ProductListing({ options }: { options: Options }) {
         <div className="min-w-0">
           <ListingToolbar options={facets} query={query} />
           {listing.preview && (
-            <p className="mb-3 text-sm text-neutral-600">
+            <p className="mb-3 text-sm text-muted-foreground">
               Đang xem dữ liệu mẫu trên máy.
             </p>
           )}
@@ -66,7 +66,7 @@ export function ProductListing({ options }: { options: Options }) {
             <div className={emptyState}>
               <Search size={32} />
               <h2 className={shopHeading}>Không tìm thấy sản phẩm</h2>
-              <p className="text-neutral-600">
+              <p className="text-muted-foreground">
                 Hãy thử từ khóa khác hoặc bỏ bớt điều kiện lọc.
               </p>
               <Button asChild size="shop">

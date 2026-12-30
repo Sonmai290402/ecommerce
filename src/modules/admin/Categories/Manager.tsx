@@ -82,7 +82,7 @@ export default function Manager({
       <div className={toolbar}>
         <div>
           <h1 className={heading}>{"Quản lý " + label}</h1>
-          <p className="mt-1 text-neutral-600">
+          <p className="mt-1 text-muted-foreground">
             {category
               ? "Ẩn danh mục sẽ ẩn các sản phẩm bên trong."
               : "Gom sản phẩm từ mọi danh mục. Ẩn bộ sưu tập vẫn giữ sản phẩm trên cửa hàng."}
@@ -149,8 +149,8 @@ export default function Manager({
                     className={
                       "rounded-full px-3 py-1 text-xs " +
                       (r.isActive
-                        ? "bg-emerald-50 text-emerald-800"
-                        : "bg-neutral-100 text-neutral-600")
+                        ? "bg-success text-success-foreground"
+                        : "bg-muted text-muted-foreground")
                     }
                   >
                     {r.isActive ? "Đang hiển thị" : "Đang ẩn"}
@@ -212,7 +212,7 @@ export default function Manager({
           </tbody>
         </table>
         {!visible.length && (
-          <p className="p-10 text-center text-neutral-600">Chưa có {label}.</p>
+          <p className="p-10 text-center text-muted-foreground">Chưa có {label}.</p>
         )}
       </section>
       <Dialog
@@ -225,7 +225,7 @@ export default function Manager({
       >
         <DialogContent
           aria-describedby={undefined}
-          className="max-h-[90dvh] overflow-y-auto bg-white font-store text-neutral-900"
+          className="max-h-[90dvh] overflow-y-auto bg-background font-store text-foreground"
         >
           <DialogTitle>
             {editing ? "Chỉnh sửa" : "Thêm"} {label}

@@ -53,17 +53,17 @@ export default function AdminShell({
   const title = links.find((l) => l.path === section)?.title;
   function menu(small: boolean) {
     return (
-      <div className="flex h-full flex-col bg-white">
+      <div className="flex h-full flex-col bg-background">
         <Link
           href="/"
           aria-label="Về cửa hàng YOLO"
-          className="flex h-16 shrink-0 items-center gap-2 border-b border-line px-5"
+          className="flex h-16 shrink-0 items-center gap-2 border-b border-border px-5"
         >
           <span className="text-2xl font-extrabold tracking-tight text-primary">
             {small ? "Y" : "YOLO"}
           </span>
           {!small && (
-            <span className="rounded-md border border-line bg-neutral-50 px-2 py-0.5 text-xs font-medium text-neutral-600">
+            <span className="rounded-md border border-border bg-subtle px-2 py-0.5 text-xs font-medium text-muted-foreground">
               Admin
             </span>
           )}
@@ -81,14 +81,14 @@ export default function AdminShell({
                 title={title}
                 onClick={() => setOpen(false)}
                 aria-current={section === path ? "page" : undefined}
-                className="flex h-11 items-center gap-3 rounded-lg px-3 font-medium transition-colors hover:bg-neutral-50 aria-[current=page]:bg-[#fceef0] aria-[current=page]:text-primary"
+                className="flex h-11 items-center gap-3 rounded-lg px-3 font-medium transition-colors hover:bg-subtle aria-[current=page]:bg-primary-soft aria-[current=page]:text-primary"
               >
                 <Icon className="size-5 shrink-0" strokeWidth={1.65} />
                 <span className={small ? "sr-only" : ""}>{title}</span>
               </Link>
             ))}
         </nav>
-        <div className="relative border-t border-line p-3">
+        <div className="relative border-t border-border p-3">
           <LogOut
             className="pointer-events-none absolute top-6 left-6 size-5"
             strokeWidth={1.6}
@@ -98,7 +98,7 @@ export default function AdminShell({
             label="Đăng xuất"
             quiet
             className={cn(
-              "grid [&>button]:w-full [&>button]:justify-start [&>button]:border-none [&>button]:pl-11 [&>button]:text-sm [&>button]:font-medium [&>button:hover]:bg-neutral-50",
+              "grid [&>button]:w-full [&>button]:justify-start [&>button]:border-none [&>button]:pl-11 [&>button]:text-sm [&>button]:font-medium [&>button:hover]:bg-subtle",
               small &&
                 "[&>button]:min-w-0 [&>button]:overflow-hidden [&>button]:whitespace-nowrap [&>button]:px-0 [&>button]:text-transparent [&>button:hover]:text-transparent",
             )}
@@ -108,10 +108,10 @@ export default function AdminShell({
     );
   }
   return (
-    <div className="flex min-h-dvh bg-[#f6f7f9] font-store text-sm text-neutral-900">
+    <div className="flex min-h-dvh bg-workspace font-store text-sm text-foreground">
       <aside
         className={cn(
-          "sticky top-0 hidden h-dvh shrink-0 border-r border-line laptop:block",
+          "sticky top-0 hidden h-dvh shrink-0 border-r border-border laptop:block",
           collapsed ? "w-[74px]" : "w-[248px]",
         )}
       >
@@ -120,20 +120,20 @@ export default function AdminShell({
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent
           aria-describedby={undefined}
-          className="top-0 left-0 h-dvh w-72 translate-x-0 translate-y-0 gap-0 rounded-none border-0 bg-white p-0 font-store text-sm text-neutral-900"
+          className="top-0 left-0 h-dvh w-72 translate-x-0 translate-y-0 gap-0 rounded-none border-0 bg-background p-0 font-store text-sm text-foreground"
         >
           <DialogTitle className="sr-only">Menu quản trị</DialogTitle>
           {menu(false)}
         </DialogContent>
       </Dialog>
       <div className="min-w-0 flex-1">
-        <header className="sticky top-0 z-20 flex h-16 items-center gap-3 border-b border-line bg-white px-4 desktop:px-6">
+        <header className="sticky top-0 z-20 flex h-16 items-center gap-3 border-b border-border bg-background px-4 desktop:px-6">
           <Button
             variant="outline"
             size="icon"
             aria-label="Thu gọn hoặc mở rộng menu"
             aria-expanded={!collapsed}
-            className="hidden border-line laptop:inline-flex"
+            className="hidden border-border laptop:inline-flex"
             onClick={() => setCollapsed(!collapsed)}
           >
             <PanelLeft />
@@ -142,7 +142,7 @@ export default function AdminShell({
             variant="outline"
             size="icon"
             aria-label="Mở menu"
-            className="border-line laptop:hidden"
+            className="border-border laptop:hidden"
             onClick={() => setOpen(true)}
           >
             <PanelLeft />
@@ -168,7 +168,7 @@ export default function AdminShell({
                 </>
               )}
               <BreadcrumbItem>
-                <BreadcrumbPage className="font-medium text-neutral-900">
+                <BreadcrumbPage className="font-medium text-foreground">
                   {editor
                     ? key === "new"
                       ? "Thêm sản phẩm"
@@ -182,13 +182,13 @@ export default function AdminShell({
           </Breadcrumb>
           <div className="ml-auto hidden text-right tablet:block">
             <p className="max-w-52 truncate font-medium">{name}</p>
-            <p className="text-xs text-neutral-600">
+            <p className="text-xs text-muted-foreground">
               {admin ? "Quản trị viên cửa hàng" : "Nhân viên cửa hàng"}
             </p>
           </div>
           <span
             title={name}
-            className="grid size-10 shrink-0 place-items-center rounded-full bg-[#fceef0] font-semibold text-primary max-tablet:ml-auto"
+            className="grid size-10 shrink-0 place-items-center rounded-full bg-primary-soft font-semibold text-primary max-tablet:ml-auto"
           >
             {name
               .trim()

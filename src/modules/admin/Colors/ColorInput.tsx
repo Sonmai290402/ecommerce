@@ -13,7 +13,7 @@ export default function ColorInput() {
             aria-label="Chọn trên bảng màu"
             type="color"
             value={hex ?? "#000000"}
-            className="h-11 w-full cursor-pointer rounded-lg border border-line bg-white p-1"
+            className="h-11 w-full cursor-pointer rounded-lg border border-border bg-background p-1"
             onChange={(e) => setRaw(e.target.value.toUpperCase())}
           />
         </label>
@@ -34,13 +34,13 @@ export default function ColorInput() {
         </label>
       </div>
       {hex ? (
-        <div className="flex items-center gap-3 rounded-lg border border-line p-2">
+        <div className="flex items-center gap-3 rounded-lg border border-border p-2">
           <span
-            className="h-14 w-24 rounded-md border border-black/10"
+            className="h-14 w-24 rounded-md border border-foreground/10"
             style={{ backgroundColor: hex }}
           />
           <div>
-            Xem trước<p className="font-mono text-neutral-600">{hex}</p>
+            Xem trước<p className="font-mono text-muted-foreground">{hex}</p>
           </div>
         </div>
       ) : (

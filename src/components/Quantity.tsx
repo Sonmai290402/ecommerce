@@ -31,7 +31,7 @@ export function Quantity({
   }
   return (
     <div
-      className={`inline-flex items-center rounded-lg border border-[#d9d9d9] bg-white ${compact ? "min-h-10" : "min-h-12"}`}
+      className={`inline-flex items-center rounded-lg border border-input bg-background ${compact ? "min-h-10" : "min-h-12"}`}
     >
       <Button
         variant="plain"

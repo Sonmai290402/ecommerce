@@ -100,7 +100,7 @@ export function ProductView({
         }
         aria-label="Ảnh sản phẩm"
       >
-        <div className="aspect-4/5 max-h-[760px] w-full overflow-hidden rounded-[10px] bg-surface">
+        <div className="aspect-4/5 max-h-[760px] w-full overflow-hidden rounded-[10px] bg-muted">
           <Photo
             url={album[slide]?.url ?? null}
             alt={album[slide]?.altText ?? item.name}
@@ -113,7 +113,7 @@ export function ProductView({
                 variant="plain"
                 size="auto"
                 type="button"
-                className="aspect-4/5 w-[70px] flex-none overflow-hidden rounded-[10px] border border-[#ccc] bg-white p-0.5 aria-pressed:border-primary"
+                className="aspect-4/5 w-[70px] flex-none overflow-hidden rounded-[10px] border border-input bg-background p-0.5 aria-pressed:border-primary"
                 key={photo.url}
                 aria-label={"Xem ảnh " + (i + 1)}
                 aria-pressed={i === slide}
@@ -150,7 +150,7 @@ export function ProductView({
         >
           {price(item.priceVnd)}
         </p>
-        {!quick && <p className="mt-3 text-[#616161]">{item.description}</p>}
+        {!quick && <p className="mt-3 text-muted-foreground">{item.description}</p>}
         <fieldset className={quick ? "mt-3 laptop:mt-5" : "mt-5"}>
           <legend className="mb-2.5 font-semibold">
             Màu sắc <span className="font-normal">· {current.name}</span>
@@ -164,7 +164,7 @@ export function ProductView({
               <Button
                 variant="outline"
                 size="form"
-                className="min-w-[54px] aria-pressed:border-primary aria-pressed:bg-[#fff5f6] aria-pressed:text-primary"
+                className="min-w-[54px] aria-pressed:border-primary aria-pressed:bg-primary-soft aria-pressed:text-primary"
                 key={v.id}
                 type="button"
                 disabled={!v.availableQty}
@@ -181,13 +181,13 @@ export function ProductView({
           </div>
         </fieldset>
         {preview ? (
-          <p className="mt-4 text-sm text-neutral-600">
+          <p className="mt-4 text-sm text-muted-foreground">
             Sản phẩm mẫu để xem trước bố cục, chưa mở bán.
           </p>
         ) : (
           <>
             <p
-              className="mt-3 min-h-6 text-[14px] text-[#616161]"
+              className="mt-3 min-h-6 text-[14px] text-muted-foreground"
               aria-live="polite"
             >
               {sold || (chosen && !max)
@@ -252,22 +252,22 @@ export function ProductView({
                     <b>Chất liệu</b> · {item.material}
                   </p>
                 )}
-                <details className="group border-t border-line py-4">
+                <details className="group border-t border-border py-4">
                   <summary className={summary}>
                     <Truck size={19} />
                     Giao hàng và thanh toán
                   </summary>
-                  <p className="mt-3 text-[#616161]">
+                  <p className="mt-3 text-muted-foreground">
                     Phí giao hàng cố định {price(fee)} mỗi đơn. Thanh toán toàn
                     bộ khi nhận hàng.
                   </p>
                 </details>
-                <details className="group border-t border-line py-4">
+                <details className="group border-t border-border py-4">
                   <summary className={summary}>
                     <RotateCcw size={19} />
                     Đổi trả
                   </summary>
-                  <p className="mt-3 text-[#616161]">
+                  <p className="mt-3 text-muted-foreground">
                     Sau khi nhận hàng, vui lòng liên hệ trực tiếp cửa hàng và
                     cung cấp mã đơn để được hỗ trợ đổi trả.
                   </p>

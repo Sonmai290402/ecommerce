@@ -48,7 +48,7 @@ export function NewProducts({
       aria-labelledby="tieu-de-moi"
       className="scroll-mt-5"
     >
-      <div className="mb-4 flex flex-wrap items-center gap-x-2 gap-y-1 border-b border-line tablet:mb-8 laptop:gap-x-12 laptop:pb-3">
+      <div className="mb-4 flex flex-wrap items-center gap-x-2 gap-y-1 border-b border-border tablet:mb-8 laptop:gap-x-12 laptop:pb-3">
         <h2
           id="tieu-de-moi"
           className="text-2xl font-bold tracking-tight max-[360px]:text-xl tablet:text-[28px] tablet:leading-9"
@@ -115,7 +115,7 @@ export function NewProducts({
           variant="plain"
           size="auto"
           type="button"
-          className="mb-4 inline-flex items-center gap-2 rounded-lg bg-surface px-3 py-2 text-sm hover:text-primary"
+          className="mb-4 inline-flex items-center gap-2 rounded-lg bg-muted px-3 py-2 text-sm hover:text-primary"
           onClick={() => onSelect("Tất cả")}
           aria-label={"Bỏ lọc " + category.name}
         >

@@ -6,7 +6,7 @@ export function Skeleton({ className = "", ...props }: ComponentProps<"div">) {
     <div
       data-slot="skeleton"
       aria-hidden="true"
-      className={`motion-safe:animate-pulse rounded-lg bg-neutral-100 ${className}`}
+      className={`motion-safe:animate-pulse rounded-lg bg-muted ${className}`}
       {...props}
     />
   );

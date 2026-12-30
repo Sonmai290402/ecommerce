@@ -14,7 +14,7 @@ async function Profile() {
   return (
     <section className={accountPanel}>
       <h1 className={accountHeading}>Tài khoản</h1>
-      <p className="text-[14px] text-[#606060]">
+      <p className="text-[14px] text-muted-foreground">
         {user.email} ·{" "}
         {
           {

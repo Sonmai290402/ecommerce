@@ -40,7 +40,7 @@ export default function AddColor({
       </DialogTrigger>
       <DialogContent
         aria-describedby={undefined}
-        className="max-h-[92dvh] overflow-y-auto bg-white font-store text-neutral-900"
+        className="max-h-[92dvh] overflow-y-auto bg-background font-store text-foreground"
       >
         <DialogTitle>Thêm màu sắc</DialogTitle>
         <form

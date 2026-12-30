@@ -10,7 +10,7 @@ export function ListingSkeleton() {
     <div className="mx-auto max-w-[1232px]" aria-busy="true">
       <Skeleton className="mb-4 h-5 w-40" />
       <Skeleton className="mb-5 h-10 w-64" />
-      <div className="flex gap-2 overflow-hidden pb-4 laptop:border-b laptop:border-line laptop:pb-6">
+      <div className="flex gap-2 overflow-hidden pb-4 laptop:border-b laptop:border-border laptop:pb-6">
         {Array.from({ length: 7 }, (_, i) => (
           <Skeleton key={i} className="h-11 w-28 shrink-0" />
         ))}

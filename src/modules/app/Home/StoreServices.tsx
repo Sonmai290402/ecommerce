@@ -22,7 +22,7 @@ export function StoreServices() {
   return (
     <section
       aria-label="Dịch vụ của YOLO"
-      className="mx-[calc(50%-50cqw)] mt-8 -mb-11 bg-surface py-8 tablet:-mb-18 laptop:mt-18 desktop:py-14"
+      className="mx-[calc(50%-50cqw)] mt-8 -mb-11 bg-muted py-8 tablet:-mb-18 laptop:mt-18 desktop:py-14"
     >
       <ul className="mx-auto grid w-[calc(100%-2rem)] max-w-[1232px] grid-cols-1 gap-6 tablet:grid-cols-3">
         {services.map(({ icon: Icon, title, text }) => (
@@ -35,7 +35,7 @@ export function StoreServices() {
               <h2 className="text-sm font-semibold tablet:text-base">
                 {title}
               </h2>
-              <p className="mt-1 text-xs text-neutral-600 tablet:text-sm">
+              <p className="mt-1 text-xs text-muted-foreground tablet:text-sm">
                 {text}
               </p>
             </div>

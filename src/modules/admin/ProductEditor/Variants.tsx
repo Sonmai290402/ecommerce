@@ -17,7 +17,7 @@ export default function Variants({
   return (
     <div className="space-y-4">
       {!options.colors.length && (
-        <p className="text-neutral-600">
+        <p className="text-muted-foreground">
           Chọn màu sản phẩm ở trên để tạo biến thể.
         </p>
       )}
@@ -25,7 +25,7 @@ export default function Variants({
         <div key={c.id} className="flex flex-wrap items-center gap-3">
           <div className="flex min-w-32 items-center gap-2 font-medium">
             <span
-              className="size-5 rounded-full border border-black/15"
+              className="size-5 rounded-full border border-foreground/15"
               style={{ backgroundColor: c.hex ?? "transparent" }}
             />
             {c.name}
@@ -39,7 +39,7 @@ export default function Variants({
                 type="button"
                 key={s.id}
                 variant="outline"
-                className="min-w-14 aria-pressed:border-primary aria-pressed:bg-red-50 aria-pressed:text-primary disabled:opacity-100"
+                className="min-w-14 aria-pressed:border-primary aria-pressed:bg-primary-soft aria-pressed:text-primary disabled:opacity-100"
                 aria-label={c.name + " " + s.code}
                 aria-pressed={!!row}
                 disabled={row?.stock !== undefined}

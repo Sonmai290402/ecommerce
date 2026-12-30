@@ -37,7 +37,7 @@ export function ProductCard({
 
   return (
     <article className="flex min-w-0 flex-col">
-      <div className="group relative aspect-4/5 overflow-hidden rounded-lg bg-surface motion-safe:[&_img]:transition-transform motion-safe:[&_img]:duration-300 motion-safe:group-hover:[&_img]:scale-[1.03]">
+      <div className="group relative aspect-4/5 overflow-hidden rounded-lg bg-muted motion-safe:[&_img]:transition-transform motion-safe:[&_img]:duration-300 motion-safe:group-hover:[&_img]:scale-[1.03]">
         {preview ? (
           <Button
             variant="plain"
@@ -60,7 +60,7 @@ export function ProductCard({
         )}
         {(sold || isNew) && (
           <span
-            className={`pointer-events-none absolute top-2 left-2 rounded px-2 py-1 text-xs font-semibold tablet:top-3 tablet:left-3 ${sold ? "bg-white text-neutral-700" : "bg-[#fceef0] text-primary"}`}
+            className={`pointer-events-none absolute top-2 left-2 rounded px-2 py-1 text-xs font-semibold tablet:top-3 tablet:left-3 ${sold ? "bg-background text-foreground/80" : "bg-primary-soft text-primary"}`}
           >
             {sold ? "Hết hàng" : "Mới"}
           </span>
@@ -69,7 +69,7 @@ export function ProductCard({
           variant="plain"
           size="auto"
           type="button"
-          className={`absolute inset-x-3 bottom-3 flex min-h-11 items-center justify-center gap-2 rounded-lg bg-white text-sm font-semibold hover:bg-primary hover:text-white motion-safe:transition-opacity [@media(hover:hover)]:opacity-0 group-focus-within:opacity-100! group-hover:opacity-100! ${preview ? "[@media(hover:none)]:hidden" : "max-tablet:left-auto max-tablet:w-11"}`}
+          className={`absolute inset-x-3 bottom-3 flex min-h-11 items-center justify-center gap-2 rounded-lg bg-background text-sm font-semibold hover:bg-primary hover:text-primary-foreground motion-safe:transition-opacity [@media(hover:hover)]:opacity-0 group-focus-within:opacity-100! group-hover:opacity-100! ${preview ? "[@media(hover:none)]:hidden" : "max-tablet:left-auto max-tablet:w-11"}`}
           aria-label={(preview ? "Xem nhanh " : "Thêm nhanh ") + item.name}
           onClick={open}
         >

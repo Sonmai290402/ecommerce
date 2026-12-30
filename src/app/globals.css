@@ -1,30 +1,81 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 :root {
   --background: #ffffff;
   --foreground: #171717;
+  --primary: #a6192e;
+  --primary-foreground: var(--background);
+  --primary-dark: #801323;
+  --primary-soft: #fceef0;
+  --accent: #931428;
+  --accent-foreground: var(--primary-foreground);
+  --secondary: var(--muted);
+  --secondary-foreground: var(--foreground);
+  --muted: #f5f5f5;
+  --muted-foreground: #606060;
+  --subtle: #fafafa;
+  --border: #e5e5e5;
+  --input: #d4d4d4;
+  --ring: var(--primary);
+  --popover: var(--background);
+  --popover-foreground: var(--foreground);
+  --destructive: #b91c1c;
+  --destructive-foreground: var(--primary-foreground);
+  --destructive-soft: #fff1f2;
+  --success: #ecfdf5;
+  --success-foreground: #065f46;
+  --warning: #fffbeb;
+  --warning-foreground: #92400e;
+  --inverse: var(--foreground);
+  --inverse-foreground: var(--background);
+  --overlay: #000000;
+  --overlay-foreground: #ffffff;
+  --workspace: #f6f7f9;
+  --banner: #faf9f7;
+  --banner-shade: #edeae5;
+  --radius: 0.5rem;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary-dark: var(--primary-dark);
+  --color-primary-soft: var(--primary-soft);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-subtle: var(--subtle);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-destructive-soft: var(--destructive-soft);
+  --color-success: var(--success);
+  --color-success-foreground: var(--success-foreground);
+  --color-warning: var(--warning);
+  --color-warning-foreground: var(--warning-foreground);
+  --color-inverse: var(--inverse);
+  --color-inverse-foreground: var(--inverse-foreground);
+  --color-overlay: var(--overlay);
+  --color-overlay-foreground: var(--overlay-foreground);
+  --color-workspace: var(--workspace);
+  --color-banner: var(--banner);
+  --color-banner-shade: var(--banner-shade);
+
   --font-sans: var(--font-geist-sans, Arial), Helvetica, sans-serif;
   --font-mono: var(--font-geist-mono, monospace);
   --font-store: "Be Vietnam Pro", Arial, sans-serif;
-  --color-primary: #a6192e;
-  --color-primary-foreground: #fff;
-  --color-accent-foreground: #fff;
-  --color-secondary: #f5f5f5;
-  --color-secondary-foreground: #171717;
-  --color-destructive: #b91c1c;
-  --color-muted-foreground: #737373;
-  --color-ring: #a6192e;
-  --color-input: #d4d4d4;
-  --color-primary-dark: #801323;
-  --color-accent: #931428;
-  --color-line: #e5e5e5;
-  --color-surface: #f5f5f5;
 
   --breakpoint-xs: 34.4375rem;
   --breakpoint-tablet: 41.3125rem;
@@ -34,7 +85,7 @@
 }
 
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not(.light) {
     --background: #0a0a0a;
     --foreground: #ededed;
   }

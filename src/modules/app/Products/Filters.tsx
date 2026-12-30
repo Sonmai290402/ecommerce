@@ -18,12 +18,12 @@ function Group({ title, children }: { title: string; children: ReactNode }) {
   return (
     <details
       open
-      className="group border-b border-line py-4 first:pt-0 last:border-0"
+      className="group border-b border-border py-4 first:pt-0 last:border-0"
     >
       <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 text-base font-semibold [&::-webkit-details-marker]:hidden">
         {title}{" "}
         <ChevronDown
-          className="size-4 text-neutral-600 transition-transform -rotate-90 group-open:rotate-0"
+          className="size-4 text-muted-foreground transition-transform -rotate-90 group-open:rotate-0"
           aria-hidden="true"
         />
       </summary>
@@ -46,7 +46,7 @@ export function Filters({
   const color = query.get("color")?.toUpperCase();
   const size = query.get("size")?.toUpperCase();
   return (
-    <div className="text-sm text-neutral-900">
+    <div className="text-sm text-foreground">
       <Group title="Danh mục">
         {["NAM", "NỮ"].map((parent) => (
           <div key={parent} className="mb-3">
@@ -129,7 +129,7 @@ export function Filters({
               size="auto"
               aria-pressed={size === code}
               onClick={() => change({ size: size === code ? "" : code })}
-              className="min-h-11 border-line px-1 font-normal whitespace-normal wrap-anywhere aria-pressed:border-primary aria-pressed:bg-[#fceef0] aria-pressed:text-primary"
+              className="min-h-11 border-border px-1 font-normal whitespace-normal wrap-anywhere aria-pressed:border-primary aria-pressed:bg-primary-soft aria-pressed:text-primary"
             >
               {name}
             </Button>
@@ -149,8 +149,8 @@ export function Filters({
               className="group/color min-h-10 justify-start gap-2.5 px-1 text-left font-normal whitespace-normal hover:text-primary aria-pressed:text-primary"
             >
               <span
-                className="size-5 shrink-0 rounded-full border border-black/15 ring-primary ring-offset-2 group-aria-pressed/color:ring-1"
-                style={{ backgroundColor: hex ?? "#eee" }}
+                className="size-5 shrink-0 rounded-full border border-foreground/15 ring-primary ring-offset-2 group-aria-pressed/color:ring-1"
+                style={{ backgroundColor: hex ?? "var(--muted)" }}
               />
               {name}
             </Button>
@@ -199,11 +199,11 @@ export function MobileFilters({
           variant="outline"
           size="auto"
           type="button"
-          className="h-11 border-line font-medium"
+          className="h-11 border-border font-medium"
         >
           <SlidersHorizontal /> Bộ lọc{" "}
           {count > 0 && (
-            <span className="rounded-full bg-primary px-1.5 text-xs leading-5 text-white">
+            <span className="rounded-full bg-primary px-1.5 text-xs leading-5 text-primary-foreground">
               {count}
             </span>
           )}
@@ -212,9 +212,9 @@ export function MobileFilters({
       <DialogContent
         showCloseButton={false}
         aria-describedby={undefined}
-        className="top-auto bottom-0 left-0 flex max-h-[90dvh] max-w-none translate-x-0 translate-y-0 flex-col gap-0 rounded-t-2xl rounded-b-none border-0 bg-white p-0 font-store text-neutral-900 data-[state=open]:slide-in-from-bottom data-[state=closed]:slide-out-to-bottom sm:max-w-none"
+        className="top-auto bottom-0 left-0 flex max-h-[90dvh] max-w-none translate-x-0 translate-y-0 flex-col gap-0 rounded-t-2xl rounded-b-none border-0 bg-background p-0 font-store text-foreground data-[state=open]:slide-in-from-bottom data-[state=closed]:slide-out-to-bottom sm:max-w-none"
       >
-        <div className="flex items-center justify-between border-b border-line py-2 pr-2 pl-5">
+        <div className="flex items-center justify-between border-b border-border py-2 pr-2 pl-5">
           <DialogTitle>Bộ lọc</DialogTitle>
           <DialogClose asChild>
             <Button
@@ -230,7 +230,7 @@ export function MobileFilters({
         <div className="overflow-y-auto overscroll-contain px-5 pt-3">
           <Filters options={options} query={draft} onDraft={setDraft} />
         </div>
-        <div className="grid grid-cols-2 gap-3 border-t border-line p-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
+        <div className="grid grid-cols-2 gap-3 border-t border-border p-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
           <Button
             type="button"
             variant="outline"

@@ -21,7 +21,7 @@ import Variants from "./Variants";
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section className={panel}>
-      <h2 className="border-b border-line px-5 py-4 text-base font-semibold">
+      <h2 className="border-b border-border px-5 py-4 text-base font-semibold">
         {title}
       </h2>
       <div className="p-4 sm:p-5">{children}</div>
@@ -141,7 +141,7 @@ function ProductForm({ item, options }: EditorProps) {
               <h1 className={heading}>
                 {item ? "Chỉnh sửa sản phẩm" : "Thêm sản phẩm"}
               </h1>
-              <p className="mt-1 text-neutral-600">
+              <p className="mt-1 text-muted-foreground">
                 Cập nhật thông tin, hình ảnh theo màu và các biến thể.
               </p>
             </div>
@@ -258,14 +258,14 @@ function ProductForm({ item, options }: EditorProps) {
           </div>
         </Section>
         <Section title="Bộ sưu tập">
-          <p className="mb-4 text-neutral-600">
+          <p className="mb-4 text-muted-foreground">
             Có thể chọn nhiều bộ sưu tập hoặc để trống.
           </p>
           <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
             {options.collections.map((c) => (
               <label
                 key={c.id}
-                className="flex items-center gap-3 rounded-lg border border-line p-3 has-checked:border-primary has-checked:bg-red-50 has-disabled:text-neutral-400"
+                className="flex items-center gap-3 rounded-lg border border-border p-3 has-checked:border-primary has-checked:bg-primary-soft has-disabled:text-muted-foreground/70"
               >
                 <input
                   className="size-4 accent-primary"
@@ -301,7 +301,7 @@ function ProductForm({ item, options }: EditorProps) {
                   key={c.id}
                   aria-pressed={checked}
                   disabled={locked}
-                  className="aria-pressed:border-primary aria-pressed:bg-red-50 aria-pressed:text-primary disabled:opacity-100"
+                  className="aria-pressed:border-primary aria-pressed:bg-primary-soft aria-pressed:text-primary disabled:opacity-100"
                   onClick={async () => {
                     if (checked) {
                       if (
@@ -330,7 +330,7 @@ function ProductForm({ item, options }: EditorProps) {
                   }}
                 >
                   <span
-                    className="size-5 rounded-full border border-black/15"
+                    className="size-5 rounded-full border border-foreground/15"
                     style={{ backgroundColor: c.hex ?? "transparent" }}
                   />
                   {c.name}

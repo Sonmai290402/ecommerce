@@ -51,16 +51,16 @@ export function useConfirmAction() {
       }}
     >
       <AlertDialog.Portal>
-        <AlertDialog.Overlay className="fixed inset-0 z-[80] bg-black/45" />
+        <AlertDialog.Overlay className="fixed inset-0 z-[80] bg-overlay/45" />
         <AlertDialog.Content
           onCloseAutoFocus={(e) => {
             e.preventDefault();
             trigger.current?.focus();
           }}
-          className="fixed top-1/2 left-1/2 z-[81] max-h-[90dvh] w-[calc(100%-2rem)] max-w-md -translate-x-1/2 -translate-y-1/2 overflow-auto rounded-xl bg-white p-6 font-store text-neutral-900 shadow-xl"
+          className="fixed top-1/2 left-1/2 z-[81] max-h-[90dvh] w-[calc(100%-2rem)] max-w-md -translate-x-1/2 -translate-y-1/2 overflow-auto rounded-xl bg-background p-6 font-store text-foreground shadow-xl"
         >
           <div className="flex items-center gap-3">
-            <span className="grid size-10 shrink-0 place-items-center rounded-full bg-red-50 text-primary">
+            <span className="grid size-10 shrink-0 place-items-center rounded-full bg-primary-soft text-primary">
               <TriangleAlert className="size-5" />
             </span>
             <AlertDialog.Title className="text-lg font-semibold">
@@ -69,7 +69,7 @@ export function useConfirmAction() {
                 : "Xác nhận " + question.action.toLowerCase()}
             </AlertDialog.Title>
           </div>
-          <AlertDialog.Description className="mt-4 text-sm leading-6 wrap-anywhere text-neutral-700">
+          <AlertDialog.Description className="mt-4 text-sm leading-6 wrap-anywhere text-foreground/80">
             {question.text}
           </AlertDialog.Description>
           <div className="mt-6 flex justify-end gap-3">
