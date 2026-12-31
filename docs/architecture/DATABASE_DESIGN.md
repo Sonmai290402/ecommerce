@@ -433,11 +433,11 @@ Ngoài UNIQUE theo dòng và loại, đề xuất **chỉ mục duy nhất có �
 
 ### Tạo đơn và tránh trùng · T05–T09
 
-1. Lấy khách từ phiên. Tìm theo (user_id, request_key) trước khi xét giỏ rỗng. So sánh dấu băm của yêu cầu gốc gồm mã báo giá, người nhận, điện thoại, địa chỉ, ghi chú và phương thức. Cùng nội dung trả đơn cũ, khác nội dung báo xung đột.
-2. Khóa giỏ, kiểm tra lại mã yêu cầu sau khi chờ khóa. Đọc lại nội dung, trạng thái danh mục, sản phẩm, biến thể và giá trong giao dịch. Khóa các bản ghi liên quan theo thứ tự nhất quán để ngăn thay đổi trong lúc xác nhận. Kiểm tra lại mã báo giá, phí và phiên bản giỏ. Giỏ rỗng hoặc giá thay đổi thì dừng và trả lý do.
-3. Tạo đơn cùng ít nhất một dòng. Tính subtotal_vnd bằng tổng unit_price_vnd × quantity của các dòng. Chép giá, thông tin hàng và địa chỉ một lần. Không dùng số tiền do trình duyệt khai.
+1. Lấy khách từ phiên, khóa dòng giỏ theo tài khoản. Tìm theo (user_id, request_key) trước khi xét giỏ rỗng. So sánh dấu băm của yêu cầu gốc gồm mã báo giá, người nhận, điện thoại, địa chỉ, ghi chú và phương thức. Cùng nội dung trả đơn cũ, khác nội dung báo xung đột.
+2. Đọc lại nội dung, trạng thái danh mục, sản phẩm, biến thể và giá trong giao dịch. Khóa các bản ghi liên quan theo thứ tự nhất quán để ngăn thay đổi trong lúc xác nhận. Kiểm tra lại mã báo giá, phí và phiên bản giỏ. Giỏ rỗng hoặc giá thay đổi thì dừng và trả lý do.
+3. Tạo đơn cùng ít nhất một dòng. Tính subtotal_vnd bằng tổng unit_price_vnd × quantity của các dòng. Chép giá, thông tin hàng và địa chỉ một lần. Ảnh hiển thị lấy theo màu qua biến thể, không ghi bản sao ảnh vào dòng đơn. Không dùng số tiền do trình duyệt khai.
 4. Xử lý SKU theo thứ tự variant_id. Giảm tồn bằng cập nhật có điều kiện **available_qty >= quantity**. Nếu số hàng cập nhật khác một, hoàn tác toàn bộ kể cả các SKU trước đó. Ghi SALE âm theo từng dòng.
-5. Ghi lịch sử bước 1 với người mua, xóa dòng đã mua, tăng phiên bản giỏ và xác nhận giao dịch. Khi gặp xung đột khóa duy nhất của yêu cầu, hoàn tác rồi đọc lại đơn theo bước 1. Hai mã khác nhau cùng đặt một giỏ cũng phải qua kiểm tra phiên bản.
+5. Ghi lịch sử bước 1 với người mua, xóa dòng đã mua, tăng phiên bản giỏ và xác nhận giao dịch. Các yêu cầu cùng tài khoản chờ khóa giỏ rồi kiểm tra lại đơn theo bước 1. Hai mã khác nhau cùng đặt một giỏ cũng phải qua kiểm tra phiên bản.
 
 ### Chuyển trạng thái và đối soát
 

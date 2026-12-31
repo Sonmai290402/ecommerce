@@ -48,6 +48,8 @@ Dùng một số lượng **có thể bán** cho mỗi SKU ở bản đầu. Kh�
 
 D25 · ADMIN nhập số nguyên không âm theo từng màu và cỡ. Tổng tồn là tổng các biến thể, kể cả biến thể tạm ngừng bán. Biến thể mới mặc định 0, số dương được ghi nhập đầu kỳ. Khi sửa, chỉ ghi chênh lệch của các dòng thay đổi với lý do chung bắt buộc. Nếu một dòng cần sửa đã thay đổi trong kho, hủy toàn bộ lần lưu. Giữ nguyên số dư mới nhất của các dòng không sửa.
 
+Sau khi đặt, F06 hiển thị mã đơn, thông tin người nhận, các dòng hàng và tổng COD. Khách xem lịch sử của chính mình, lọc theo trạng thái và xác nhận hủy qua hộp thoại khi đơn còn chờ xác nhận. Ảnh minh họa lấy từ ảnh chính hiện tại của màu. Tên, màu, cỡ và giá vẫn theo lúc mua.
+
 ## BR06 · Vòng đời đơn COD
 
 | Từ | Đến | Ai thực hiện | Tác động |

@@ -2,16 +2,69 @@
 
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
-import { Search, UserRound, ShoppingBag, ArrowUpRight } from "lucide-react";
+import { usePathname } from "next/navigation";
+import {
+  ArrowLeft,
+  Search,
+  UserRound,
+  ShoppingBag,
+  ArrowUpRight,
+} from "lucide-react";
 import { useBasket } from "@/components/providers/BasketProvider";
 
 export function Header() {
   const { cart, internal } = useBasket();
   const count = cart?.items.reduce((n, i) => n + i.quantity, 0) ?? 0;
+  const path = usePathname();
+  const back =
+    path === "/checkout"
+      ? "/cart"
+      : path === "/account/orders"
+        ? "/account"
+        : path.startsWith("/account/orders/")
+          ? "/account/orders"
+          : null;
   return (
     <header className="border-b border-border font-store [&_svg]:shrink-0 [&_svg]:stroke-[1.65]">
+      {back && (
+        <nav
+          className="mx-auto flex min-h-16 w-[calc(100%-2rem)] items-center gap-4 tablet:hidden"
+          aria-label="Điều hướng đơn hàng"
+        >
+          <Button variant="plain" size="icon" asChild>
+            <Link href={back} aria-label="Quay lại">
+              <ArrowLeft className="size-5" />
+            </Link>
+          </Button>
+          <Link
+            className="mr-auto text-2xl font-black tracking-tight text-primary"
+            href="/"
+          >
+            YOLO
+          </Link>
+          {path === "/checkout" ? (
+            <span className="text-sm text-muted-foreground">
+              Thanh toán COD
+            </span>
+          ) : (
+            <Link
+              className="flex items-center gap-1"
+              href="/cart"
+              aria-label={"Giỏ hàng, " + count + " sản phẩm"}
+            >
+              <ShoppingBag className="size-5" />
+              <b className="rounded-full bg-primary px-1.5 text-xs text-primary-foreground">
+                {count}
+              </b>
+            </Link>
+          )}
+        </nav>
+      )}
       <nav
-        className="mx-auto w-[calc(100%-2rem)] max-w-7xl flex min-h-21 items-center gap-x-4 gap-y-1 text-[14px] font-medium max-tablet:flex-wrap max-tablet:pt-1.5 max-tablet:pb-3 laptop:gap-5 desktop:gap-8"
+        className={
+          (back ? "max-tablet:hidden " : "") +
+          "mx-auto w-[calc(100%-2rem)] max-w-7xl flex min-h-21 items-center gap-x-4 gap-y-1 text-[14px] font-medium max-tablet:flex-wrap max-tablet:pt-1.5 max-tablet:pb-3 laptop:gap-5 desktop:gap-8"
+        }
         aria-label="Điều hướng chính"
       >
         <Link

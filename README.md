@@ -2,7 +2,7 @@
 
 Một ứng dụng Next.js, một package pnpm ở thư mục gốc. Next.js phục vụ giao diện và API cùng cổng. NestJS khởi tạo trong tiến trình Node.js để cung cấp dịch vụ nghiệp vụ. Prisma truy cập PostgreSQL từ máy chủ.
 
-**Mốc 3** đã có tìm kiếm, lọc, chọn màu và kích cỡ, giỏ khách trên thiết bị và giỏ tài khoản, bên cạnh quản trị sản phẩm và kho. Đặt hàng và xử lý đơn thuộc mốc 4–5.
+**Mốc 4** đã có luồng mua hàng COD từ giỏ, đăng nhập, thanh toán đến xem và hủy đơn của khách hàng. Vận hành đơn, giao hàng và đối soát thuộc mốc 5.
 
 ## Cài đặt và chạy
 
@@ -36,10 +36,12 @@ Mở [danh sách](http://localhost:3000/products), [chi tiết áo Cotton](http:
 - `db:seed` chạy với `APP_ENV=development` hoặc `test` và tên database kết thúc bằng `_dev` hoặc `_test`. Chỉ dùng dữ liệu giả. Chạy lại giữ nguyên sản phẩm đã tồn tại. Tài khoản quản trị mẫu bị khóa và chỉ dùng để ghi nguồn nhập kho.
 - Khi triển khai thật, dùng database và thông tin kết nối riêng, đặt `APP_ENV=production`, áp dụng migration đã kiểm thử, bỏ qua seed. Chạy `pnpm build` rồi `pnpm start`.
 
-## Cửa hàng và giỏ hàng
+## Cửa hàng, giỏ hàng và đơn COD
 
 - Mở [trang chủ](http://localhost:3000). Tìm theo tên có hoặc không dấu, thử [trắng cỡ M](http://localhost:3000/products?color=WHT&size=M&maxPrice=400000) và [trắng cỡ L](http://localhost:3000/products?color=WHT&size=L). Các điều kiện lọc nằm trong URL. Ảnh chiến dịch và ảnh minh họa của ba SKU mẫu do AI tạo, lưu trong [public/demo](public/demo). Dữ liệu ảnh Cloudinary do quản trị viên tải lên vẫn giữ nguyên.
-- Chọn màu, kích cỡ và số lượng ở thẻ thêm nhanh hoặc trang chi tiết. Mở [giỏ hàng](http://localhost:3000/cart) để sửa, xóa và xem tổng dự kiến. `SHIPPING_FEE_VND` trên máy chủ mặc định 30000 đồng mỗi đơn. Tạm tính dùng giá hiện hành, không cộng hàng ngừng bán. Chưa tạo đơn, thu tiền hay trừ kho ở mốc này.
+- Chọn màu, kích cỡ và số lượng ở thẻ thêm nhanh hoặc trang chi tiết. Mở [giỏ hàng](http://localhost:3000/cart) để sửa, xóa và xem tổng dự kiến. `SHIPPING_FEE_VND` trên máy chủ mặc định 30000 đồng mỗi đơn. Tạm tính dùng giá hiện hành, không cộng hàng ngừng bán. Giỏ chưa giữ hàng.
+- Chọn **Tiến hành đặt hàng**. Sau khi đăng nhập, kiểm tra lại giỏ rồi đi tới [thanh toán](http://localhost:3000/checkout), nhập thông tin giao hàng và chọn **Đặt hàng COD**. Khi tạo đơn thành công, hệ thống trừ tồn và xóa các dòng đã mua. Chưa thu tiền tại bước này.
+- Vào [Đơn hàng của tôi](http://localhost:3000/account/orders) để lọc trạng thái, xem chi tiết và hủy đơn chờ xác nhận. Nếu mất kết nối sau khi bấm đặt, dùng **Thử lại** trên cùng biểu mẫu hoặc kiểm tra danh sách đơn.
 - Giỏ khách lưu tối đa 100 mã biến thể trên trình duyệt. Khi đăng nhập bằng tài khoản khách hàng, ứng dụng cộng các dòng trùng SKU và chỉ xóa giỏ thiết bị sau khi máy chủ xác nhận. Nếu kết nối lỗi, thử lại ở trang giỏ. Tài khoản nội bộ không dùng giỏ khách. Đăng xuất giữ giỏ tài khoản trên máy chủ.
 - Dùng nút **Cập nhật** để kiểm tra lại giá và tồn. Khi có cảnh báo, xác nhận giá mới, giảm số lượng hoặc bỏ mặt hàng ngừng bán. Giỏ trên thiết bị chỉ dùng các mã thuộc database hiện tại.
 
@@ -74,3 +76,5 @@ Xem [OpenAPI hiện tại](public/openapi.json), [kiến trúc](docs/architectur
 - [Mục lục và quyết định sản phẩm](docs/README.md)
 - [Lộ trình triển khai](docs/product/ROADMAP.md)
 - [Tài liệu gốc của trường](docs/muc-tieu-san-pham.docx)
+
+Chạy `pnpm test:phase4` sau build với cùng database kiểm thử đã seed để kiểm tra đặt và hủy đơn đồng thời, thay đổi giá, phí, quyền truy cập và nội dung các trang đơn hàng. Mốc 4 dùng các bảng đã có.

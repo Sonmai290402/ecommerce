@@ -6,7 +6,7 @@ import { useEffect } from "react";
 import {
   Trash2,
   ShoppingBag,
-  RefreshCw,
+  ArrowLeft,
   Check,
   ArrowRight,
 } from "lucide-react";
@@ -19,28 +19,31 @@ import {
   shopHeading,
   sectionTitle,
   warning,
-  saved,
   emptyState,
 } from "../storefront";
+import { Totals } from "../Orders/Shared";
+import { useConfirmAction } from "@/components/notifications";
 export default function Cart() {
   const { busy, error, refresh, cart, owner, change, internal } = useBasket();
   useEffect(() => {
     refresh();
   }, [refresh]);
+  const { confirmAction, confirmDialog } = useConfirmAction();
   const rows = cart?.items ?? [];
   return (
     <div className={storefront}>
-      <div className={sectionTitle}>
-        <h1 className={shopHeading}>Giỏ hàng</h1>
-        <Button
-          variant="action"
-          size="auto"
-          type="button"
-          onClick={refresh}
-          disabled={busy}
-        >
-          <RefreshCw size={16} /> Cập nhật
-        </Button>
+      {confirmDialog}
+      <div
+        className={
+          sectionTitle + " border-b border-border pb-5 tablet:justify-start"
+        }
+      >
+        <h1 className={shopHeading}>Giỏ hàng của bạn</h1>
+        {rows.length > 0 && (
+          <span className="text-sm text-muted-foreground">
+            ({rows.reduce((sum, i) => sum + i.quantity, 0)} sản phẩm)
+          </span>
+        )}
       </div>
       {error && (
         <div className={warning} role="alert">
@@ -81,7 +84,7 @@ export default function Cart() {
           )
         )
       ) : (
-        <div className="grid grid-cols-1 items-start gap-5 laptop:grid-cols-[minmax(0,1.8fr)_minmax(320px,1fr)] laptop:gap-[clamp(28px,5vw,80px)]">
+        <div className="grid grid-cols-1 items-start gap-5 laptop:grid-cols-[minmax(0,1.8fr)_minmax(320px,1fr)] laptop:gap-8">
           <section>
             {rows.map((row) => {
               const { variantId, quantity, seenPriceVnd } = row;
@@ -90,14 +93,14 @@ export default function Cart() {
               return (
                 <article
                   key={variantId}
-                  className="grid grid-cols-[88px_minmax(0,1fr)] gap-3.5 border-t border-border py-4 tablet:grid-cols-[140px_1fr] tablet:gap-6 tablet:py-6"
+                  className="grid grid-cols-[92px_minmax(0,1fr)] gap-3.5 border-b border-border py-4 tablet:grid-cols-[104px_1fr] tablet:gap-6 tablet:py-6"
                 >
                   <div className="aspect-4/5 w-full overflow-hidden rounded-[10px] bg-muted">
                     <Photo url={row.url} alt={name} />
                   </div>
                   <div className="min-w-0">
                     <div className="flex items-start justify-between gap-1 tablet:gap-3">
-                      <h2 className="text-[22px] leading-tight font-semibold tracking-[-0.035em] tablet:text-[18px]">
+                      <h2 className="text-[15px] leading-tight font-semibold tracking-[-0.035em] tablet:text-[18px]">
                         {row.active ? (
                           <Link
                             className="inline-flex items-center hover:text-primary max-tablet:text-[15px]"
@@ -118,26 +121,26 @@ export default function Cart() {
                         className="inline-flex min-h-7.5 min-w-7 items-center justify-center text-[14px] hover:text-primary tablet:min-w-9"
                         aria-label={"Xóa " + name}
                         disabled={busy}
-                        onClick={() => change(input, true)}
+                        onClick={async () => {
+                          if (
+                            await confirmAction(
+                              "Xóa " + name + " khỏi giỏ hàng?",
+                              "Xóa sản phẩm",
+                            )
+                          )
+                            await change(input, true);
+                        }}
                       >
                         <Trash2 size={18} />
+                        <span className="max-tablet:hidden">Xóa</span>
                       </Button>
                     </div>
                     {row.color && (
                       <p className="mb-3 text-[14px] text-muted-foreground">
-                        {row.color} · Cỡ {row.size}
+                        Màu: {row.color} | Kích cỡ: {row.size}
                       </p>
                     )}
-                    {row.active && (
-                      <div>
-                        {row.priceChanged && (
-                          <del className="text-muted-foreground">
-                            {price(row.seenPriceVnd)}
-                          </del>
-                        )}{" "}
-                        {price(row.priceVnd)}
-                      </div>
-                    )}
+
                     {!row.active && (
                       <p className="my-3 text-[14px] text-destructive">
                         Đã ngừng bán. Hãy xóa khỏi giỏ.
@@ -170,7 +173,23 @@ export default function Cart() {
                         </Button>
                       </div>
                     )}
-                    <div className="mt-4.5 flex items-center justify-between gap-2.5 max-tablet:flex-wrap tablet:gap-3">
+                    <div className="mt-4.5 flex items-center flex-wrap gap-2.5 tablet:gap-3">
+                      {row.active && (
+                        <span
+                          className={
+                            "text-sm text-muted-foreground " +
+                            (row.priceChanged ? "" : "max-tablet:hidden")
+                          }
+                        >
+                          Đơn giá:{" "}
+                          {row.priceChanged && (
+                            <del>{price(row.seenPriceVnd)}</del>
+                          )}{" "}
+                          <b className="text-foreground">
+                            {price(row.priceVnd)}
+                          </b>
+                        </span>
+                      )}
                       <Quantity
                         compact
                         key={quantity}
@@ -180,7 +199,11 @@ export default function Cart() {
                         update={(n) => change({ ...input, quantity: n })}
                         disabled={busy || !row.active || !row.availableQty}
                       />
-                      {row.active && <b>{price(row.lineTotalVnd)}</b>}
+                      {row.active && (
+                        <b className="ml-auto text-sm tablet:text-lg">
+                          {price(row.lineTotalVnd)}
+                        </b>
+                      )}
                     </div>
                   </div>
                 </article>
@@ -188,53 +211,53 @@ export default function Cart() {
             })}
             <Button
               asChild
-              variant="plain"
+              variant="action"
               size="auto"
-              className="inline-flex min-h-11 items-center justify-center font-semibold text-primary"
+              className="mt-4 max-laptop:hidden"
             >
-              <Link href="/products">← Tiếp tục mua sắm</Link>
+              <Link href="/products">
+                <ArrowLeft /> Tiếp tục mua sắm
+              </Link>
             </Button>
           </section>
-          <aside className="rounded-xl bg-muted p-5 tablet:p-7">
-            <h2 className="mb-5 text-[21px] font-semibold tracking-[-0.03em]">
-              Tóm tắt giỏ hàng
+          <aside className="rounded-lg border border-border bg-muted p-4 tablet:p-6">
+            <h2 className="mb-5 text-lg font-semibold tracking-tight max-tablet:hidden">
+              Tóm tắt đơn hàng
             </h2>
-            <p className="my-3.5 flex justify-between gap-2">
-              <span>Tiền hàng</span>
-              {price(cart.subtotalVnd)}
-            </p>
-            <p className="my-3.5 flex justify-between gap-2">
-              <span>Phí giao dự kiến</span>
-              {price(cart.shippingVnd)}
-            </p>
-            <p className="my-3.5 flex justify-between gap-2 border-t border-border pt-4.5 text-[17px]">
-              <b>Tổng dự kiến</b>
-              <b>{price(cart.totalVnd)}</b>
-            </p>
-            <small className="text-[14px] text-muted-foreground">
-              Thanh toán khi nhận hàng. Giỏ hàng chưa giữ chỗ trong kho.
-            </small>
+            <Totals
+              subtotalVnd={cart.subtotalVnd}
+              shippingFeeVnd={cart.shippingVnd}
+              totalVnd={cart.totalVnd}
+              estimate
+              label="Tổng tạm tính"
+            />
             {!cart.ready && (
               <div role="status" className={warning}>
-                Vui lòng xử lý các mặt hàng được đánh dấu trước khi đặt hàng.
+                Vui lòng kiểm tra các sản phẩm được đánh dấu trước khi đặt hàng.
               </div>
             )}
-            {!owner ? (
-              <>
-                <Button asChild size="shop" className="mt-5 mb-3 w-full">
-                  <Link href="/login?next=cart">
-                    Đăng nhập để lưu giỏ <ArrowRight size={18} />
-                  </Link>
-                </Button>
-                <small className="text-[14px] text-muted-foreground">
-                  Giỏ hiện chỉ được lưu trên thiết bị này.
-                </small>
-              </>
+            {!cart.ready || busy || error ? (
+              <Button size="shop" className="mt-5 w-full" disabled>
+                Tiến hành đặt hàng
+              </Button>
             ) : (
-              <div className={saved}>
-                <Check size={17} /> Đã lưu vào tài khoản
-              </div>
+              <Button asChild size="shop" className="mt-5 w-full">
+                <Link href={owner ? "/checkout" : "/login?next=cart"}>
+                  Tiến hành đặt hàng
+                </Link>
+              </Button>
             )}
+            <p className="mt-3 text-center text-xs text-muted-foreground max-tablet:hidden">
+              Chỉ hỗ trợ thanh toán khi nhận hàng (COD) trên toàn quốc.
+            </p>
+            <Button
+              asChild
+              size="auto"
+              variant="action"
+              className="mt-2 w-full laptop:hidden"
+            >
+              <Link href="/products">Tiếp tục mua sắm</Link>
+            </Button>
           </aside>
         </div>
       )}

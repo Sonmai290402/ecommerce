@@ -8,10 +8,10 @@ import { createDatabase } from "./database";
 import { AuthService } from "./auth";
 import { AdminService } from "./admin";
 import { CartService } from "./cart";
+import { OrderService } from "./orders";
 const DATABASE = Symbol("database");
 const runtime = globalThis as typeof globalThis & {
   yoloDatabase?: ReturnType<typeof createDatabase>;
-  yoloServices?: ReturnType<typeof bootstrap>;
 };
 
 @Module({
@@ -19,6 +19,12 @@ const runtime = globalThis as typeof globalThis & {
     {
       provide: DATABASE,
       useFactory: () => (runtime.yoloDatabase ??= createDatabase()),
+    },
+    {
+      provide: OrderService,
+      inject: [DATABASE],
+      useFactory: (db: ReturnType<typeof createDatabase>) =>
+        new OrderService(db),
     },
     {
       provide: CartService,
@@ -57,17 +63,16 @@ async function bootstrap() {
     catalog: app.get(CatalogService),
     auth: app.get(AuthService),
     admin: app.get(AdminService),
+    orders: app.get(OrderService),
     cart: app.get(CartService),
   };
 }
 
-// Khi Next.js tải lại module, chỉ giữ pool kết nối, không giữ service và schema cũ.
-const services: Pick<typeof runtime, "yoloServices"> =
-  process.env.NODE_ENV === "development" ? {} : runtime;
-
+// Dùng chung pool, giữ service theo module để lỗi API và RSC có cùng lớp với nơi bắt lỗi.
+let services: ReturnType<typeof bootstrap> | undefined;
 export function getServices() {
-  return (services.yoloServices ??= bootstrap().catch((error) => {
-    delete services.yoloServices;
+  return (services ??= bootstrap().catch((error) => {
+    services = undefined;
     throw error;
   }));
 }

@@ -52,10 +52,6 @@ const help = [
     "Chính sách đổi trả",
     "Nếu cần đổi hoặc trả hàng, hãy liên hệ bộ phận hỗ trợ của YOLO và cung cấp mã đơn hàng cùng thông tin sản phẩm cần đổi trả.",
   ],
-  [
-    "Tra cứu đơn hàng",
-    "Hãy liên hệ bộ phận hỗ trợ của YOLO qua điện thoại hoặc email và cung cấp mã đơn hàng để kiểm tra tình trạng giao hàng.",
-  ],
 ];
 
 export function Footer() {
@@ -79,7 +75,9 @@ export function Footer() {
           </div>
           <FooterSection title="Danh mục" defaultOpen>
             <Suspense
-              fallback={<Skeleton className="h-5 w-24 bg-inverse-foreground/20" />}
+              fallback={
+                <Skeleton className="h-5 w-24 bg-inverse-foreground/20" />
+              }
             >
               <FooterCategories />
             </Suspense>
@@ -110,6 +108,11 @@ export function Footer() {
                   </Dialog>
                 </li>
               ))}
+              <li>
+                <Link className="block max-laptop:py-1" href="/account/orders">
+                  Tra cứu đơn hàng
+                </Link>
+              </li>
             </ul>
           </FooterSection>
           <FooterSection title="Liên hệ">

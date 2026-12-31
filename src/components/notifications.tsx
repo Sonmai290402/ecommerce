@@ -12,7 +12,7 @@ export function SuccessNotice({ text }: { text: string }) {
   return null;
 }
 
-export function useConfirmAction() {
+export function useConfirmAction(cancelLabel = "Hủy") {
   const [question, setQuestion] = useState<{
     text: string;
     action: string;
@@ -75,7 +75,7 @@ export function useConfirmAction() {
           <div className="mt-6 flex justify-end gap-3">
             <AlertDialog.Cancel asChild>
               <Button type="button" variant="outline" size="form">
-                Hủy
+                {cancelLabel}
               </Button>
             </AlertDialog.Cancel>
             <AlertDialog.Action asChild>

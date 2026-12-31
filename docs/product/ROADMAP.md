@@ -55,9 +55,9 @@ Nếu thay đổi quyết định, cập nhật các phần liên quan trong [ng
 
 ## Mốc 4 · Tạo đơn và bảo toàn tồn kho
 
-- [ ] **F05 · BR04–BR05** — Nhập người nhận, điện thoại, địa chỉ và ghi chú. Gọi `POST /checkout/quote` để hiển thị tiền từng dòng, phí và tổng COD. Nếu giá hoặc phí thay đổi, cho khách xác nhận lại.
-- [ ] **F05** — Khi gọi `POST /orders`, kiểm tra lại giỏ, giá và tồn. Trừ tồn có điều kiện, lưu đơn cùng thông tin lúc mua, ghi sổ kho, lịch sử và cập nhật giỏ trong một giao dịch. Nếu thiếu một mặt hàng, hoàn tác toàn bộ. Khi mất phản hồi, gửi lại cùng mã yêu cầu.
-- [ ] **F06 · BR06–BR07** — Mở chi tiết sau khi đặt, hiển thị mã đơn, lịch sử và quyền hủy. Chỉ chủ đơn được xem trong khu vực khách hàng. Khi khách hủy hợp lệ, hoàn kho đúng một lần.
+- [x] **F05 · BR04–BR05** — Nhập người nhận, điện thoại, địa chỉ và ghi chú. Dùng cùng dịch vụ báo giá với `POST /checkout/quote` để hiển thị tiền từng dòng, phí và tổng COD. Nếu giá hoặc phí thay đổi, cho khách xác nhận lại.
+- [x] **F05** — Khi gọi `POST /orders`, kiểm tra lại giỏ, giá và tồn. Trừ tồn có điều kiện, lưu đơn cùng thông tin lúc mua, ghi sổ kho, lịch sử và cập nhật giỏ trong một giao dịch. Nếu thiếu một mặt hàng, hoàn tác toàn bộ. Khi mất phản hồi, gửi lại cùng mã yêu cầu.
+- [x] **F06 · BR06–BR07** — Mở chi tiết sau khi đặt, hiển thị mã đơn, lịch sử và quyền hủy. Chỉ chủ đơn được xem trong khu vực khách hàng. Khi khách hủy hợp lệ, hoàn kho đúng một lần.
 
 **Nghiệm thu** bằng T05–T10, T14, T20 và T23. Với phí mẫu, hai áo giá 350.000 đ/chiếc cộng 30.000 đ phí giao thành **730.000 đ**. Chạy T06–T08 qua API trên PostgreSQL thử nghiệm riêng. Dùng hai phiên độc lập cho T06 và kiểm tra chỉ một đơn mua được chiếc cuối.
 

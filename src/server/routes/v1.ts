@@ -129,7 +129,7 @@ async function dispatch(req: NextRequest, path: string[]) {
       sampleCart(await body(req), (await previewCatalog.list(1, 100)).items),
     );
   }
-  const { admin, auth, cart } = await getServices();
+  const { admin, auth, cart, orders } = await getServices();
   switch (route) {
     case "POST cart/preview":
       return json(await cart.preview(await body(req)));
@@ -161,6 +161,27 @@ async function dispatch(req: NextRequest, path: string[]) {
       return json({ ok: true }, 200, await auth.refresh(raw));
   }
   const actor = authorize(await auth.current(raw));
+  if (route === "POST checkout/quote") return json(await orders.quote(actor));
+  if (group === "orders") {
+    authorize(actor, "CUSTOMER");
+    if (route === "POST orders") {
+      const result = await orders.place(
+        actor,
+        req.headers.get("Idempotency-Key"),
+        await body(req),
+      );
+      return json(result.order, result.created ? 201 : 200);
+    }
+    if (route === "GET orders")
+      return json(
+        await orders.list(actor, pagination(params), params.get("status")),
+      );
+    if (method === "GET" && path.length === 2)
+      return json(await orders.detail(actor, resource));
+    if (method === "POST" && path.length === 3 && key === "cancel")
+      return json(await orders.cancel(actor, resource));
+    return missing();
+  }
   if (group === "cart") {
     authorize(actor, "CUSTOMER");
     const owner = req.headers.get("X-Cart-Owner");
@@ -296,6 +317,9 @@ export async function handle(
         email: "Kiểm tra lại địa chỉ email.",
         phone: "Số điện thoại cần từ 9 đến 15 chữ số.",
 
+        recipientName: "Hãy nhập tên người nhận, tối đa 100 ký tự.",
+        shippingAddress: "Hãy nhập địa chỉ nhận hàng, tối đa 500 ký tự.",
+        note: "Ghi chú tối đa 500 ký tự.",
         priceVnd: "Nhập giá nguyên dương bằng đồng.",
         sizeGuide:
           "Kiểm tra số đo dương, mã cỡ không trùng và đủ chiều dài cùng ít nhất một số đo vòng.",

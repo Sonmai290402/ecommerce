@@ -6,7 +6,9 @@
 
 Ở mốc 2, [kiểm thử HTTP](../../test/phase2.integration.ts) chạy bằng `pnpm test:phase2` sau build trên PostgreSQL cục bộ. Bao phủ tạo sản phẩm và ảnh cục bộ (T01), đặt lại mật khẩu với hai yêu cầu đồng thời (T15), sổ kho và hai lần giảm chiếc cuối (T17), phần phân quyền và giá chung của T14, T19–T21. Cần nghiệm thu riêng SMTP, Cloudinary và giao diện trên các kích thước màn hình.
 
-Ở mốc 3, [kiểm thử HTTP](../../test/phase3.integration.ts) chạy bằng `pnpm test:phase3` trên PostgreSQL riêng đã seed. Bao phủ T02, phần dữ liệu T03, T04, phần giỏ của T20–T21, gửi đồng thời cùng mã gộp, đổi nội dung cùng mã, sửa số lượng theo phiên bản, giá đã thay đổi và hàng ẩn. Kiểm tra trên trình duyệt ở 360 px và 1440 px cho phần cửa hàng của T16. Phần đặt đơn còn chờ mốc 4.
+Ở mốc 3, [kiểm thử HTTP](../../test/phase3.integration.ts) chạy bằng `pnpm test:phase3` trên PostgreSQL riêng đã seed. Bao phủ T02, phần dữ liệu T03, T04, phần giỏ của T20–T21, gửi đồng thời cùng mã gộp, đổi nội dung cùng mã, sửa số lượng theo phiên bản, giá đã thay đổi và hàng ẩn. Kiểm tra trên trình duyệt ở 360 px và 1440 px cho phần cửa hàng của T16.
+
+Ở mốc 4, chạy [kiểm thử đặt hàng](../../test/phase4.integration.ts) bằng `pnpm test:phase4` sau build trên PostgreSQL cục bộ đã seed. Bao phủ T05–T10, phần khách tự hủy của T11, quyền xem đơn T14, giá cũ T20 và đổi phí T23. Kiểm tra cả HTML của trang thanh toán, xác nhận, danh sách và chi tiết. T16 cần kiểm tra thêm trên trình duyệt, gồm thao tác đóng hộp thoại bằng “Giữ đơn hàng” và xác nhận bằng “Hủy đơn hàng”.
 
 Xem [hướng dẫn chạy](../../README.md). `pnpm check` kiểm tra cấu trúc và chạy [kiểm thử PostgreSQL](../../test/postgres.test.ts) nếu có `TEST_DATABASE_URL`. Tập dữ liệu mẫu mốc 1 gồm hai sản phẩm, ba SKU và một tài khoản quản trị bị khóa để ghi sổ kho. Dữ liệu tài khoản và đơn đầy đủ cho T01–T27 sẽ được bổ sung khi triển khai từng tính năng.
 

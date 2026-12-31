@@ -1,3 +1,4 @@
+import { AccountShell } from "./AccountShell";
 import { Skeleton } from "@/components/ui/skeleton";
 import Link from "next/link";
 import { Suspense } from "react";
@@ -11,9 +12,17 @@ import {
 } from "@/components/forms/styles";
 async function Profile() {
   const user = await requireAccount();
-  return (
-    <section className={accountPanel}>
-      <h1 className={accountHeading}>Tài khoản</h1>
+  const profile = (
+    <section
+      className={
+        user.role === "CUSTOMER"
+          ? "rounded-lg border border-border p-5 [&>form]:mt-6 tablet:p-7"
+          : accountPanel
+      }
+    >
+      <h1 className={accountHeading}>
+        {user.role === "CUSTOMER" ? "Thông tin cá nhân" : "Tài khoản"}
+      </h1>
       <p className="text-[14px] text-muted-foreground">
         {user.email} ·{" "}
         {
@@ -46,9 +55,18 @@ async function Profile() {
       </Form>
       <div className={accountLinks}>
         <Link href="/forgot-password">Đặt lại mật khẩu</Link>
-        <Form path="auth/logout" quiet label="Đăng xuất" />
+        {user.role !== "CUSTOMER" && (
+          <Form path="auth/logout" quiet label="Đăng xuất" />
+        )}
       </div>
     </section>
+  );
+  return user.role === "CUSTOMER" ? (
+    <AccountShell user={user} profile>
+      {profile}
+    </AccountShell>
+  ) : (
+    profile
   );
 }
 export default function Account() {

@@ -1,6 +1,6 @@
 # Hợp đồng REST API
 
-Đường dẫn gốc `/api/v1`. [OpenAPI](../../public/openapi.json) liệt kê các đường dẫn đã triển khai đến hết mốc 3. Báo giá, mua hàng, chi tiết và xử lý đơn cùng báo cáo vẫn thuộc các mốc sau. Tên trường JSON dùng camelCase, ID dạng chuỗi, thời gian ISO 8601. Để tránh lỗi chuyển đổi BigInt, số tiền trong JSON là chuỗi chữ số VND, ví dụ `"350000"`. Danh sách trả `items`, `page`, `pageSize` và `total`.
+Đường dẫn gốc `/api/v1`. [OpenAPI](../../public/openapi.json) liệt kê các đường dẫn đã triển khai đến hết mốc 4. Chuyển trạng thái giao hàng và báo cáo thuộc mốc sau. Tên trường JSON dùng camelCase, ID dạng chuỗi, thời gian ISO 8601. Để tránh lỗi chuyển đổi BigInt, số tiền trong JSON là chuỗi chữ số VND, ví dụ `"350000"`. Danh sách trả `items`, `page`, `pageSize` và `total`.
 
 ## Nhóm endpoint theo quyền
 
@@ -48,7 +48,7 @@ Khi chạy `pnpm dev` thiếu `DATABASE_URL` và môi trường không phải v�
 - `POST /cart/preview` nhận `items` gồm tối đa 100 dòng, mỗi dòng có `variantId`, `quantity` nguyên dương và `seenPriceVnd` là chuỗi số. Giá đã thấy chỉ phục vụ cảnh báo. Máy chủ dùng giá sản phẩm cho tổng tiền.
 - `POST /cart/merge` thêm `mergeKey` vào cùng cấu trúc. Khóa giỏ theo tài khoản trong giao dịch. Cùng mã và nội dung trả giỏ hiện tại, khác nội dung trả 409. Không giữ hay trừ kho. Giữ cả dòng vượt tồn để khách sửa.
 - `PUT /cart/items/{variantId}` nhận `quantity` tuyệt đối và tùy chọn `seenPriceVnd`. Gửi giá hiện hành để xác nhận giá mới. Xóa qua `DELETE`. Giao diện gửi `X-Cart-Version` khi sửa hoặc xóa và `X-Cart-Owner` khi ghi giỏ để phát hiện đổi phiên hoặc thay đổi ở tab khác. Danh tính luôn lấy từ phiên.
-- Phản hồi giỏ có `items`, `version`, `subtotalVnd`, `shippingVnd`, `totalVnd`, `ready`. Kiểm tra từng dòng qua `active`, `priceChanged`, `overStock`. Giá cũ, mới và tổng dòng lần lượt là `seenPriceVnd`, `priceVnd` và `lineTotalVnd`. Mốc 4 cần xác minh lại toàn bộ khi đặt đơn.
+- Phản hồi giỏ có `items`, `version`, `subtotalVnd`, `shippingVnd`, `totalVnd`, `ready`. Kiểm tra từng dòng qua `active`, `priceChanged`, `overStock`. Giá cũ, mới và tổng dòng lần lượt là `seenPriceVnd`, `priceVnd` và `lineTotalVnd`. Mốc 4 xác minh lại toàn bộ khi đặt đơn.
 
 ## Quyền và giá sản phẩm
 
@@ -66,7 +66,7 @@ Khi chạy `pnpm dev` thiếu `DATABASE_URL` và môi trường không phải v�
 
 ## Ví dụ đặt hai áo trắng M
 
-`POST /checkout/quote` đọc giỏ người mua và trả bản báo giá. Đề xuất dùng `quoteId` là mã băm của ID tài khoản, phiên bản giỏ, danh sách SKU theo thứ tự cố định, số lượng, giá và phí giao. Khi đặt, backend đọc lại dữ liệu, tính lại mã và so sánh. Với cách này không cần lưu bảng báo giá. Mã trong ví dụ được rút gọn cho dễ đọc.
+`POST /checkout/quote` đọc giỏ người mua và trả bản báo giá. `quoteId` là mã băm của ID tài khoản, phiên bản giỏ, danh sách SKU theo thứ tự cố định, số lượng, giá và phí giao. Khi đặt, backend đọc lại dữ liệu, tính lại mã và so sánh. Với cách này không cần lưu bảng báo giá. Mã trong ví dụ được rút gọn cho dễ đọc.
 
 ```json
 {
@@ -94,12 +94,18 @@ Trả `201` khi tạo mới, `200` khi trả lại đơn đã tạo cho cùng y�
 
 ```json
 {
-  "code": "DH0001",
+  "code": "YL-20261225-17211E8AAA",
   "status": "PENDING",
   "paymentStatus": "UNPAID",
   "totalVnd": "730000"
 }
 ```
+
+Tên người nhận tối đa 100 ký tự. Địa chỉ bắt buộc và ghi chú tùy chọn `note` tối đa 500 ký tự mỗi trường. Điện thoại có 9–15 chữ số, có thể bắt đầu bằng dấu cộng. Khóa yêu cầu có 1–128 ký tự. Không gửi giá, tổng tiền hoặc SKU từ trình duyệt.
+
+- `GET /orders` nhận `page`, `pageSize` và `status` tùy chọn. Trả đơn mới nhất trước, `total` đếm tất cả đơn của khách, `counts` đếm theo từng trạng thái có đơn. Khi lọc, dùng số lượng của trạng thái đó để phân trang.
+- `GET /orders/{code}` trả thêm người nhận, địa chỉ, ghi chú, phí, tiền hàng, thời điểm thu và lịch sử gần nhất trước. Các dòng hàng dùng giá và mô tả đã lưu khi đặt.
+- `POST /orders/{code}/cancel` không cần nội dung. Chỉ chủ đơn có thể hủy khi chờ xác nhận, trả 200 kèm mã, trạng thái đơn, trạng thái thanh toán và tổng tiền. Đơn của người khác trả 404 ở cả hai API.
 
 ## Xử lý lỗi
 

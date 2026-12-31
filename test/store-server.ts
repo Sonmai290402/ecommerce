@@ -16,7 +16,7 @@ async function freePort() {
   return address.port;
 }
 
-export async function startStore(t: TestContext) {
+export async function startStore(t: TestContext, shippingFeeVnd = "30000") {
   const url = process.env.TEST_DATABASE_URL;
   assert.ok(
     url &&
@@ -44,7 +44,7 @@ export async function startStore(t: TestContext) {
       env: {
         ...process.env,
         APP_ENV: "test",
-        SHIPPING_FEE_VND: "30000",
+        SHIPPING_FEE_VND: shippingFeeVnd,
         APP_URL: origin,
         DATABASE_URL: url,
         DATABASE_URL_UNPOOLED: url,

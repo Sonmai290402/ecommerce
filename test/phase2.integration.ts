@@ -80,7 +80,7 @@ test("Mốc 2 · API và trang quản trị trên bản dựng Next.js", async (
   await screen("/register", "", "Tạo tài khoản");
   await screen("/forgot-password", "", "Gửi hướng dẫn");
   await screen("/reset-password", "", "Đặt lại mật khẩu");
-  await screen("/cart", "", /<h1\b[^>]*>Giỏ hàng<\/h1>/);
+  await screen("/cart", "", /<h1\b[^>]*>Giỏ hàng của bạn<\/h1>/);
   let customer = "";
   await t.test(
     "F03, T21 · Đăng ký, hồ sơ, phiên, chống tự cấp quyền",
@@ -151,6 +151,9 @@ test("Mốc 2 · API và trang quản trị trên bản dựng Next.js", async (
       await screen("/admin/overview", a, "Tổng quan");
       for (const internal of [a, staff.cookie]) {
         await call(403, "cart", internal);
+        await call(403, "orders", internal);
+        await call(403, "checkout/quote", internal, {});
+        await call(403, "orders", internal, {});
         await call(403, "cart/merge", internal, {});
       }
       await screen("/admin/orders", staff.cookie, "Đơn hàng");

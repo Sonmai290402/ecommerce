@@ -99,13 +99,14 @@ export function Form({
       }
       if (path === "auth/login") {
         const hasGuest = sessionChange();
-        const fromCart =
-          new URLSearchParams(location.search).get("next") === "cart";
+        const next = new URLSearchParams(location.search).get("next");
         location.replace(
           data.role === "CUSTOMER"
-            ? hasGuest || fromCart
-              ? "/cart"
-              : "/account"
+            ? next === "orders"
+              ? "/account/orders"
+              : hasGuest || next === "cart"
+                ? "/cart"
+                : "/account"
             : "/admin",
         );
         return;

@@ -1,3 +1,4 @@
+import { CartNotice } from "./CartNotice";
 import { SuccessNotice } from "@/components/notifications";
 import Link from "next/link";
 import { Form } from "@/components/forms/Form";
@@ -16,16 +17,33 @@ const titles = {
 export function AuthPanel({
   mode,
   notice,
+  fromCart,
 }: {
   mode: keyof typeof titles;
   notice?: string;
+  fromCart?: boolean;
 }) {
   const login = mode === "login",
     reset = mode === "reset-password",
     forgot = mode === "forgot-password";
   return (
     <section className={accountPanel}>
-      <h1 className={accountHeading}>{titles[mode]}</h1>
+      {fromCart && <CartNotice />}
+      <h1
+        className={
+          fromCart
+            ? "mb-2 text-[26px] leading-tight font-bold tracking-tight"
+            : accountHeading
+        }
+      >
+        {fromCart ? "Đăng nhập để đặt hàng" : titles[mode]}
+      </h1>
+      {fromCart && (
+        <p className="text-sm text-muted-foreground">
+          Đăng nhập tài khoản YOLO để lưu thông tin giao hàng và theo dõi đơn
+          hàng dễ dàng.
+        </p>
+      )}
       {notice && <SuccessNotice text={notice} />}
       {forgot && (
         <p className="text-[14px] text-muted-foreground">
@@ -36,7 +54,13 @@ export function AuthPanel({
       <Form
         path={"auth/" + mode}
         label={
-          forgot ? "Gửi hướng dẫn" : reset ? "Lưu mật khẩu mới" : titles[mode]
+          fromCart
+            ? "Đăng nhập và quay lại giỏ hàng"
+            : forgot
+              ? "Gửi hướng dẫn"
+              : reset
+                ? "Lưu mật khẩu mới"
+                : titles[mode]
         }
       >
         {mode === "register" && (
@@ -74,6 +98,14 @@ export function AuthPanel({
           <Link href="/login">← Quay lại đăng nhập</Link>
         )}
       </div>
+      {fromCart && (
+        <Link
+          className="mt-6 block text-center text-sm text-muted-foreground hover:text-primary"
+          href="/cart"
+        >
+          ← Quay lại giỏ hàng
+        </Link>
+      )}
     </section>
   );
 }

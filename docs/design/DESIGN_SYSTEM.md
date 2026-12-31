@@ -34,8 +34,8 @@ Các thông số dưới đây lấy từ bản xuất quy chuẩn giao diện c
 | `/products/[slug]` | Album ảnh, tên, giá, màu, size, chất liệu, chính sách và nút thêm giỏ |
 | `/cart` | Ảnh đúng màu, tên, size, số lượng, giá, xóa, tạm tính và bước tiếp theo |
 | `/login`, `/register`, `/forgot-password`, `/reset-password` | Đăng nhập, đăng ký và đặt lại mật khẩu. Quay về giỏ sau khi đăng nhập từ bước mua |
-| `/checkout` | Người nhận, địa chỉ, ghi chú, chi tiết tiền và nút “Đặt hàng COD” |
-| `/account`, `/account/orders`, `/account/orders/[code]` | Hồ sơ, lịch sử, chi tiết, trạng thái giao và điều kiện hủy. Sau đặt hàng mở chi tiết kèm xác nhận |
+| `/checkout` | Người nhận, địa chỉ, ghi chú, chi tiết tiền và nút “Đặt hàng COD” cố định bên dưới trên điện thoại |
+| `/account`, `/account/orders`, `/account/orders/[code]` | Hồ sơ, lịch sử, chi tiết, trạng thái giao và điều kiện hủy. Sau đặt hàng mở `/account/orders/[code]?success=1` với xác nhận và liên kết đến danh sách hoặc chi tiết |
 | `/policies/shipping`, `/policies/returns` | Chính sách và thông tin liên hệ đã được cửa hàng duyệt |
 | `/admin` | Đơn cần xử lý, SKU hết hàng và tổng COD đã thu |
 | `/admin/categories`, `/admin/products`, `/admin/products/new`, `/admin/products/[id]` | Quản lý danh mục, thông tin mẫu áo, ảnh theo màu và ma trận biến thể |

@@ -9,6 +9,7 @@
     "start": "next start",
     "lint": "eslint",
     "typecheck": "next typegen && tsc --noEmit",
+    "test:phase4": "tsx --test test/phase4.integration.ts",
     "test:phase3": "tsx --test test/phase3.integration.ts",
     "test:phase2": "tsx --test test/phase2.integration.ts",
     "test": "tsx --test test/*.test.ts",

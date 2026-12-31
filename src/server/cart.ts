@@ -158,6 +158,24 @@ async function snapshot(db: Prisma.TransactionClient, userId: string) {
     version: cart?.version ?? 0n,
   };
 }
+export async function checkoutCart(
+  tx: Prisma.TransactionClient,
+  userId: string,
+) {
+  const { rows, version } = await snapshot(tx, userId);
+  const variants = await tx.productVariant.findMany({
+    where: { id: { in: rows.map((row) => row.variantId) } },
+    select: { ...selection, sku: true },
+  });
+  return {
+    cart: present(
+      rows,
+      new Map(variants.map((v) => [v.id, describe(v)])),
+      version,
+    ),
+    skus: new Map(variants.map((v) => [v.id, v.sku])),
+  };
+}
 type LockedCart = { id: string; version: bigint };
 export class CartService {
   constructor(private db: PrismaClient) {}
