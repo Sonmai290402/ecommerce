@@ -1,5 +1,11 @@
 import { randomBytes } from "node:crypto";
 import { newSlug } from "./slug";
+import {
+  countImagesByColor,
+  MAX_IMAGES_PER_COLOR,
+  imageLimitMessage,
+} from "../lib/productImages";
+import { MAX_STOCK } from "../lib/inventory";
 import { SIZES } from "../lib/sizes";
 import { z } from "zod";
 import { Prisma, type PrismaClient } from "../generated/prisma/client";
@@ -74,6 +80,11 @@ function createVariant(
   });
 }
 const status = z.enum(["ACTIVE", "HIDDEN", "DRAFT"]);
+const stockInput = z.strictObject({
+  quantity: z.int().min(0).max(MAX_STOCK),
+  revision: z.iso.datetime().optional(),
+});
+const stockReason = z.string().trim().min(1).max(500);
 const editor = product.extend({
   parent: category.shape.parent,
   collectionIds: z
@@ -84,7 +95,10 @@ const editor = product.extend({
   revision: z.iso.datetime().optional(),
   status,
   sizeGuide: guide.nullish(),
-  variants: z.array(variant.extend({ isActive: z.boolean() })),
+  stockReason: stockReason.optional(),
+  variants: z.array(
+    variant.extend({ isActive: z.boolean(), stock: stockInput.optional() }),
+  ),
   images: z.array(
     image.omit({ sortOrder: true }).extend({ id: id.optional() }),
   ),
@@ -93,12 +107,45 @@ const adjustment = z.strictObject({
   variantId: id,
   delta: z
     .int()
-    .min(-2147483647)
-    .max(2147483647)
+    .min(-MAX_STOCK)
+    .max(MAX_STOCK)
     .refine((n) => n !== 0),
   kind: z.enum(["RECEIPT", "ADJUSTMENT"]),
-  reason: z.string().trim().min(1).max(500),
+  reason: stockReason,
 });
+function staleStock(): never {
+  return fail(
+    409,
+    "STALE_STOCK",
+    "Tồn kho đã thay đổi. Hãy tải lại trang và kiểm tra số lượng trước khi lưu.",
+  );
+}
+
+async function recordStock(
+  tx: Prisma.TransactionClient,
+  actorId: string,
+  data: z.infer<typeof adjustment>,
+  expected?: { availableQty: number; updatedAt: Date },
+) {
+  const { variantId, delta } = data;
+  // So khớp ngay lúc ghi vì đơn hàng có thể thay đổi tồn sau khi đọc.
+  const { count } = await tx.inventory.updateMany({
+    where: {
+      variantId,
+      updatedAt: expected?.updatedAt,
+      availableQty:
+        expected?.availableQty ??
+        (delta < 0 ? { gte: -delta } : { lte: MAX_STOCK - delta }),
+    },
+    data: { availableQty: { increment: delta } },
+  });
+  if (!count) {
+    if (expected) staleStock();
+    if (!(await tx.inventory.findUnique({ where: { variantId } }))) missing();
+    fail(409, "INVALID_STOCK", "Số lượng vượt quá giới hạn tồn kho.");
+  }
+  return tx.inventoryMovement.create({ data: { ...data, actorId } });
+}
 const byOrder = [{ sortOrder: "asc" }, { id: "asc" }] as const;
 const include = {
   collections: { select: { collectionId: true } },
@@ -410,6 +457,7 @@ export class AdminService {
       collectionIds,
       images,
       variants,
+      stockReason: reason,
       sizeGuide,
       parent,
       ...data
@@ -424,6 +472,9 @@ export class AdminService {
       )
     )
       invalid("Mỗi màu đang bán cần ít nhất một ảnh riêng.");
+    const counts = countImagesByColor(images);
+    if ([...counts.values()].some((count) => count > MAX_IMAGES_PER_COLOR))
+      invalid(imageLimitMessage);
     const files = new Map<number, Awaited<ReturnType<typeof uploadImage>>>();
     try {
       for (const [i, img] of images.entries()) {
@@ -485,7 +536,16 @@ export class AdminService {
                 })),
               });
           }
-          const existing = await tx.productVariant.findMany({ where });
+          const existing = await tx.productVariant.findMany({
+            where,
+            select: {
+              id: true,
+              colorId: true,
+              sizeId: true,
+              isActive: true,
+              inventory: { select: { availableQty: true, updatedAt: true } },
+            },
+          });
           await this.checkSizes(
             tx,
             variants
@@ -499,7 +559,7 @@ export class AdminService {
               .map((v) => v.sizeId),
           );
           const seen = new Set<string>();
-          for (const v of variants) {
+          for (const { stock, ...v } of variants) {
             const key = v.colorId + ":" + v.sizeId;
             if (seen.has(key)) invalid("Tổ hợp màu và kích cỡ bị trùng.");
             seen.add(key);
@@ -512,7 +572,37 @@ export class AdminService {
                   where: { id: row.id },
                   data: { isActive: v.isActive },
                 });
-            } else await createVariant(tx, where.productId, v);
+              if (!stock) continue;
+              if (
+                !row.inventory ||
+                row.inventory.updatedAt.toISOString() !== stock.revision
+              )
+                staleStock();
+              const delta = stock.quantity - row.inventory.availableQty;
+              if (!delta) continue;
+              if (!reason) invalid("Hãy nhập lý do điều chỉnh tồn kho.");
+              await recordStock(
+                tx,
+                actor.id,
+                {
+                  variantId: row.id,
+                  delta,
+                  kind: "ADJUSTMENT",
+                  reason,
+                },
+                row.inventory,
+              );
+            } else {
+              if (stock?.revision) staleStock();
+              const created = await createVariant(tx, where.productId, v);
+              if (stock?.quantity)
+                await recordStock(tx, actor.id, {
+                  variantId: created.id,
+                  delta: stock.quantity,
+                  kind: "RECEIPT",
+                  reason: "Nhập tồn đầu kỳ khi tạo biến thể",
+                });
+            }
           }
           if (existing.some((v) => !seen.has(v.colorId + ":" + v.sizeId)))
             invalid("Hãy ngừng bán thay vì xóa biến thể đã lưu.");
@@ -580,6 +670,21 @@ export class AdminService {
       return tx.productVariant.update({ where: { id: key }, data });
     });
   }
+  private async checkImageSlot(
+    db: Prisma.TransactionClient,
+    productId: string,
+    colorId: string,
+    exceptId?: string,
+  ) {
+    const count = await db.productImage.count({
+      where: {
+        productId,
+        colorId,
+        id: exceptId ? { not: exceptId } : undefined,
+      },
+    });
+    if (count >= MAX_IMAGES_PER_COLOR) invalid(imageLimitMessage);
+  }
   async addImage(actor: Account, productId: string, form: FormData) {
     authorize(actor, "ADMIN");
     const { file, sortOrder, colorId, ...rest } = Object.fromEntries(form);
@@ -598,10 +703,20 @@ export class AdminService {
       }))
     )
       invalid("Màu ảnh phải thuộc sản phẩm.");
+    await this.checkImageSlot(this.db, productId, data.colorId);
     const uploaded = await uploadImage(file);
-    return this.change(productId, (tx) =>
-      tx.productImage.create({ data: { productId, ...data, ...uploaded } }),
-    );
+    try {
+      return await this.change(productId, async (tx) => {
+        // Kiểm tra lại sau khi khóa sản phẩm để tránh hai lượt tải cùng lấy chỗ cuối.
+        await this.checkImageSlot(tx, productId, data.colorId);
+        return tx.productImage.create({
+          data: { productId, ...data, ...uploaded },
+        });
+      });
+    } catch (error) {
+      await discardUpload(uploaded.assetKey).catch(() => {});
+      throw error;
+    }
   }
   async editImage(actor: Account, key: string, body: unknown) {
     authorize(actor, "ADMIN");
@@ -618,6 +733,8 @@ export class AdminService {
         }))
       )
         invalid("Màu ảnh phải thuộc sản phẩm.");
+      if (data.colorId)
+        await this.checkImageSlot(tx, item.productId, data.colorId, key);
       return tx.productImage.update({ where: { id: key }, data });
     });
   }
@@ -666,22 +783,7 @@ export class AdminService {
     if (kind === "RECEIPT" && delta < 0)
       invalid("Số lượng nhập hàng phải dương.");
     return this.db.$transaction(async (tx) => {
-      const { count } = await tx.inventory.updateMany({
-        where: {
-          variantId,
-          availableQty:
-            delta < 0 ? { gte: -delta } : { lte: 2147483647 - delta },
-        },
-        data: { availableQty: { increment: delta } },
-      });
-      if (!count) {
-        if (!(await tx.inventory.findUnique({ where: { variantId } })))
-          missing();
-        fail(409, "INVALID_STOCK", "Số lượng vượt quá giới hạn tồn kho.");
-      }
-      const movement = await tx.inventoryMovement.create({
-        data: { ...data, actorId: actor.id },
-      });
+      const movement = await recordStock(tx, actor.id, data);
       const { availableQty } = await tx.inventory.findUniqueOrThrow({
         where: { variantId },
       });

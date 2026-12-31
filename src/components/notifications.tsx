@@ -69,7 +69,7 @@ export function useConfirmAction() {
                 : "Xác nhận " + question.action.toLowerCase()}
             </AlertDialog.Title>
           </div>
-          <AlertDialog.Description className="mt-4 text-sm leading-6 wrap-anywhere text-foreground/80">
+          <AlertDialog.Description className="mt-4 text-sm leading-6 wrap-anywhere whitespace-pre-line text-foreground/80">
             {question.text}
           </AlertDialog.Description>
           <div className="mt-6 flex justify-end gap-3">

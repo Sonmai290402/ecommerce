@@ -17,8 +17,8 @@
 
 | Mã | Chức năng | Kết quả mong đợi |
 |---|---|---|
-| F07 | Danh mục và sản phẩm | Tạo, sửa, ẩn danh mục và bộ sưu tập. Chọn và xem trước ảnh bắt buộc của danh mục. Tạo, sửa sản phẩm với ba trạng thái Bản nháp, Đang bán và Tạm ngừng bán. Xóa danh mục trống. Máy chủ tự tạo đường dẫn khi thêm sản phẩm, danh mục và bộ sưu tập. Khi lưu sản phẩm, bắt buộc chọn NAM hoặc NỮ rồi chọn một danh mục thuộc danh mục chính đó. Có thể chọn nhiều bộ sưu tập. Thêm màu bằng bảng chọn hoặc mã HEX có xem trước. Quản lý giá chung, mô tả, ảnh và thứ tự ảnh riêng từng màu |
-| F08 | Biến thể và tồn | Máy chủ tự cấp SKU cho từng tổ hợp sản phẩm, màu và cỡ S, M, L, XL, XXL. Nhập hoặc điều chỉnh số lượng có lý do, xem lịch sử theo SKU |
+| F07 | Danh mục và sản phẩm | Tạo, sửa, ẩn danh mục và bộ sưu tập. Chọn và xem trước ảnh bắt buộc của danh mục. Tạo, sửa sản phẩm với ba trạng thái Bản nháp, Đang bán và Tạm ngừng bán. Xóa danh mục trống. Máy chủ tự tạo đường dẫn khi thêm sản phẩm, danh mục và bộ sưu tập. Khi lưu sản phẩm, bắt buộc chọn NAM hoặc NỮ rồi chọn một danh mục thuộc danh mục chính đó. Có thể chọn nhiều bộ sưu tập. Thêm màu bằng bảng chọn hoặc mã HEX có xem trước. Quản lý giá chung, mô tả, ảnh chính và thứ tự ảnh riêng từng màu, tối đa 6 ảnh mỗi màu |
+| F08 | Biến thể và tồn | Máy chủ tự cấp SKU cho từng tổ hợp sản phẩm, màu và cỡ S, M, L, XL, XXL. Nhập tồn đầu kỳ hoặc sửa số lượng hiện có ngay trên biểu mẫu sản phẩm. Xem tổng theo sản phẩm, ghi lý do điều chỉnh và tra lịch sử theo SKU |
 | F09 | Xử lý đơn | Tìm mã đơn, lọc theo ngày và trạng thái, xem người nhận, xác nhận, giao hàng, ghi nhận COD hoặc hàng hoàn |
 | F10 | Tổng quan | Xem số đơn chờ xử lý, SKU hết hàng và tổng tiền COD đã thu trong khoảng ngày |
 

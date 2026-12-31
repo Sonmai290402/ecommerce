@@ -284,7 +284,9 @@ export async function handle(
       return json({ code: error.code, message: error.message }, error.status);
     if (error instanceof z.ZodError) {
       const issue = error.issues[0];
-      const field = String(issue.path[0]);
+      const field = issue.path.includes("stock")
+        ? "stock"
+        : String(issue.path[0]);
       const hints: Record<string, string> = {
         name: "Vui lòng nhập tên từ 1 đến 160 ký tự.",
         parent: "Vui lòng chọn danh mục chính NAM hoặc NỮ.",
@@ -297,6 +299,9 @@ export async function handle(
         priceVnd: "Nhập giá nguyên dương bằng đồng.",
         sizeGuide:
           "Kiểm tra số đo dương, mã cỡ không trùng và đủ chiều dài cùng ít nhất một số đo vòng.",
+        stock:
+          "Số lượng tồn kho phải là số nguyên không âm và trong giới hạn cho phép.",
+        stockReason: "Nhập lý do điều chỉnh tồn kho từ 1 đến 500 ký tự.",
         reason: "Nhập lý do thay đổi tồn kho.",
         delta: "Nhập số nguyên khác 0.",
       };

@@ -42,7 +42,7 @@ Các thông số dưới đây lấy từ bản xuất quy chuẩn giao diện c
 | `/admin/inventory` | Tìm SKU, xem số có thể bán, điều chỉnh có lý do và xem lịch sử |
 | `/admin/orders`, `/admin/orders/[code]` | Lọc, xem chi tiết, thao tác hợp lệ theo trạng thái và ghi số hàng hoàn thực nhận |
 
-Nhân viên vào thẳng `/admin/orders` và chỉ thấy danh sách, chi tiết cùng các thao tác được phép theo BR06. Ẩn nút hủy, điều hướng quản lý sản phẩm, kho và tổng quan. Quản trị viên nhập một giá trên biểu mẫu sản phẩm, ma trận biến thể chỉ quản lý SKU, màu, kích cỡ, trạng thái bán và tồn.
+Nhân viên vào thẳng `/admin/orders` và chỉ thấy danh sách, chi tiết cùng các thao tác được phép theo BR06. Ẩn nút hủy, điều hướng quản lý sản phẩm, kho và tổng quan. Quản trị viên nhập một giá trên biểu mẫu sản phẩm, bảng biến thể cho nhập số lượng theo từng màu, kích cỡ và hiển thị tổng tồn. Khi sửa số lượng cũ, hiển thị giá trị trước khi sửa và ô lý do điều chỉnh.
 
 ## Màn hình chọn áo
 
@@ -67,4 +67,4 @@ Hiển thị giá chung ngay cả khi chưa chọn biến thể. Đổi màu ho�
 
 ## Trang quản trị
 
-Dùng bảng trên màn hình rộng, ưu tiên mã hàng, số lượng và trạng thái. Trên màn hình hẹp, đưa chi tiết phụ vào màn hình riêng. Hộp xác nhận hủy đơn hoặc điều chỉnh kho phải nêu mã đơn hay SKU, số lượng bị ảnh hưởng và lý do. Xem [bảng trạng thái đơn](../product/BUSINESS_RULES.md) để giới hạn hành động.
+Dùng bảng trên màn hình rộng, ưu tiên mã hàng, số lượng và trạng thái. Trên màn hình hẹp, đưa chi tiết phụ vào màn hình riêng. Hộp xác nhận hủy đơn nêu mã đơn và lý do. Hộp xác nhận điều chỉnh kho nêu tên sản phẩm, màu, cỡ, số lượng trước và sau cùng lý do thay đổi. Xem [bảng trạng thái đơn](../product/BUSINESS_RULES.md) để giới hạn hành động.

@@ -14,7 +14,14 @@ import { Button } from "@/components/ui/button";
 import { heading, toolbar, panel, field } from "../styles";
 import { statusLabel } from "../Products/status";
 import { useAdminRequest, message } from "../request";
-import { type Product, type Options, type Photo, type Variant } from "./model";
+import {
+  changesStock,
+  validQuantity,
+  type Product,
+  type Options,
+  type Photo,
+  type Variant,
+} from "./model";
 import Photos from "./Photos";
 import Variants from "./Variants";
 
@@ -58,7 +65,11 @@ function ProductForm({ item, options }: EditorProps) {
         colorId: v.colorId,
         sizeId: v.sizeId,
         isActive: v.isActive,
-        stock: v.inventory?.availableQty ?? 0,
+        quantity: String(v.inventory?.availableQty ?? 0),
+        initialStock: {
+          quantity: v.inventory?.availableQty ?? 0,
+          revision: v.inventory?.updatedAt.toISOString() ?? "",
+        },
       })) ?? [],
   );
   const [chosen, choose] = useState<string[]>(() =>
@@ -77,7 +88,6 @@ function ProductForm({ item, options }: EditorProps) {
     const data = new FormData(e.currentTarget);
     const value = (k: string) => String(data.get(k) ?? "").trim();
     const name = value("name");
-    setBusy(true);
     try {
       if (!selected.length) throw new Error("Hãy chọn màu sản phẩm.");
       if (photos.some((p) => !p.colorId))
@@ -92,6 +102,26 @@ function ProductForm({ item, options }: EditorProps) {
         )
           throw new Error("Hãy thêm ảnh cho màu " + c.name + ".");
       }
+      if (!variants.every(validQuantity))
+        throw new Error("Tồn kho phải là số nguyên từ 0 đến 2.147.483.647.");
+      const adjustments = variants.filter(changesStock);
+      const stockReason = adjustments.length ? value("stockReason") : undefined;
+      if (stockReason === "")
+        throw new Error("Hãy nhập lý do điều chỉnh tồn kho.");
+      if (stockReason) {
+        const lines = adjustments.map((v) => {
+          const color = options.colors.find((c) => c.id === v.colorId)?.name;
+          const size =
+            options.sizes.find((s) => s.id === v.sizeId)?.name ?? "Cỡ cũ";
+          return `${color} · ${size} · ${v.initialStock?.quantity} → ${Number(v.quantity)}`;
+        });
+        const accepted = await confirmAction(
+          [name, ...lines, "Lý do điều chỉnh · " + stockReason].join("\n"),
+          "Điều chỉnh tồn kho",
+        );
+        if (!accepted) return;
+      }
+      setBusy(true);
       const body = new FormData();
       body.set(
         "product",
@@ -106,10 +136,18 @@ function ProductForm({ item, options }: EditorProps) {
           material: value("material") || null,
           description: value("description") || null,
           status: value("status"),
-          variants: variants.map(({ colorId, sizeId, isActive }) => ({
-            colorId,
-            sizeId,
-            isActive,
+          stockReason,
+          variants: variants.map((v) => ({
+            colorId: v.colorId,
+            sizeId: v.sizeId,
+            isActive: v.isActive,
+            stock:
+              !v.initialStock || changesStock(v)
+                ? {
+                    quantity: Number(v.quantity),
+                    revision: v.initialStock?.revision,
+                  }
+                : undefined,
           })),
           images: photos.map(({ id, file, altText, colorId }, i) => {
             if (file) body.set("file-" + i, file);
@@ -292,7 +330,7 @@ function ProductForm({ item, options }: EditorProps) {
             {options.colors.map((c) => {
               const checked = chosen.includes(c.id);
               const locked = variants.some(
-                (v) => v.colorId === c.id && v.stock !== undefined,
+                (v) => v.colorId === c.id && v.initialStock !== undefined,
               );
               return (
                 <Button
@@ -340,7 +378,7 @@ function ProductForm({ item, options }: EditorProps) {
           </div>
           <Photos colors={selected} photos={photos} change={setPhotos} />
         </Section>
-        <Section title="Kích cỡ">
+        <Section title="Kích cỡ và tồn kho">
           <Variants
             options={{ ...options, colors: selected }}
             rows={variants}

@@ -218,7 +218,7 @@ F02, F07 · D09
 | `created_at` | timestamptz | Không | now() | Thời điểm tạo |
 | `updated_at` | timestamptz | Không | now() | Lần cập nhật cuối |
 
-Chỉ mục (product_id, color_id, sort_order, id). Kiểm tra màu thuộc một biến thể trên cùng sản phẩm trước khi công khai. Mỗi màu đang bán phải có ảnh riêng dùng chung cho các cỡ của màu đó.
+Chỉ mục (product_id, color_id, sort_order, id). Kiểm tra màu thuộc một biến thể trên cùng sản phẩm trước khi công khai. Mỗi màu đang bán phải có ảnh riêng dùng chung cho các cỡ của màu đó. D26 giới hạn 6 ảnh theo cặp (product_id, color_id). Dịch vụ kiểm tra khi lưu cả sản phẩm và khóa sản phẩm khi thêm hoặc chuyển ảnh riêng.
 
 ### 3.10. Giỏ tài khoản · `carts`
 
@@ -424,7 +424,7 @@ Ngoài UNIQUE theo dòng và loại, đề xuất **chỉ mục duy nhất có �
 
 | Luồng | Thứ tự kiểm tra và ghi dữ liệu | Ca liên quan |
 |---|---|---|
-| Tạo SKU, nhập kho | ADMIN tạo SKU và số dư 0. Khi nhập hay điều chỉnh, kiểm tra lý do, cập nhật có điều kiện số dư mới không âm và ghi biến động tương ứng. Không sửa trực tiếp lịch sử | T01, T17, T19 |
+| Tạo SKU, nhập kho | ADMIN tạo SKU và số dư 0, ghi RECEIPT nếu nhập tồn đầu kỳ. Khi sửa từ biểu mẫu sản phẩm, đối chiếu updated_at và available_qty ngay lúc ghi, lưu ADJUSTMENT cho phần chênh lệch trong cùng giao dịch. Khi nhập hay điều chỉnh, kiểm tra lý do, cập nhật có điều kiện số dư mới không âm và ghi biến động tương ứng. Không sửa trực tiếp lịch sử | T01, T17, T19, T32 |
 | Xem và lọc | Xét giá trên sản phẩm. Màu, cỡ và điều kiện tồn phải cùng đúng trên một biến thể đang bán. Mẫu hết kho vẫn có trang chi tiết | T02, T03, T20 |
 | Gộp và sửa giỏ | Khóa giỏ trước mọi thay đổi. Kiểm tra mã gộp trước khi cộng số lượng. Ghi mã gộp, dòng giỏ và tăng phiên bản trong một giao dịch. Chỉ xóa giỏ thiết bị khi nhận thành công. Không giữ tồn | T04, T21 |
 | Báo giá | Đọc giỏ, giá hiện hành và phí cố định. Mã báo giá gắn người mua, phiên bản giỏ, các SKU theo thứ tự cố định, số lượng, giá và phí. Không cần bảng báo giá | T09, T23 |

@@ -1,6 +1,6 @@
 # YOLO · Hồ sơ website bán quần áo
 
-**Bản 0.8 · Đã chốt D01–D24 · Phạm vi hiện tại là nghiệp vụ bán hàng.** Xem [quy trình xây dựng và đưa website vào vận hành](product/ROADMAP.md).
+**Bản 0.8 · Đã chốt D01–D26 · Phạm vi hiện tại là nghiệp vụ bán hàng.** Xem [quy trình xây dựng và đưa website vào vận hành](product/ROADMAP.md).
 
 **Next.js** phục vụ giao diện và API. **NestJS** quản lý dịch vụ trong cùng tiến trình. **Prisma ORM** truy cập PostgreSQL. Đã có schema và migration cho 20 bảng, dữ liệu mẫu, xác thực, phân quyền, quản lý danh mục, sản phẩm, biến thể, tồn kho, tìm kiếm, lọc và giỏ hàng. Xem [hướng dẫn chạy](../README.md).
 
@@ -50,6 +50,10 @@ Chi tiết và tác động của từng lựa chọn nằm tại [mục 1 của
 **D23 · SKU tự động.** Máy chủ cấp mã kho duy nhất khi tạo biến thể. Biểu mẫu không yêu cầu nhập mã. Xem F07, F08, BR01 và T31.
 
 **D24 · Tên và ảnh danh mục.** NAM và NỮ là hai danh mục chính. Mỗi danh mục có một ảnh bắt buộc. Chỉ hiển thị tên danh mục, không ghép thêm tên danh mục chính. Xem F01, F07, BR01 và T29.
+
+**D25 · Tồn kho trên biểu mẫu sản phẩm.** Quản trị viên nhập số lượng từng màu và kích cỡ khi thêm hoặc chỉnh sửa sản phẩm. Xem F07, F08, BR05 và T32.
+
+**D26 · Ảnh sản phẩm.** Mỗi màu có tối đa 6 ảnh, tính cả ảnh chính và dùng chung cho mọi kích cỡ. Xem F07, BR01 và T34.
 
 ## Thứ tự đọc
 

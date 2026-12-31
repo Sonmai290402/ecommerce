@@ -1,6 +1,6 @@
 # Kịch bản nghiệm thu bản bán hàng
 
-**T01–T31 chưa chạy trọn bộ.** Xem phạm vi đã tự động hóa bên dưới. Dùng môi trường riêng và khôi phục dữ liệu mẫu trước mỗi ca độc lập.
+**T01–T34 chưa chạy trọn bộ.** Xem phạm vi đã tự động hóa bên dưới. Dùng môi trường riêng và khôi phục dữ liệu mẫu trước mỗi ca độc lập.
 
 ## Kiểm tra nền tảng mốc 1
 
@@ -51,6 +51,9 @@ Xem [hướng dẫn chạy](../../README.md). `pnpm check` kiểm tra cấu trú
 | T29 | D20, D24 · F01, F07 · BR01 | Tạo danh mục có ảnh, thử thiếu ảnh hoặc ảnh lỗi. Đổi tên, thay ảnh và kiểm tra trang chủ. Xóa danh mục trống, danh mục có sản phẩm và thử bằng tài khoản nhân viên. Đổi danh mục chính khi sửa sản phẩm | Thiếu ảnh hoặc ảnh lỗi trả 400. Đổi tên giữ ảnh cũ. Ảnh mới hiển thị cùng tên riêng của danh mục. Xóa lần lượt trả 200, 409, 403. Đổi danh mục chính xóa lựa chọn danh mục cũ. API từ chối thiếu hoặc sai danh mục chính với 400 |
 | T30 | D21 · F07 · BR01 | Tạo đồng thời hai sản phẩm tên “Áo thun đen trơn” trong dữ liệu trống. Gửi đường dẫn tự đặt qua API sửa, sau đó chỉ đổi tên | Nhận `ao-thun-den-tron` và `ao-thun-den-tron-2`. Yêu cầu tự đặt đường dẫn trả 400. Đổi tên vẫn giữ liên kết cũ |
 | T31 | D23 · F07, F08 · BR01 | Lưu sản phẩm có biến thể, thêm cỡ khác qua API, đổi tên sản phẩm. Thử gửi `sku` thủ công ở cả hai luồng tạo | Mỗi biến thể có SKU riêng, đổi tên giữ nguyên mã, gửi mã thủ công trả 400. Khách xem sản phẩm và giỏ hàng không thấy SKU |
+| T32 | D25 · F07, F08 · BR05 | Tạo mẫu với 7 chiếc, sửa về 0, thêm cỡ khác có 4 chiếc. Hủy ở hộp xác nhận rồi lưu lại. Thử số âm, số lẻ, thiếu lý do và lưu sau khi kho đã thay đổi | Hủy vẫn giữ dữ liệu trên biểu mẫu và chưa thay đổi kho. Tồn đầu kỳ ghi RECEIPT, điều chỉnh ghi ADJUSTMENT đúng chênh lệch, người và lý do. Giá trị sai trả 400. Xung đột trả 409, không lưu dở dang. Dòng không chỉnh giữ số lượng mới nhất |
+| T33 | D19 · F07 · BR01 | Thêm nhiều ảnh cho hai màu. Chọn ảnh cuối làm ảnh chính của màu đầu, lưu và mở lại. Đổi ảnh chính rồi xem trang chi tiết | Ảnh được chọn lên đầu màu tương ứng, giữ thứ tự ảnh còn lại và ảnh màu khác. Trang chi tiết mở đúng ảnh khi đổi màu |
+| T34 | D26 · F07 · BR01 | Tải 7 ảnh cùng màu. Khi đã có 5 ảnh, gửi đồng thời hai yêu cầu thêm ảnh. Thêm ảnh cho màu khác rồi chuyển sang màu đã đủ | Từ chối lượt 7 ảnh. Chỉ một yêu cầu đồng thời thành công. Màu khác vẫn thêm được ảnh. Không chuyển được vào màu đã đủ 6 ảnh |
 
 ## Cách ghi nhận
 

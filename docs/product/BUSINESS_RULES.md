@@ -9,6 +9,7 @@ Các quy tắc dưới đây áp dụng theo [D01–D07 và D11–D17](../README
 - Mỗi sản phẩm thuộc một danh mục của NAM hoặc NỮ. Có thể chọn từ 0 đến nhiều bộ sưu tập, độc lập với danh mục. Ẩn bộ sưu tập giữ nguyên các liên kết và không làm ẩn sản phẩm. Ẩn danh mục ẩn tất cả sản phẩm thuộc danh mục đó. ADMIN chỉ được xóa danh mục trống, kể cả khi mọi sản phẩm liên kết đều tạm ngừng bán hoặc ở dạng nháp thì vẫn phải giữ danh mục. Các mẫu dùng chung danh sách màu và kích cỡ. Theo D22, tạm ẩn hướng dẫn kích cỡ dùng chung. Tạo, sửa và mở bán không yêu cầu số đo.
 - Sản phẩm là mẫu thiết kế. SKU là mã hàng có thể bán, tương ứng với đúng một tổ hợp sản phẩm, màu, size. Chỉ chọn S, M, L, XL, XXL. SKU cũ ngoài danh sách được giữ để tra cứu.
 - Máy chủ tự cấp SKU duy nhất cho mỗi biến thể mới. Đổi tên sản phẩm hay đổi trạng thái bán vẫn giữ SKU cũ. Không tái sử dụng mã đã bán cho màu hoặc size khác. Giá được lưu một lần trên sản phẩm, dùng chung cho mọi màu và kích cỡ và phải lớn hơn 0 khi mở bán.
+- D26 · Mỗi màu của một sản phẩm có tối đa 6 ảnh, kể cả ảnh chính. Nếu chọn quá số chỗ còn lại, từ chối cả lượt chọn và giữ nguyên các ảnh đã có.
 - Chỉ công khai khi danh mục đang hiển thị, sản phẩm ở trạng thái “Đang bán”, mỗi màu đang bán có ít nhất một ảnh riêng dùng chung cho mọi cỡ của màu đó và ít nhất một SKU đang bán. Khi hết toàn bộ tồn, giữ trang chi tiết với nhãn “Hết hàng”.
 - Chuyển sản phẩm sang “Tạm ngừng bán” sẽ ngăn thêm vào giỏ và đặt mới. Đơn cũ vẫn hiển thị nội dung tại thời điểm mua.
 
@@ -44,6 +45,8 @@ Máy chủ tính lại từ giỏ và bảng giá. Nếu nội dung giỏ, giá 
 4. Nếu gửi lại đúng yêu cầu sau khi mất mạng, trả về đơn cũ. Nếu cùng mã nhưng khác nội dung, báo xung đột.
 
 Dùng một số lượng **có thể bán** cho mỗi SKU ở bản đầu. Không trừ thêm lần nữa khi xác nhận hoặc giao hàng. Khi kiểm kê, ghi chênh lệch kèm người thao tác và lý do.
+
+D25 · ADMIN nhập số nguyên không âm theo từng màu và cỡ. Tổng tồn là tổng các biến thể, kể cả biến thể tạm ngừng bán. Biến thể mới mặc định 0, số dương được ghi nhập đầu kỳ. Khi sửa, chỉ ghi chênh lệch của các dòng thay đổi với lý do chung bắt buộc. Nếu một dòng cần sửa đã thay đổi trong kho, hủy toàn bộ lần lưu. Giữ nguyên số dư mới nhất của các dòng không sửa.
 
 ## BR06 · Vòng đời đơn COD
 

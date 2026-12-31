@@ -367,7 +367,7 @@ test("Mốc 2 · API và trang quản trị trên bản dựng Next.js", async (
     call(status, path, a, data, "PATCH");
   await t.test(
     "T01, T20 · Tạo mẫu, ràng buộc mở bán, ảnh, giá chung và ẩn",
-    async () => {
+    async (t) => {
       await call(404, "products/" + slug);
       await edit({ status: "ACTIVE" }, 400);
       await call(409, path + "/variants", a, variant);
@@ -433,6 +433,44 @@ test("Mốc 2 · API và trang quản trị trên bản dựng Next.js", async (
         );
         await call(isActive ? 200 : 404, "products/" + slug);
       }
+      await t.test(
+        "T34 · Mỗi màu tối đa sáu ảnh kể cả khi tải đồng thời",
+        async () => {
+          const url = path + "/images";
+          for (let i = 1; i < 5; i++) await call(201, url, a, form);
+          const attempts = await Promise.all([
+            request(url, a, form),
+            request(url, a, form),
+          ]);
+          assert.deepEqual(attempts.map((r) => r.status).sort(), [201, 400]);
+          await call(400, url, a, form);
+          const another = await call(201, "admin/colors", a, {
+            code: "D" + tag,
+            name: "Đỏ " + tag,
+            hex: "#DD0000",
+          });
+          await call(201, path + "/variants", a, {
+            ...variant,
+            colorId: another.id,
+            isActive: false,
+          });
+          form.set("colorId", another.id);
+          const extra = await call(201, url, a, form);
+          await call(
+            400,
+            "admin/images/" + extra.id,
+            a,
+            { colorId: color.id },
+            "PATCH",
+          );
+          assert.equal(
+            await db.productImage.count({
+              where: { productId: product.id, colorId: color.id },
+            }),
+            6,
+          );
+        },
+      );
       await screen("/admin/products/" + product.id, a, "Lưu sản phẩm");
       await screen(
         "/admin/products/new",
@@ -468,6 +506,9 @@ test("Mốc 2 · API và trang quản trị trên bản dựng Next.js", async (
     });
     assert.equal(other.hex, "#FFFFFF");
     for (const invalid of [
+      ...[-1, 0.5, 2147483648].map((quantity) => ({
+        variants: [{ ...payload.variants[0], stock: { quantity } }],
+      })),
       { parent: "NỮ" },
       { parent: undefined },
       { variants: [{ ...payload.variants[0], sku: tag }] },
@@ -483,9 +524,22 @@ test("Mốc 2 · API và trang quản trị trên bản dựng Next.js", async (
       form.set("product", JSON.stringify({ ...payload, ...invalid }));
       await call(400, endpoint, a, form);
     }
-    form.set("product", JSON.stringify(payload));
+    form.set(
+      "product",
+      JSON.stringify({ ...payload, images: Array(7).fill(payload.images[0]) }),
+    );
+    assert.match((await call(400, endpoint, a, form)).message, /6 ảnh/);
+    const first = payload.variants[0];
+    form.set(
+      "product",
+      JSON.stringify({
+        ...payload,
+        variants: [{ ...first, stock: { quantity: 7 } }],
+      }),
+    );
     const { id } = await call(200, endpoint, a, form);
     const item = await call(200, "admin/products/" + id, a);
+    assert.equal(item.variants[0].inventory.availableQty, 7);
     const generated = item.variants[0].sku;
     assert.match(generated, /^YOLO-[A-F0-9]{20}$/);
     const filtered = await call(
@@ -577,6 +631,112 @@ test("Mốc 2 · API và trang quản trị trên bản dựng Next.js", async (
           (await call(200, "admin/products/" + id, a)).collections.length,
           0,
         );
+      },
+    );
+    await t.test(
+      "T32 · Số dư theo cỡ, sổ kho và xung đột khi lưu sản phẩm",
+      async () => {
+        const variantId = item.variants[0].id;
+        const detail = () => call(200, "admin/products/" + id, a);
+        const history = () =>
+          db.inventoryMovement.findMany({
+            where: { variantId },
+            orderBy: { createdAt: "asc" },
+          });
+        const saved = await detail();
+        assert.equal(saved.variants[0].inventory.availableQty, 7);
+        const initial = await history();
+        assert.equal(initial.length, 1);
+        assert.equal(initial[0].kind, "RECEIPT");
+        assert.equal(initial[0].delta, 7);
+        assert.equal(initial[0].actorId, admin.id);
+        const editStock = (
+          status: number,
+          revision: string,
+          variants: object[],
+          stockReason?: string,
+        ) => {
+          form.set(
+            "product",
+            JSON.stringify({
+              ...update,
+              collectionIds: [],
+              revision,
+              variants,
+              stockReason,
+            }),
+          );
+          return call(status, endpoint, a, form);
+        };
+        const decrease = {
+          ...first,
+          stock: {
+            quantity: 0,
+            revision: saved.variants[0].inventory.updatedAt,
+          },
+        };
+        const extra = {
+          ...first,
+          sizeId: otherSize.id,
+          stock: { quantity: 4 },
+        };
+        await editStock(400, saved.updatedAt, [decrease, extra]);
+        await editStock(
+          200,
+          saved.updatedAt,
+          [decrease, extra],
+          "Kiểm đếm lại",
+        );
+        const current = await detail();
+        const next = current.variants.find(
+          (v: { id: string }) => v.id !== variantId,
+        );
+        const original = current.variants.find(
+          (v: { id: string }) => v.id === variantId,
+        );
+        assert.equal(original.inventory.availableQty, 0);
+        assert.equal(next.inventory.availableQty, 4);
+        const log = await history();
+        assert.equal(log.length, 2);
+        assert.equal(log[1].kind, "ADJUSTMENT");
+        assert.equal(log[1].reason, "Kiểm đếm lại");
+        assert.equal(log[1].delta, -7);
+        const otherRow = {
+          ...extra,
+          stock: { quantity: 9, revision: next.inventory.updatedAt },
+        };
+        await call(201, "admin/inventory/adjustments", a, {
+          variantId,
+          delta: 2,
+          kind: "RECEIPT",
+          reason: "Nhập thêm",
+        });
+        const stale = {
+          ...first,
+          stock: { quantity: 11, revision: original.inventory.updatedAt },
+        };
+        await editStock(409, current.updatedAt, [otherRow, stale], "Phiên cũ");
+        assert.equal(
+          (
+            await db.inventory.findUniqueOrThrow({
+              where: { variantId: next.id },
+            })
+          ).availableQty,
+          4,
+        );
+        assert.equal(
+          await db.inventoryMovement.count({ where: { variantId: next.id } }),
+          1,
+        );
+        await editStock(200, current.updatedAt, [otherRow, first], "Kiểm kê");
+        const result = await call(200, "products/" + item.slug);
+        assert.deepEqual(
+          result.variants
+            .map((v: { availableQty: number }) => v.availableQty)
+            .sort(),
+          [2, 9],
+        );
+        assert.equal((await history()).length, 3);
       },
     );
   });

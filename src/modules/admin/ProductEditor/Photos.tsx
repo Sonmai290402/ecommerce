@@ -1,10 +1,15 @@
 import { toast } from "sonner";
 import { useState, useEffect, useRef } from "react";
 import Image from "next/image";
-import { ArrowLeft, ArrowRight, UploadCloud, X } from "lucide-react";
+import { ArrowLeft, ArrowRight, Star, UploadCloud, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import {
+  countImagesByColor,
+  MAX_IMAGES_PER_COLOR,
+  imageLimitMessage,
+} from "@/lib/productImages";
 import { field } from "../styles";
-import type { Options, Photo } from "./model";
+import { movePhoto, type Options, type Photo } from "./model";
 export default function Photos({
   colors,
   photos,
@@ -31,8 +36,17 @@ export default function Photos({
         Chọn màu để tải ảnh lên.
       </p>
     );
+  const counts = countImagesByColor(photos);
+  const isFull = (id: string) => (counts.get(id) ?? 0) >= MAX_IMAGES_PER_COLOR;
   function add(files: FileList) {
     if (!color) return;
+    const remaining = MAX_IMAGES_PER_COLOR - (counts.get(color) ?? 0);
+    if (files.length > remaining)
+      return toast.error(
+        remaining > 0
+          ? `Chỉ có thể thêm ${remaining} ảnh nữa cho màu này. Hãy chọn lại.`
+          : imageLimitMessage,
+      );
     const batch = Array.from(files);
     if (
       batch.some(
@@ -62,11 +76,6 @@ export default function Photos({
   const visible = photos.flatMap((p, i) =>
     (p.colorId ?? "") === color ? [i] : [],
   );
-  function move(index: number, to: number) {
-    const next = [...photos];
-    [next[index], next[to]] = [next[to], next[index]];
-    change(next);
-  }
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap gap-2">
@@ -79,7 +88,8 @@ export default function Photos({
             className="rounded-full aria-pressed:border-primary aria-pressed:bg-primary-soft aria-pressed:text-primary"
             onClick={() => setColor(t.id)}
           >
-            {t.name} ({photos.filter((p) => (p.colorId ?? "") === t.id).length})
+            {t.name} ({counts.get(t.id) ?? 0}
+            {t.id && `/${MAX_IMAGES_PER_COLOR}`})
           </Button>
         ))}
       </div>
@@ -87,6 +97,7 @@ export default function Photos({
         <>
           <input
             type="file"
+            disabled={isFull(color)}
             multiple
             hidden
             ref={picker}
@@ -96,24 +107,33 @@ export default function Photos({
               e.target.value = "";
             }}
           />
-          <Button
-            type="button"
-            variant="outline"
-            size="auto"
-            className="w-full flex-col border-dashed bg-subtle px-3 py-6 whitespace-normal"
+          <div
             onDragOver={(e) => e.preventDefault()}
             onDrop={(e) => {
               e.preventDefault();
               add(e.dataTransfer.files);
             }}
-            onClick={() => picker.current?.click()}
           >
-            <UploadCloud className="size-6 text-primary" />
-            Kéo thả hoặc chọn ảnh · {tabs.find((t) => t.id === color)?.name}
-            <span className="text-xs font-normal text-muted-foreground">
-              JPG, PNG, WebP · Tối đa 5 MB mỗi ảnh
-            </span>
-          </Button>
+            <Button
+              type="button"
+              variant="outline"
+              size="auto"
+              disabled={isFull(color)}
+              className="w-full flex-col border-dashed bg-subtle px-3 py-6 whitespace-normal disabled:opacity-100"
+              onClick={() => picker.current?.click()}
+            >
+              <UploadCloud className="size-6 text-primary" />
+              {isFull(color)
+                ? "Đã đạt giới hạn ảnh của màu này"
+                : "Kéo thả hoặc chọn ảnh · " +
+                  tabs.find((t) => t.id === color)?.name}
+              <span className="text-xs font-normal text-muted-foreground">
+                {isFull(color)
+                  ? "Gỡ hoặc chuyển ảnh sang màu khác để thêm ảnh mới."
+                  : "JPG, PNG, WebP · Tối đa 5 MB mỗi ảnh"}
+              </span>
+            </Button>
+          </div>
         </>
       ) : (
         <p>Chọn màu cho từng ảnh cũ hoặc gỡ ảnh khỏi sản phẩm.</p>
@@ -134,22 +154,48 @@ export default function Photos({
                   alt={p.altText || "Ảnh sản phẩm"}
                   className="object-cover"
                 />
-                {position === 0 && color && (
-                  <span className="absolute top-2 left-2 rounded bg-primary px-2 py-1 text-xs text-primary-foreground">
-                    Ảnh chính của màu
-                  </span>
-                )}
               </div>
+              {color && (
+                <Button
+                  type="button"
+                  size="auto"
+                  variant="outline"
+                  className="min-h-9 w-full gap-1.5 px-1 py-1 text-xs whitespace-normal disabled:border-primary disabled:bg-primary-soft disabled:text-primary disabled:opacity-100"
+                  disabled={position === 0}
+                  onClick={() =>
+                    change(movePhoto(photos, visible, position, 0))
+                  }
+                >
+                  <Star
+                    aria-hidden="true"
+                    className={position === 0 ? "fill-current" : undefined}
+                  />
+                  {position === 0 ? "Ảnh chính" : "Đặt làm ảnh chính"}
+                </Button>
+              )}
               <select
                 aria-label={"Màu ảnh " + (i + 1)}
                 className={field}
                 value={p.colorId ?? ""}
-                onChange={(e) => update({ colorId: e.target.value || null })}
+                onChange={(e) => {
+                  if (isFull(e.target.value))
+                    return toast.error(imageLimitMessage);
+                  // Thêm cuối để không thay ảnh chính của màu đích.
+                  change([
+                    ...photos.filter((o) => o !== p),
+                    { ...p, colorId: e.target.value },
+                  ]);
+                }}
               >
                 {!p.colorId && <option value="">Chọn màu</option>}
                 {colors.map((t) => (
-                  <option key={t.id} value={t.id}>
+                  <option
+                    key={t.id}
+                    value={t.id}
+                    disabled={t.id !== color && isFull(t.id)}
+                  >
                     {t.name}
+                    {t.id !== color && isFull(t.id) ? " (đã đủ ảnh)" : ""}
                   </option>
                 ))}
               </select>
@@ -170,7 +216,9 @@ export default function Photos({
                     size="icon-sm"
                     aria-label={n < 0 ? "Đưa ảnh lên trước" : "Đưa ảnh ra sau"}
                     disabled={visible[position + n] === undefined}
-                    onClick={() => move(i, visible[position + n])}
+                    onClick={() =>
+                      change(movePhoto(photos, visible, position, position + n))
+                    }
                   >
                     {n < 0 ? <ArrowLeft /> : <ArrowRight />}
                   </Button>
